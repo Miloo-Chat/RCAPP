@@ -48,7 +48,6 @@ const app = express();
 // Required so that req.ip returns the real client IP, not the proxy IP.
 // Set TRUST_PROXY=1 (or the number of proxy hops) in production env.
 app.set('trust proxy', process.env.TRUST_PROXY ? Number(process.env.TRUST_PROXY) || 1 : 1);
-app.get('/debug-ip', (req, res) => res.json({ ip: req.ip, xff: req.headers['x-forwarded-for'] }));
 
 // Security headers
 app.use(helmet({
