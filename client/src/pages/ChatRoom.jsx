@@ -1,3 +1,4 @@
+import { getStoredToken, ensureVerified } from '../utils/turnstileGate'
 // client/src/pages/ChatRoom.jsx
 //
 // Miloo Stranger Chat Room (100% Real Human Matching Only - No Bots)
@@ -777,13 +778,14 @@ export default function ChatRoom({
       ])
     })
 
-    sock.on('connect', () => {
+    sock.on('connect', async () => {
       if (hasJoinedRef.current) {
         return
       }
       hasJoinedRef.current = true
       if (chatModeRef.current === 'text') {
-        const turnstileToken = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('miloo_turnstile_token') || '' : ''
+        await ensureVerified(8000)
+        const turnstileToken = getStoredToken() || ''
         sock.emit('find_match', {
           mood: moodRef.current,
           intent,
@@ -857,7 +859,7 @@ export default function ChatRoom({
           partnerIdRef.current = null
         }
         if (socketRef.current) {
-          const turnstileToken = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('miloo_turnstile_token') || '' : ''
+          const turnstileToken = getStoredToken() || ''
           socketRef.current.emit('find_match', {
             mood: moodRef.current,
             intent,
@@ -893,7 +895,7 @@ export default function ChatRoom({
     sock.on('slow_down', ({ remainSec }) => {
       setStatus('slow_down')
       setTimeout(() => {
-        const turnstileToken = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('miloo_turnstile_token') || '' : ''
+        const turnstileToken = getStoredToken() || ''
         sock.emit('find_match', {
           mood: moodRef.current,
           intent,
@@ -936,7 +938,7 @@ export default function ChatRoom({
       trackEvent('camera_permission_granted')
       const sock = socketRef.current
       if (sock) {
-        const turnstileToken = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('miloo_turnstile_token') || '' : ''
+        const turnstileToken = getStoredToken() || ''
         sock.emit('find_match', {
           mood: moodRef.current,
           intent,
@@ -1000,7 +1002,7 @@ export default function ChatRoom({
     remoteStreamRef.current = null
     setRemoteStreamVersion((v) => v + 1)
     if (socketRef.current) {
-      const turnstileToken = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('miloo_turnstile_token') || '' : ''
+      const turnstileToken = getStoredToken() || ''
       socketRef.current.emit('find_match', {
         mood: moodRef.current,
         intent,
