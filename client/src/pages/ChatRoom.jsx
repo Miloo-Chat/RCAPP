@@ -912,7 +912,7 @@ export default function ChatRoom({
       setStatus('server_unreachable')
     })
     sock.on('disconnect', () => {
-      /* handled by cleanup */
+      hasJoinedRef.current = false
     })
 
     return () => {
