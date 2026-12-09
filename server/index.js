@@ -324,6 +324,7 @@ const metrics = require('./metrics');
 const waitingQueue = [];
 const activePairs = new Map();
 const pairStartTimes = new Map(); // socketId -> startTime
+const pairModes = new Map(); // socketId -> mediaMode
 const waitTimeoutTimers = new Map(); // socketId -> timer
 
 function clearWaitTimeout(socketId) {
@@ -427,6 +428,13 @@ app.get('/api/health', (req, res) => {
     onlineUsers: waitingQueue.length + activePairs.size,
     waitingUsers: waitingQueue.length,
     activePairs: activePairs.size / 2,
+    byMode: ['text','voice','video'].reduce((o, m) => {
+      o[m] = {
+        waiting: waitingQueue.filter(u => u.mediaMode === m).length,
+        inChat: [...activePairs.keys()].filter(id => pairModes.get(id) === m).length
+      };
+      return o;
+    }, {}),
     status: 'ok',
     uptimeSec: Math.floor(process.uptime()),
     timestamp: Date.now()
@@ -748,6 +756,8 @@ io.on('connection', async (socket) => {
       io.to(existingPartner).emit('partner_left');
       activePairs.delete(existingPartner);
       activePairs.delete(socket.id);
+      pairModes.delete(existingPartner);
+      pairModes.delete(socket.id);
     }
 
     // Always clear waitTimeoutTimer and ensure socket is removed from waitingQueue
@@ -770,6 +780,8 @@ io.on('connection', async (socket) => {
 
       activePairs.set(socket.id, match.id);
       activePairs.set(match.id, socket.id);
+      pairModes.set(socket.id, mediaMode);
+      pairModes.set(match.id, mediaMode);
 
       const waitTime = Date.now() - (match.joinedAt || Date.now());
       metrics.recordMatch(waitTime);
@@ -812,6 +824,8 @@ io.on('connection', async (socket) => {
       io.to(partnerId).emit('partner_left');
       activePairs.delete(partnerId);
       activePairs.delete(socket.id);
+      pairModes.delete(partnerId);
+      pairModes.delete(socket.id);
     }
     metrics.updateConcurrentUsers(waitingQueue.length + activePairs.size);
   });
@@ -898,6 +912,8 @@ io.on('connection', async (socket) => {
       io.to(partnerId).emit('partner_left');
       activePairs.delete(partnerId);
       activePairs.delete(socket.id);
+      pairModes.delete(partnerId);
+      pairModes.delete(socket.id);
     }
     metrics.updateConcurrentUsers(waitingQueue.length + activePairs.size);
   });
