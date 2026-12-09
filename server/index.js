@@ -686,15 +686,14 @@ io.on('connection', async (socket) => {
   }
 
   // Connection Ban Check
-  const banned = await isClientBanned(ids);
-  if (banned) {
+  isClientBanned(ids).then((banned) => {
+    if (!banned) return;
     console.log(`[Ban Enforcement] Rejected banned client connection: ${ids.clientId || ids.ipHash || ids.socketId}`);
     socket.emit('banned', { reason: BAN_MESSAGE });
     setTimeout(() => {
       try { socket.disconnect(true); } catch (_) {}
     }, 100);
-    return;
-  }
+  }).catch(() => {});
 
   socketIdentity.set(socket.id, { clientId: ids.clientId || '', ipHash: ids.ipHash || '' });
 
