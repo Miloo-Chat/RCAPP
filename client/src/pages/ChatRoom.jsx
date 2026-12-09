@@ -2206,6 +2206,7 @@ function ChatView({
                 ref={scrollRef}
                 className="no-scrollbar"
                 style={{
+                  display: 'none',
                   flex: 1,
                   overflowY: 'auto',
                   padding: '14px',
