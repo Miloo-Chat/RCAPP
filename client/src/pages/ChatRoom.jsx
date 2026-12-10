@@ -12,6 +12,7 @@ import { io as socketIO } from 'socket.io-client'
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 import ReportModal from '../components/ReportModal'
+import { setTypingEmitter, notifyTyping, stopTyping } from '../utils/typingBus'
 import SendBirdButton from '../components/SendBirdButton'
 import PWAInstallCard from '../components/PWAInstallCard'
 import { trackEvent as globalTrackEvent } from '../utils/analytics'
@@ -71,6 +72,7 @@ const MATCH_KF = `
   50% { opacity: 0.4; }
   100% { transform: scale(1.8); opacity: 0; }
 }
+@keyframes milooDot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
 @keyframes milooMsgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @keyframes milooBirdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 
@@ -358,7 +360,15 @@ function mediaConstraintsFor(mode) {
       },
     }
   }
-  return { video: true, audio: true }
+  return {
+    video: {
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      frameRate: { ideal: 30, max: 30 },
+      facingMode: 'user',
+    },
+    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+  }
 }
 
 function nowTime() {
@@ -444,6 +454,13 @@ export default function ChatRoom({
   const autoCallRef = useRef(autoCall)
 
   const socketRef = useRef(null)
+  useEffect(() => {
+    setTypingEmitter((v) => {
+      const sk = socketRef.current
+      if (sk && sk.connected) sk.emit('typing', v)
+    })
+    return () => setTypingEmitter(null)
+  }, [])
   const pcRef = useRef(null)
   const localStreamRef = useRef(null)
   const remoteStreamRef = useRef(null)
@@ -667,7 +684,20 @@ export default function ChatRoom({
       }
     }
     if (localStreamRef.current) {
-      localStreamRef.current.getTracks().forEach((t) => pc.addTrack(t, localStreamRef.current))
+      localStreamRef.current.getTracks().forEach((t) => {
+        if (t.kind === 'video' && 'contentHint' in t) t.contentHint = 'motion'
+        const sender = pc.addTrack(t, localStreamRef.current)
+        if (t.kind === 'video' && sender && sender.getParameters) {
+          try {
+            const params = sender.getParameters()
+            if (!params.encodings || !params.encodings.length) params.encodings = [{}]
+            params.encodings[0].maxBitrate = (typeof forceRelay !== 'undefined' && forceRelay) ? 800000 : 1500000
+            params.encodings[0].maxFramerate = 30
+            params.degradationPreference = 'maintain-resolution'
+            sender.setParameters(params).catch(() => {})
+          } catch { /* no-op */ }
+        }
+      })
     }
 
     if (isInitiator) {
@@ -2276,7 +2306,7 @@ function ChatView({
                       padding: '4px 0',
                     }}
                   >
-                    <span className="terracotta-dot-pulse" aria-hidden="true" />
+                    <TypingDots />
                     <span style={{ fontSize: 12, color: 'rgba(255, 255, 255, 0.5)', fontFamily: 'var(--font-body)' }}>
                       Stranger is typing…
                     </span>
@@ -2380,7 +2410,7 @@ function ChatView({
                   animation: 'milooMsgIn 180ms ease-out both',
                 }}
               >
-                <span className="terracotta-dot-pulse" aria-hidden="true" />
+                <TypingDots />
                 <span style={{ fontSize: 13, color: 'var(--rd-text-3)', fontFamily: 'var(--font-body)' }}>
                   Stranger is typing…
                 </span>
@@ -2820,6 +2850,25 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
   )
 }
 
+function TypingDots() {
+  return (
+    <span aria-hidden="true" style={{ display: 'inline-flex', gap: 3, alignItems: 'center' }}>
+      {[0, 1, 2].map((i) => (
+        <span
+          key={i}
+          style={{
+            width: 5,
+            height: 5,
+            borderRadius: '50%',
+            background: 'var(--rd-accent)',
+            animation: `milooDot 1.2s ease-in-out ${i * 0.15}s infinite`,
+          }}
+        />
+      ))}
+    </span>
+  )
+}
+
 function ChatInput({ value, onChange, onSend, placeholder, inputRef, onNext }) {
   const [internalValue, setInternalValue] = useState('')
   const [isFocused, setIsFocused] = useState(false)
@@ -2831,6 +2880,7 @@ function ChatInput({ value, onChange, onSend, placeholder, inputRef, onNext }) {
 
   const handleInput = (e) => {
     const val = e.target.value
+    notifyTyping(val)
     if (isControlled) {
       if (onChange) onChange(e)
     } else {
@@ -2845,6 +2895,7 @@ function ChatInput({ value, onChange, onSend, placeholder, inputRef, onNext }) {
   const handleSend = () => {
     const trimmed = (displayValue || '').trim()
     if (!trimmed) return
+    stopTyping()
     onSend(trimmed)
     if (!isControlled) {
       setInternalValue('')

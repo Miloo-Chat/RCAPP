@@ -890,6 +890,17 @@ io.on('connection', async (socket) => {
     }
   });
 
+  // miloo-typing: typing status partner ko relay karo
+  socket.on('typing', (isTyping) => {
+    const partnerId = activePairs.get(socket.id);
+    if (!partnerId) return;
+    const on = Boolean(isTyping);
+    const now = Date.now();
+    if (on && now - (socket.data.lastTyping || 0) < 800) return;
+    if (on) socket.data.lastTyping = now;
+    io.to(partnerId).emit('stranger_typing', on);
+  });
+
   socket.on('webrtc_signal', (data) => {
     const partnerId = activePairs.get(socket.id);
     if (partnerId) io.to(partnerId).emit('webrtc_signal', data);

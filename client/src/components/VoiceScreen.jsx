@@ -425,7 +425,9 @@ const VS_CSS = `
 @media(min-width:900px){.vs-root{flex-direction:row;align-items:center;justify-content:center;gap:48px}}
 .vs-stage{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;flex:0 1 440px;min-width:0;width:100%}
 .vs-orb{position:relative;width:clamp(150px,34vw,230px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--font-display);font-size:clamp(26px,6vw,40px);font-weight:700;letter-spacing:.5px;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--accent) 65%,#fff 35%),var(--accent));box-shadow:var(--shadow);transition:filter .3s,transform .3s}
-.vs-orb.on{transform:scale(1.03)}
+.vs-orb.on{transform:scale(1.03);background:radial-gradient(circle at 30% 25%,#4ade80,#16a34a);box-shadow:0 0 0 6px rgba(34,197,94,.18),0 0 48px rgba(34,197,94,.45);animation:vsPop .5s ease-out}
+.vs-orb.on::before,.vs-orb.on::after{border-color:#22c55e}
+@keyframes vsPop{0%{transform:scale(.94)}60%{transform:scale(1.08)}100%{transform:scale(1.03)}}
 .vs-orb::before,.vs-orb::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);opacity:0;pointer-events:none}
 .vs-orb.live::before{animation:vsRing 2.4s ease-out infinite}
 .vs-orb.live::after{animation:vsRing 2.4s ease-out 1.2s infinite}
