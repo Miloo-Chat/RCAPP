@@ -648,6 +648,8 @@ const connectionAttemptsByIpHash = new Map();
 
 const server = http.createServer(app);
 const io = new Server(server, {
+  pingInterval: 10000, // band net wale user ko jaldi pakdo
+  pingTimeout: 8000,
   cors: {
     origin: (origin, callback) => {
       if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
@@ -730,14 +732,6 @@ io.on('connection', async (socket) => {
       return;
     }
 
-    const now = Date.now();
-
-    // 3. Signaling Rate Limiting: 1 request per 1000ms
-    if (now - lastFindMatchTime < 1000) {
-      return socket.emit('slow_down', { message: 'Please wait a moment before searching again.' });
-    }
-    lastFindMatchTime = now;
-
     const mood = data?.mood || 'any';
     const mediaMode = data?.mediaMode || 'text';
 
@@ -762,6 +756,13 @@ io.on('connection', async (socket) => {
     // Always clear waitTimeoutTimer and ensure socket is removed from waitingQueue
     clearWaitTimeout(socket.id);
     removeFromWaitingQueue(socket.id);
+
+    // Rate limit pair khatam hone ke BAAD, taaki partner ko turant pata chale
+    const now = Date.now();
+    if (now - lastFindMatchTime < 1000) {
+      return socket.emit('slow_down', { message: 'Please wait a moment before searching again.', retryMs: 1050 - (now - lastFindMatchTime) });
+    }
+    lastFindMatchTime = now;
 
     // Record session request metric (no IP, no ID)
     metrics.recordSessionRequested(mediaMode);

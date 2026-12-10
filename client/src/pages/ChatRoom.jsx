@@ -40,6 +40,20 @@ const STRIKE_LIMIT = 3
 // Fetches from the backend /api/ice-servers endpoint (or falls back to public STUN).
 import VoiceScreen from '../components/VoiceScreen'
 
+let iceCache = null // { at, promise }
+function getIceServers() {
+  if (!iceCache || Date.now() - iceCache.at > 5 * 60 * 1000) {
+    const entry = { at: Date.now() }
+    entry.promise = fetchIceServers().then((list) => {
+      // STUN-only matlab fetch fail hua: cache mat karo
+      if (!list.some((x) => String(x.urls).includes('turn'))) iceCache = null
+      return list
+    })
+    iceCache = entry
+  }
+  return iceCache.promise
+}
+
 async function fetchIceServers() {
   try {
     const res = await fetch(`${SERVER}/api/ice-servers`, {
@@ -542,21 +556,15 @@ export default function ChatRoom({
   }, [])
 
   // ── WebRTC helpers ──
+  const setupGenRef = useRef(0)
+  const watchdogRef = useRef(null)
+  const findNextRef = useRef(null)
+
   const teardownWebRTC = useCallback((stopLocalStream = false) => {
-    try {
-      if (pcRef.current) {
-        pcRef.current.getSenders().forEach((s) => {
-          try {
-            if (s.track && typeof s.track.stop === 'function') s.track.stop()
-          } catch {
-            /* no-op */
-          }
-        })
-        pcRef.current.close()
-      }
-    } catch {
-      /* no-op */
-    }
+    setupGenRef.current += 1
+    clearTimeout(watchdogRef.current)
+    pendingIceCandidatesRef.current = []
+    try { pcRef.current?.close() } catch { /* no-op */ }
     pcRef.current = null
     // Only stop local camera stream on full exit, NOT on skip
     // so camera stays active between matches
@@ -581,7 +589,9 @@ export default function ChatRoom({
       remoteStreamRef.current = null
     }
     pendingIceCandidatesRef.current = []
-    const iceServers = await fetchIceServers()
+    const gen = ++setupGenRef.current
+    const iceServers = await getIceServers()
+    if (gen !== setupGenRef.current) return // user Next/Stop kar chuka hai
     const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null
     const forceRelay = urlParams && (urlParams.get('forceRelay') === '1' || urlParams.get('relay') === '1')
     const rtcConfig = { iceServers }
@@ -591,6 +601,12 @@ export default function ChatRoom({
     }
     const pc = new RTCPeerConnection(rtcConfig)
     pcRef.current = pc
+    clearTimeout(watchdogRef.current)
+    watchdogRef.current = setTimeout(() => {
+      if (pcRef.current === pc && pc.connectionState !== 'connected' && !['connected', 'completed'].includes(pc.iceConnectionState)) {
+        findNextRef.current?.()
+      }
+    }, 12000)
     // Flush any signals that arrived before pcRef was ready
     const buffered = pendingIceCandidatesRef.current.splice(0)
     buffered.forEach(sig => {
@@ -898,7 +914,7 @@ export default function ChatRoom({
             turnstileToken,
           })
         }
-      }, 1500)
+      }, 700)
     })
 
     sock.on('receive_message', (data) => {
@@ -924,9 +940,10 @@ export default function ChatRoom({
       setIsStrangerTyping(isTyping)
       if (isTyping) sock._typingHide = setTimeout(() => setIsStrangerTyping(false), 4000)
     })
-    sock.on('slow_down', ({ remainSec }) => {
-      setStatus('slow_down')
-      setTimeout(() => {
+    sock.on('slow_down', ({ remainSec, retryMs } = {}) => {
+      if (!retryMs) setStatus('slow_down')
+      clearTimeout(autoNextTimerRef.current)
+      autoNextTimerRef.current = setTimeout(() => {
         const turnstileToken = getStoredToken() || ''
         sock.emit('find_match', {
           mood: moodRef.current,
@@ -937,7 +954,7 @@ export default function ChatRoom({
         })
         setStatus('waiting')
         setMatchSeconds(0)
-      }, (remainSec || 5) * 1000)
+      }, retryMs || (remainSec || 5) * 1000)
     })
 
     sock.on('server_busy', () => setStatus('busy'))
@@ -1013,6 +1030,7 @@ export default function ChatRoom({
   }, [matchSeconds])
 
   const findNext = useCallback(() => {
+    clearTimeout(autoNextTimerRef.current) // purana auto-next naye match ko na tode
     if (chatStartTimeRef.current) {
       const durationSec = Math.round((Date.now() - chatStartTimeRef.current) / 1000)
       chatStartTimeRef.current = null
@@ -1044,6 +1062,8 @@ export default function ChatRoom({
       })
     }
   }, [intent, teardownWebRTC])
+
+  findNextRef.current = findNext
 
   const handleBlockUser = useCallback(() => {
     const pid = partnerIdRef.current
@@ -1082,7 +1102,7 @@ export default function ChatRoom({
 
   // Self-heal: a dead or stuck audio link should not trap the user
   useEffect(() => {
-    if (!isVoice || status !== 'connected') return undefined
+    if (chatModeRef.current === 'text' || status !== 'connected') return undefined
     if (iceState !== 'failed' && iceState !== 'disconnected') return undefined
     const t = setTimeout(() => findNext(), iceState === 'failed' ? 3000 : 10000)
     return () => clearTimeout(t)
@@ -2335,6 +2355,8 @@ const MV_CSS = `
 @media (prefers-reduced-motion:reduce){.mv-remote{animation:none}.mv-chat,.mv-btn,.mv-icon-btn{transition:none}}
 `
 
+const mvPrefs = { mic: true, cam: true }
+
 function VideoLayout({
   iceState,
   messages,
@@ -2351,10 +2373,12 @@ function VideoLayout({
   showChat,
   setShowChat,
 }) {
-  const [micOn, setMicOn] = React.useState(true)
-  const [camOn, setCamOn] = React.useState(true)
+  const [micOn, setMicOn] = React.useState(mvPrefs.mic)
+  const [camOn, setCamOn] = React.useState(mvPrefs.cam)
 
   React.useEffect(() => {
+    mvPrefs.mic = micOn
+    mvPrefs.cam = camOn
     if (!localStream) return
     localStream.getAudioTracks().forEach((t) => { t.enabled = micOn })
     localStream.getVideoTracks().forEach((t) => { t.enabled = camOn })
@@ -2364,7 +2388,7 @@ function VideoLayout({
     <div className="mv-root">
       <style>{MV_CSS}</style>
       <VideoStage
-        key={remoteStreamVersion}
+        streamVersion={remoteStreamVersion}
         iceState={iceState}
         localStream={localStream}
         remoteStream={remoteStream}
@@ -2665,7 +2689,7 @@ function DroppedOverlay({ onFindNext }) {
   )
 }
 
-function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTrigger, onReportViolation, camOff }) {
+function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTrigger, onReportViolation, camOff, streamVersion }) {
   const localRef = useRef(null)
   const remoteRef = useRef(null)
   const [isBlurred, setIsBlurred] = useState(false)
@@ -2733,15 +2757,11 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
     }
   }, [localStream])
   useEffect(() => {
-    if (remoteRef.current) {
-      remoteRef.current.srcObject = remoteStream || null
-      if (remoteStream) remoteRef.current.play().catch(() => {})
-    }
-    if (remoteRef.current && remoteStream && remoteRef.current.srcObject !== remoteStream) {
-      remoteRef.current.srcObject = remoteStream
-      remoteRef.current.play().catch(() => {})
-    }
-  }, [remoteStream])
+    const v = remoteRef.current
+    if (!v) return
+    if (v.srcObject !== (remoteStream || null)) v.srcObject = remoteStream || null
+    if (remoteStream) v.play().catch(() => {})
+  }, [remoteStream, streamVersion])
 
   const connState = (iceState || '').toLowerCase()
   const isLive = connState === 'connected' || connState === 'completed'
