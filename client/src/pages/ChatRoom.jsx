@@ -1340,7 +1340,7 @@ export default function ChatRoom({
               chatMode={chatMode}
             />
           )}
-          {!isVoice && (status === 'waiting' || status === 'text_connecting') && (
+          {!isVoice && !isVideo && (status === 'waiting' || status === 'text_connecting') && (
             <div style={{ width: '100%', maxWidth: 720, margin: '0 auto', padding: '0 12px 12px' }}>
               <ChatInput sendDisabled onSend={() => {}} placeholder="Type now, send once connected" />
             </div>
@@ -2306,34 +2306,10 @@ function ChatView({
                     )
                   })
                 )}
-                {isStrangerTyping && (
-                  <div
-                    aria-live="polite"
-                    style={{
-                      alignSelf: 'flex-start',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      padding: '4px 0',
-                    }}
-                  >
-                    <TypingDots />
-                    <span style={{ fontSize: 12, color: 'rgba(255, 255, 255, 0.5)', fontFamily: 'var(--font-body)' }}>
-                      Stranger is typing…
-                    </span>
-                  </div>
-                )}
+                {isStrangerTyping && <TypingBubble video />}
               </div>
 
               <div style={{ flexShrink: 0, padding: '8px 12px 12px' }}>
-                {isStrangerTyping && (
-                  <div aria-live="polite" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 4px 6px' }}>
-                    <TypingDots />
-                    <span style={{ fontSize: 12, color: 'rgba(255, 255, 255, 0.6)', fontFamily: 'var(--font-body)' }}>
-                      Stranger is typing…
-                    </span>
-                  </div>
-                )}
                 <ChatInput onSend={sendText} placeholder="Say something…" />
               </div>
             </div>
@@ -2417,24 +2393,7 @@ function ChatView({
                 </MessageBubble>
               )
             })}
-            {isStrangerTyping && (
-              <div
-                aria-live="polite"
-                style={{
-                  alignSelf: 'flex-start',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  padding: '6px 2px',
-                  animation: 'milooMsgIn 180ms ease-out both',
-                }}
-              >
-                <TypingDots />
-                <span style={{ fontSize: 13, color: 'var(--rd-text-3)', fontFamily: 'var(--font-body)' }}>
-                  Stranger is typing…
-                </span>
-              </div>
-            )}
+            {isStrangerTyping && <TypingBubble />}
           </div>
 
           <div style={{ flexShrink: 0, paddingTop: 8, paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
@@ -2887,6 +2846,38 @@ function TypingDots() {
         />
       ))}
     </span>
+  )
+}
+
+function TypingBubble({ video }) {
+  return (
+    <div
+      aria-live="polite"
+      style={{ alignSelf: 'flex-start', display: 'flex', flexDirection: 'column', gap: 3, animation: 'milooMsgIn 180ms ease-out both' }}
+    >
+      <span
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          padding: '10px 14px',
+          borderRadius: '16px 16px 16px 4px',
+          background: video ? 'rgba(255, 255, 255, 0.12)' : 'var(--rd-surface)',
+          border: video ? 'none' : '1px solid var(--border-1)',
+        }}
+      >
+        <TypingDots />
+      </span>
+      <span
+        style={{
+          fontSize: 11,
+          paddingLeft: 4,
+          color: video ? 'rgba(255, 255, 255, 0.55)' : 'var(--rd-text-3)',
+          fontFamily: 'var(--font-body)',
+        }}
+      >
+        Stranger is typing…
+      </span>
+    </div>
   )
 }
 
