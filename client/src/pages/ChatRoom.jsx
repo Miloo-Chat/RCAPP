@@ -2179,146 +2179,22 @@ function ChatView({
       }}
     >
       {isVideo ? (
-        <div className="video-chat-container">
-          <div className="video-stage-wrapper">
-            <VideoStage
-              key={remoteStreamVersion}
-              iceState={iceState}
-              localStream={localStream}
-              remoteStream={remoteStream}
-              onFindNext={onFindNext}
-              onNSFWTrigger={onNSFWTrigger}
-              onReportViolation={onReportViolation}
-            />
-            <button
-              onClick={() => setShowChat((v) => !v)}
-              className="mobile-chat-toggle compact"
-              aria-label={showChat ? 'Hide Chat' : 'Chat'}
-            >
-              💬 {showChat ? 'Hide Chat' : 'Chat'}
-              {messages.length > 0 && !showChat && (
-                <span
-                  style={{
-                    background: 'var(--rd-accent)',
-                    borderRadius: '50%',
-                    minWidth: 18,
-                    height: 18,
-                    fontSize: 10,
-                    fontWeight: 700,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '0 4px',
-                    color: '#fff',
-                  }}
-                >
-                  {messages.length > 9 ? '9+' : messages.length}
-                </span>
-              )}
-            </button>
-
-            <div className={`video-chat-panel ${showChat ? 'mobile-open' : ''}`}>
-              <div
-                style={{
-                  padding: '10px 14px',
-                  borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: 'rgba(255, 255, 255, 0.7)',
-                  flexShrink: 0,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  fontFamily: 'var(--font-body)',
-                }}
-              >
-                <span>Chat with stranger</span>
-                <button
-                  className="mobile-chat-close-btn compact"
-                  onClick={() => setShowChat(false)}
-                  aria-label="Close chat"
-                  style={{ color: 'rgba(255, 255, 255, 0.7)' }}
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div
-                ref={scrollRef}
-                className="no-scrollbar"
-                style={{
-                  display: 'none',
-                  flex: 1,
-                  overflowY: 'auto',
-                  padding: '14px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 8,
-                  minHeight: 0,
-                }}
-              >
-                {messages.length === 0 ? (
-                  <p
-                    style={{
-                      color: 'rgba(255, 255, 255, 0.5)',
-                      fontSize: 13,
-                      fontFamily: 'var(--font-body)',
-                      textAlign: 'center',
-                      margin: 'auto',
-                    }}
-                  >
-                    Say hello.
-                  </p>
-                ) : (
-                  messages.map((m, i) => {
-                    if (m.from === 'system') {
-                      return (
-                        <div
-                          key={i}
-                          style={{
-                            alignSelf: 'center',
-                            fontSize: 11,
-                            color: 'rgba(255, 255, 255, 0.6)',
-                            padding: '3px 10px',
-                            borderRadius: 'var(--radius-pill)',
-                            background: 'rgba(255, 255, 255, 0.05)',
-                            fontFamily: 'var(--font-body)',
-                          }}
-                        >
-                          {m.text}
-                        </div>
-                      )
-                    }
-                    const isMe = m.from === 'me'
-                    const prev = i > 0 ? messages[i - 1] : null
-                    const showHeader = !prev || prev.from !== m.from || prev.time !== m.time
-                    return (
-                      <MessageBubble
-                        key={i}
-                        role={isMe ? 'user' : 'stranger'}
-                        time={m.time}
-                        name={isMe ? 'You' : 'Stranger'}
-                        showHeader={showHeader}
-                        videoMode={true}
-                      >
-                        {m.text}
-                      </MessageBubble>
-                    )
-                  })
-                )}
-                {isStrangerTyping && <TypingBubble video />}
-              </div>
-
-              <div style={{ flexShrink: 0, padding: '8px 12px 12px' }}>
-                <ChatInput onSend={sendText} placeholder="Say something…" />
-              </div>
-            </div>
-
-            <div className="ome-control-bar-overlay">
-              <OmeControlBar onNext={onFindNext} onStop={onStop} />
-            </div>
-          </div>
-        </div>
+        <VideoLayout
+          iceState={iceState}
+          messages={messages}
+          sendText={sendText}
+          localStream={localStream}
+          remoteStream={remoteStream}
+          remoteStreamVersion={remoteStreamVersion}
+          scrollRef={scrollRef}
+          onFindNext={onFindNext}
+          onStop={onStop}
+          isStrangerTyping={isStrangerTyping}
+          onNSFWTrigger={onNSFWTrigger}
+          onReportViolation={onReportViolation}
+          showChat={showChat}
+          setShowChat={setShowChat}
+        />
       ) : (
         <div
           style={{
@@ -2402,6 +2278,191 @@ function ChatView({
         </div>
       )}
     </section>
+  )
+}
+
+const MV_ICONS = {
+  mic: (<><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>),
+  micOff: (<><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /><path d="M3 3l18 18" /></>),
+  cam: (<><rect x="3" y="6" width="13" height="12" rx="3" /><path d="M16 10l5-3v10l-5-3" /></>),
+  camOff: (<><rect x="3" y="6" width="13" height="12" rx="3" /><path d="M16 10l5-3v10l-5-3" /><path d="M3 3l18 18" /></>),
+  chat: (<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z" />),
+}
+
+function MvIcon({ name }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {MV_ICONS[name]}
+    </svg>
+  )
+}
+
+const MV_CSS = `
+.mv-root{flex:1;min-height:0;height:100%;width:100%;max-width:1440px;margin:0 auto;position:relative;box-sizing:border-box;display:grid;gap:12px;padding:10px 12px max(12px, env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"remote" "controls";--mv-ctl-h:52px}
+.mv-card{position:relative;overflow:hidden;border-radius:22px;border:1px solid var(--border-1);transition:background-color .6s ease,border-color .6s ease}
+.mv-remote,.mv-local{background:#15110f;min-height:0;box-shadow:0 18px 40px -26px rgba(0,0,0,.5)}
+.mv-card video{position:absolute;inset:0;display:block}
+.mv-remote{grid-area:remote;animation:mvIn .35s ease both}
+.mv-local{position:absolute;top:22px;right:22px;width:clamp(92px,26vw,128px);aspect-ratio:3/4;z-index:6;border-radius:16px;box-shadow:0 10px 26px -10px rgba(0,0,0,.6)}
+.mv-tag{position:absolute;left:8px;bottom:8px;font:500 11px var(--font-body);color:rgba(255,255,255,.92);background:rgba(0,0,0,.38);padding:3px 9px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mv-cam-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#15110f;color:rgba(255,255,255,.7);font:500 12px var(--font-body)}
+.mv-chat{background:var(--rd-surface);display:flex;flex-direction:column;position:absolute;left:12px;right:12px;bottom:calc(var(--mv-ctl-h) + 28px + env(safe-area-inset-bottom, 0px));height:min(56%,420px);z-index:8;transform:translateY(16px);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease,background-color .6s ease;box-shadow:0 24px 50px -24px rgba(0,0,0,.45)}
+.mv-chat.is-open{transform:none;opacity:1;pointer-events:auto}
+@supports (background:color-mix(in srgb,red,blue)){.mv-chat{background:color-mix(in srgb,var(--rd-surface) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}}
+.mv-chat-head{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border-1);font:600 13px var(--font-body);color:var(--rd-text-1)}
+.mv-chat-close{background:none;border:0;color:var(--rd-text-1);opacity:.6;font-size:15px;cursor:pointer;padding:4px 6px}
+.mv-msgs{flex:1;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.mv-input{flex-shrink:0;padding:8px 12px 12px;border-top:1px solid var(--border-1)}
+.mv-controls{grid-area:controls;display:flex;align-items:center;gap:10px;min-width:0}
+.mv-btn{height:52px;min-width:0;padding:0 18px;border-radius:16px;border:1px solid var(--border-1);font:600 16px var(--font-body);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .12s ease,filter .2s ease,background-color .6s ease,color .6s ease}
+.mv-btn:hover{filter:brightness(1.05)}
+.mv-btn:active{transform:translateY(3px)}
+.mv-btn-next{flex:1.5;color:#fff;background:var(--rd-accent);border-color:transparent;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.mv-btn-stop{flex:1;color:var(--rd-text-1);background:var(--rd-surface);box-shadow:0 4px 0 rgba(0,0,0,.1)}
+@supports (background:color-mix(in srgb,red,blue)){.mv-btn-next{box-shadow:0 4px 0 color-mix(in srgb,var(--rd-accent) 66%,#000)}.mv-btn-next:active{box-shadow:0 1px 0 color-mix(in srgb,var(--rd-accent) 66%,#000)}}
+.mv-tools{display:flex;gap:10px;flex-shrink:0}
+.mv-icon-btn{position:relative;width:52px;height:52px;border-radius:16px;border:1px solid var(--border-1);background:var(--rd-surface);color:var(--rd-text-1);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.1);-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background-color .6s ease,color .6s ease}
+.mv-icon-btn:active{transform:translateY(3px)}
+.mv-icon-btn.is-off{background:var(--rd-accent);color:#fff;border-color:transparent}
+.mv-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--rd-accent);color:#fff;font:700 10px var(--font-body);display:flex;align-items:center;justify-content:center}
+@keyframes mvIn{from{opacity:.4}to{opacity:1}}
+@media (min-width:900px){
+  .mv-root{grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr) auto;grid-template-areas:"remote local" "remote chat" "controls chat";padding:14px 16px 16px}
+  .mv-local{position:relative;top:auto;right:auto;width:auto;aspect-ratio:auto;grid-area:local;border-radius:22px}
+  .mv-chat{position:relative;left:auto;right:auto;bottom:auto;height:auto;grid-area:chat;transform:none;opacity:1;pointer-events:auto;box-shadow:0 18px 40px -28px rgba(0,0,0,.35)}
+  .mv-chat-close,.mv-chat-toggle{display:none}
+}
+@media (prefers-reduced-motion:reduce){.mv-remote{animation:none}.mv-chat,.mv-btn,.mv-icon-btn{transition:none}}
+`
+
+function VideoLayout({
+  iceState,
+  messages,
+  sendText,
+  localStream,
+  remoteStream,
+  remoteStreamVersion,
+  scrollRef,
+  onFindNext,
+  onStop,
+  isStrangerTyping,
+  onNSFWTrigger,
+  onReportViolation,
+  showChat,
+  setShowChat,
+}) {
+  const [micOn, setMicOn] = React.useState(true)
+  const [camOn, setCamOn] = React.useState(true)
+
+  React.useEffect(() => {
+    if (!localStream) return
+    localStream.getAudioTracks().forEach((t) => { t.enabled = micOn })
+    localStream.getVideoTracks().forEach((t) => { t.enabled = camOn })
+  }, [localStream, micOn, camOn])
+
+  return (
+    <div className="mv-root">
+      <style>{MV_CSS}</style>
+      <VideoStage
+        key={remoteStreamVersion}
+        iceState={iceState}
+        localStream={localStream}
+        remoteStream={remoteStream}
+        onFindNext={onFindNext}
+        onNSFWTrigger={onNSFWTrigger}
+        onReportViolation={onReportViolation}
+        camOff={!camOn}
+      />
+
+      <div className={`mv-card mv-chat${showChat ? ' is-open' : ''}`}>
+        <div className="mv-chat-head">
+          <span>Chat</span>
+          <button type="button" className="mv-chat-close" onClick={() => setShowChat(false)} aria-label="Close chat">✕</button>
+        </div>
+        <div ref={scrollRef} className="mv-msgs no-scrollbar">
+          {messages.length === 0 ? (
+            <p style={{ color: 'var(--rd-text-3)', fontSize: 13, fontFamily: 'var(--font-body)', textAlign: 'center', margin: 'auto' }}>
+              Say hello.
+            </p>
+          ) : (
+            messages.map((m, i) => {
+              if (m.from === 'system') {
+                return (
+                  <div
+                    key={i}
+                    style={{
+                      alignSelf: 'center',
+                      fontSize: 12,
+                      color: 'var(--rd-text-3)',
+                      padding: '4px 12px',
+                      borderRadius: 'var(--radius-pill)',
+                      background: 'var(--rd-surface)',
+                      border: '1px solid var(--border-1)',
+                      fontFamily: 'var(--font-body)',
+                      margin: '6px 0',
+                    }}
+                  >
+                    {m.text}
+                  </div>
+                )
+              }
+              const isMe = m.from === 'me'
+              const prev = i > 0 ? messages[i - 1] : null
+              const showHeader = !prev || prev.from !== m.from || prev.time !== m.time
+              return (
+                <MessageBubble
+                  key={i}
+                  role={isMe ? 'user' : 'stranger'}
+                  time={m.time}
+                  name={isMe ? 'You' : 'Stranger'}
+                  showHeader={showHeader}
+                >
+                  {m.text}
+                </MessageBubble>
+              )
+            })
+          )}
+          {isStrangerTyping && <TypingBubble />}
+        </div>
+        <div className="mv-input">
+          <ChatInput onSend={sendText} placeholder="Say something…" />
+        </div>
+      </div>
+
+      <div className="mv-controls">
+        <button type="button" className="mv-btn mv-btn-next" onClick={onFindNext} aria-label="Next partner">Next →</button>
+        <button type="button" className="mv-btn mv-btn-stop" onClick={onStop} aria-label="Leave chat">Stop</button>
+        <div className="mv-tools">
+          <button
+            type="button"
+            className={`mv-icon-btn${micOn ? '' : ' is-off'}`}
+            onClick={() => setMicOn((v) => !v)}
+            aria-pressed={!micOn}
+            aria-label={micOn ? 'Mute microphone' : 'Unmute microphone'}
+          >
+            <MvIcon name={micOn ? 'mic' : 'micOff'} />
+          </button>
+          <button
+            type="button"
+            className={`mv-icon-btn${camOn ? '' : ' is-off'}`}
+            onClick={() => setCamOn((v) => !v)}
+            aria-pressed={!camOn}
+            aria-label={camOn ? 'Turn camera off' : 'Turn camera on'}
+          >
+            <MvIcon name={camOn ? 'cam' : 'camOff'} />
+          </button>
+          <button
+            type="button"
+            className="mv-icon-btn mv-chat-toggle"
+            onClick={() => setShowChat(!showChat)}
+            aria-label={showChat ? 'Hide chat' : 'Show chat'}
+          >
+            <MvIcon name="chat" />
+            {messages.length > 0 && !showChat && <span className="mv-badge">{messages.length > 9 ? '9+' : messages.length}</span>}
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -2604,7 +2665,7 @@ function DroppedOverlay({ onFindNext }) {
   )
 }
 
-function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTrigger, onReportViolation }) {
+function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTrigger, onReportViolation, camOff }) {
   const localRef = useRef(null)
   const remoteRef = useRef(null)
   const [isBlurred, setIsBlurred] = useState(false)
@@ -2701,18 +2762,8 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
   const isDropped = graceDropped
 
   return (
-    <div
-      style={{
-        flex: 1,
-        display: 'flex',
-        flexDirection: 'column',
-        minHeight: 0,
-        height: '100%',
-      }}
-    >
-      <div className="video-split-stage">
-        {/* Remote video feed (Full bleed) */}
-        <div className="video-feed-remote">
+    <>
+        <div className="mv-card mv-remote">
           <video
             ref={remoteRef}
             autoPlay
@@ -2813,8 +2864,7 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
           </div>
         </div>
 
-        {/* Local video feed (PiP Corner) */}
-        <div className="video-feed-local">
+        <div className="mv-card mv-local">
           <video
             ref={localRef}
             autoPlay
@@ -2822,9 +2872,10 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
             muted
             style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }}
           />
+          {camOff && <div className="mv-cam-off">Camera off</div>}
+          <span className="mv-tag">You</span>
         </div>
-      </div>
-    </div>
+    </>
   )
 }
 
