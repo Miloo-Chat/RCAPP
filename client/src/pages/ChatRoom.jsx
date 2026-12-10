@@ -920,7 +920,9 @@ export default function ChatRoom({
     })
 
     sock.on('stranger_typing', (isTyping) => {
+      clearTimeout(sock._typingHide)
       setIsStrangerTyping(isTyping)
+      if (isTyping) sock._typingHide = setTimeout(() => setIsStrangerTyping(false), 4000)
     })
     sock.on('slow_down', ({ remainSec }) => {
       setStatus('slow_down')
@@ -1198,8 +1200,9 @@ export default function ChatRoom({
             {status !== 'banned' && !isVoice && (
               <button
                 type="button"
-                onClick={() => setReportModalOpen(true)}
-                title="Report abusive behavior"
+                onClick={() => { if (!PRE_CONNECT.includes(status)) setReportModalOpen(true) }}
+                disabled={PRE_CONNECT.includes(status)}
+                title={PRE_CONNECT.includes(status) ? 'Available once connected' : 'Report abusive behavior'}
                 aria-label="Report User"
                 style={{
                   display: 'inline-flex',
@@ -1212,7 +1215,8 @@ export default function ChatRoom({
                   color: 'var(--text-2)',
                   fontSize: 12,
                   fontWeight: 500,
-                  cursor: 'pointer',
+                  cursor: PRE_CONNECT.includes(status) ? 'not-allowed' : 'pointer',
+                  opacity: PRE_CONNECT.includes(status) ? 0.45 : 1,
                   transition: 'all 160ms ease',
                 }}
                 onMouseEnter={(e) => {
@@ -1335,6 +1339,11 @@ export default function ChatRoom({
               onKeepWaiting={() => setWaitingTimedOut(false)}
               chatMode={chatMode}
             />
+          )}
+          {!isVoice && (status === 'waiting' || status === 'text_connecting') && (
+            <div style={{ width: '100%', maxWidth: 720, margin: '0 auto', padding: '0 12px 12px' }}>
+              <ChatInput sendDisabled onSend={() => {}} placeholder="Type now, send once connected" />
+            </div>
           )}
           {!isVoice && (status === 'text_chat' || status === 'connected') && (
             <ChatView
@@ -1528,6 +1537,8 @@ function voiceStatusLabel(status, iceState) {
     default: return null
   }
 }
+
+const PRE_CONNECT = ['pre_permission', 'connecting', 'waiting', 'text_connecting', 'cam_error']
 
 function statusLabel(status, iceState, isVideo, mood) {
   if (status === 'pre_permission') return 'Camera check'
@@ -2315,6 +2326,14 @@ function ChatView({
               </div>
 
               <div style={{ flexShrink: 0, padding: '8px 12px 12px' }}>
+                {isStrangerTyping && (
+                  <div aria-live="polite" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 4px 6px' }}>
+                    <TypingDots />
+                    <span style={{ fontSize: 12, color: 'rgba(255, 255, 255, 0.6)', fontFamily: 'var(--font-body)' }}>
+                      Stranger is typing…
+                    </span>
+                  </div>
+                )}
                 <ChatInput onSend={sendText} placeholder="Say something…" />
               </div>
             </div>
@@ -2850,6 +2869,8 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
   )
 }
 
+let carriedDraft = ''
+
 function TypingDots() {
   return (
     <span aria-hidden="true" style={{ display: 'inline-flex', gap: 3, alignItems: 'center' }}>
@@ -2869,8 +2890,8 @@ function TypingDots() {
   )
 }
 
-function ChatInput({ value, onChange, onSend, placeholder, inputRef, onNext }) {
-  const [internalValue, setInternalValue] = useState('')
+function ChatInput({ value, onChange, onSend, placeholder, inputRef, onNext, sendDisabled }) {
+  const [internalValue, setInternalValue] = useState(carriedDraft)
   const [isFocused, setIsFocused] = useState(false)
   const isControlled = value !== undefined
   const displayValue = isControlled ? value : internalValue
@@ -2880,7 +2901,8 @@ function ChatInput({ value, onChange, onSend, placeholder, inputRef, onNext }) {
 
   const handleInput = (e) => {
     const val = e.target.value
-    notifyTyping(val)
+    if (!sendDisabled) notifyTyping(val)
+    if (!isControlled) carriedDraft = val
     if (isControlled) {
       if (onChange) onChange(e)
     } else {
@@ -2894,7 +2916,8 @@ function ChatInput({ value, onChange, onSend, placeholder, inputRef, onNext }) {
 
   const handleSend = () => {
     const trimmed = (displayValue || '').trim()
-    if (!trimmed) return
+    if (!trimmed || sendDisabled) return
+    carriedDraft = ''
     stopTyping()
     onSend(trimmed)
     if (!isControlled) {
@@ -2981,7 +3004,7 @@ function ChatInput({ value, onChange, onSend, placeholder, inputRef, onNext }) {
       />
       <button
         onClick={handleSend}
-        disabled={!(displayValue || '').trim()}
+        disabled={sendDisabled || !(displayValue || '').trim()}
         aria-label="Send message"
         className="compact scale-in"
         style={{
@@ -2989,9 +3012,9 @@ function ChatInput({ value, onChange, onSend, placeholder, inputRef, onNext }) {
           height: 44,
           borderRadius: '10px',
           border: 'none',
-          background: (displayValue || '').trim() ? 'var(--rd-accent)' : 'var(--rd-surface-hover)',
-          color: (displayValue || '').trim() ? '#ffffff' : 'var(--rd-text-3)',
-          cursor: (displayValue || '').trim() ? 'pointer' : 'not-allowed',
+          background: (!sendDisabled && (displayValue || '').trim()) ? 'var(--rd-accent)' : 'var(--rd-surface-hover)',
+          color: (!sendDisabled && (displayValue || '').trim()) ? '#ffffff' : 'var(--rd-text-3)',
+          cursor: (!sendDisabled && (displayValue || '').trim()) ? 'pointer' : 'not-allowed',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',

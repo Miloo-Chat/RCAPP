@@ -1,6 +1,7 @@
 // client/src/components/VoiceScreen.jsx
 // Voice-chat screen for Miloo. Uses the site's existing theme variables only.
 // Matching / WebRTC / reporting all live in ChatRoom.jsx; this file is UI only.
+import { notifyTyping, stopTyping } from '../utils/typingBus'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 const FRIENDS_KEY = 'miloo_voice_friends'
@@ -368,14 +369,14 @@ export default function VoiceScreen({
               <time>{m.time}</time>
             </div>
           ))}
-          {isStrangerTyping && <div className="vs-typing">Stranger is typing…</div>}
+          {isStrangerTyping && <div className="vs-typing"><span className="vs-dots"><i></i><i></i><i></i></span>Stranger is typing…</div>}
         </div>
-        <form className="vs-compose" onSubmit={submitDraft}>
+        <form className="vs-compose" onSubmit={(e) => { stopTyping(); submitDraft(e) }}>
           <input
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder={inCall ? 'Type a message…' : 'Connect to start chatting'}
-            disabled={!inCall}
+            onChange={(e) => { setDraft(e.target.value); if (inCall) notifyTyping(e.target.value) }}
+            placeholder={inCall ? 'Type a message…' : 'Type now, send once connected'}
+            autoFocus={typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches}
             maxLength={500}
             aria-label="Type a message"
           />
@@ -472,7 +473,11 @@ const VS_CSS = `
 .vs-msg.stranger{align-self:flex-start;background:var(--bg-0);border:1px solid var(--border-1);color:var(--text-1);border-bottom-left-radius:4px}
 .vs-msg.system,.vs-msg.system_warning{align-self:center;background:none;color:var(--text-2);font-size:12px;text-align:center}
 .vs-msg.system_warning{color:var(--danger,#e5484d)}
-.vs-typing{font-size:12px;color:var(--text-2)}
+.vs-typing{font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:6px}
+.vs-dots{display:inline-flex;gap:3px}
+.vs-dots i{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:vsDot 1.2s ease-in-out infinite}
+.vs-dots i:nth-child(2){animation-delay:.15s}.vs-dots i:nth-child(3){animation-delay:.3s}
+@keyframes vsDot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
 .vs-compose{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border-1)}
 .vs-compose button{width:42px;height:42px;border-radius:50%;border:none;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer;flex-shrink:0}
 .vs-compose button:disabled,.vs-compose input:disabled{opacity:.5;cursor:not-allowed}
