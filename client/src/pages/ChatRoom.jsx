@@ -40,19 +40,37 @@ const STRIKE_LIMIT = 3
 // Fetches from the backend /api/ice-servers endpoint (or falls back to public STUN).
 import VoiceScreen from '../components/VoiceScreen'
 
-async function fetchIceServers() {
-  try {
-    const res = await fetch(`${SERVER}/api/ice-servers`, {
-      signal: AbortSignal.timeout ? AbortSignal.timeout(3000) : undefined
+const ICE_TTL_MS = 5 * 60 * 1000
+let iceCache = null // { at, promise }
+function getIceServers() {
+  if (!iceCache || Date.now() - iceCache.at > ICE_TTL_MS) {
+    const entry = { at: Date.now() }
+    entry.promise = fetchIceServers().then((list) => {
+      // No TURN in the list means the fetch failed or TURN is missing: retry soon,
+      // do not pin a STUN-only list for 5 minutes.
+      if (!list.some((x) => String(x.urls).includes('turn'))) entry.at = Date.now() - ICE_TTL_MS + 15000
+      return list
     })
-    if (res.ok) {
-      const data = await res.json()
-      if (Array.isArray(data.iceServers) && data.iceServers.length > 0) {
-        return data.iceServers
+    iceCache = entry
+  }
+  return iceCache.promise
+}
+
+async function fetchIceServers() {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(`${SERVER}/api/ice-servers`, {
+        signal: AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined
+      })
+      if (res.ok) {
+        const data = await res.json()
+        if (Array.isArray(data.iceServers) && data.iceServers.length > 0) {
+          return data.iceServers
+        }
       }
+    } catch (e) {
+      console.warn('ICE servers fetch failed:', e.message)
     }
-  } catch (e) {
-    console.warn('ICE servers fetch from backend failed, using STUN defaults:', e.message)
   }
   return [
     { urls: 'stun:stun.l.google.com:19302' },
@@ -74,6 +92,13 @@ const MATCH_KF = `
 }
 @keyframes milooDot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
 @keyframes milooMsgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media (max-width: 480px) {
+  .chat-topbar { flex-wrap: nowrap !important; gap: 6px !important; padding: 8px 10px !important; }
+  .chat-topbar .tb-label { display: none; }
+  .chat-topbar button[aria-label="Report User"], .chat-topbar button[aria-label="Block User"] { width: 40px; height: 40px; padding: 0 !important; justify-content: center; font-size: 16px !important; }
+  .chat-topbar .icon-btn { width: 40px !important; height: 40px !important; flex-shrink: 0; }
+  .chat-safety-banner { padding: 5px 12px !important; font-size: 11.5px !important; line-height: 1.3; }
+}
 @keyframes milooBirdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 
 @media (prefers-reduced-motion: reduce) {
@@ -349,6 +374,8 @@ function trackEvent(name, params = {}) {
 }
 
 // Voice mode asks for the microphone only, with the settings that matter for call quality.
+const IS_MOBILE_UA = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')
+
 function mediaConstraintsFor(mode) {
   if (mode === 'voice') {
     return {
@@ -362,8 +389,11 @@ function mediaConstraintsFor(mode) {
   }
   return {
     video: {
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
+      // Phones on mobile data freeze with 720p; 480p looks fine on a small screen and stays smooth
+      // Desktop captures 1080p so the remote side is not upscaled from 720p; the browser
+      // automatically steps down if the camera or CPU cannot keep up.
+      width: { ideal: IS_MOBILE_UA ? 640 : 1920 },
+      height: { ideal: IS_MOBILE_UA ? 480 : 1080 },
       frameRate: { ideal: 30, max: 30 },
       facingMode: 'user',
     },
@@ -494,7 +524,7 @@ export default function ChatRoom({
     if (msgScrollRef.current) {
       msgScrollRef.current.scrollTop = msgScrollRef.current.scrollHeight
     }
-  }, [messages])
+  }, [messages, isStrangerTyping])
 
   // ── ESC key closes chat session ──
   useEffect(() => {
@@ -542,24 +572,41 @@ export default function ChatRoom({
   }, [])
 
   // ── WebRTC helpers ──
+  // Design (why calls used to be flaky):
+  //  * Every match has a server-issued matchId. Signals from any other match are dropped,
+  //    so a slow/old partner can never corrupt the current call.
+  //  * Both sides tell each other "ready" once their RTCPeerConnection exists AND their
+  //    mic/camera tracks are attached. The initiator only creates the offer after that, so an
+  //    offer can never arrive before the other side can answer it with audio/video.
+  //  * Every call recovers by itself: no connection in 12s, ICE failed, or ICE disconnected
+  //    for 6s -> the user is moved to the next stranger automatically.
+  const setupGenRef = useRef(0)
+  const watchdogRef = useRef(null)
+  const disconnectTimerRef = useRef(null)
+  const findNextRef = useRef(null)
+  const matchIdRef = useRef(null)
+  const isInitiatorRef = useRef(false)
+  const earlySignalsRef = useRef([]) // signals that arrived before our peer connection was ready
+  const peerReadyRef = useRef(false)
+  const pcReadyRef = useRef(false)
+  const offerSentRef = useRef(false)
+  const lastNextAtRef = useRef(0)
+  const wasQueuedRef = useRef(false)
+
   const teardownWebRTC = useCallback((stopLocalStream = false) => {
-    try {
-      if (pcRef.current) {
-        pcRef.current.getSenders().forEach((s) => {
-          try {
-            if (s.track && typeof s.track.stop === 'function') s.track.stop()
-          } catch {
-            /* no-op */
-          }
-        })
-        pcRef.current.close()
-      }
-    } catch {
-      /* no-op */
-    }
+    setupGenRef.current += 1
+    clearTimeout(watchdogRef.current)
+    clearTimeout(disconnectTimerRef.current)
+    pendingIceCandidatesRef.current = []
+    earlySignalsRef.current = []
+    peerReadyRef.current = false
+    pcReadyRef.current = false
+    offerSentRef.current = false
+    matchIdRef.current = null
+    const pc = pcRef.current
     pcRef.current = null
-    // Only stop local camera stream on full exit, NOT on skip
-    // so camera stays active between matches
+    if (pc) { try { pc.close() } catch { /* no-op */ } }
+    // Only stop the local camera on a full exit, NOT on skip, so it stays on between matches
     if (stopLocalStream && localStreamRef.current) {
       localStreamRef.current.getTracks().forEach((t) => t.stop())
       localStreamRef.current = null
@@ -570,208 +617,206 @@ export default function ChatRoom({
     setIceState('new')
   }, [])
 
-  const setupWebRTC = useCallback(async (remotePartnerId, isInitiator) => {
-    if (pcRef.current) {
-      try {
-        pcRef.current.close()
-      } catch {
-        /* no-op */
-      }
-      pcRef.current = null
-      remoteStreamRef.current = null
+  const sendSignal = useCallback((type, payload) => {
+    const sock = socketRef.current
+    const matchId = matchIdRef.current
+    if (!sock || !matchId) return
+    try {
+      sock.emit('webrtc_signal', { type, matchId, ...(payload || {}) })
+    } catch (err) {
+      trackEvent('signal_emit_failed', { error: String(err && err.message) })
     }
-    pendingIceCandidatesRef.current = []
-    const iceServers = await fetchIceServers()
-    const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null
-    const forceRelay = urlParams && (urlParams.get('forceRelay') === '1' || urlParams.get('relay') === '1')
-    const rtcConfig = { iceServers }
-    if (forceRelay) {
-      rtcConfig.iceTransportPolicy = 'relay'
-      console.info('[WebRTC] Diagnostic relay-only mode active (iceTransportPolicy: relay)')
-    }
-    const pc = new RTCPeerConnection(rtcConfig)
-    pcRef.current = pc
-    // Flush any signals that arrived before pcRef was ready
-    const buffered = pendingIceCandidatesRef.current.splice(0)
-    buffered.forEach(sig => {
-      if (sig.type === 'offer' || sig.type === 'answer' || sig.type === 'ice') {
-        handleWebRTCSignal(sig)
-      }
-    })
-
-    const checkAndSetConnected = (pcInst) => {
-      setStatus((prevStatus) => {
-        if (prevStatus !== 'waiting' && prevStatus !== 'connecting') return prevStatus
-        const ice = pcInst.iceConnectionState
-        const conn = pcInst.connectionState
-        const isIceActive = ice === 'connected' || ice === 'completed'
-        const isConnActive = conn === 'connected'
-        const hasRemoteTrack = Boolean(
-          remoteStreamRef.current && remoteStreamRef.current.getTracks().length > 0
-        )
-        if (hasRemoteTrack && (isIceActive || isConnActive)) {
-          return 'connected'
-        }
-        return prevStatus
-      })
-    }
-
-    pc.addEventListener('iceconnectionstatechange', () => {
-      const s = pc.iceConnectionState
-      setIceState(s)
-      if (s === 'failed' || s === 'disconnected' || s === 'closed') {
-        trackEvent('webrtc_ice_state', { state: s })
-      }
-      checkAndSetConnected(pc)
-    })
-
-    pc.addEventListener('connectionstatechange', () => {
-      checkAndSetConnected(pc)
-    })
-
-    pc.addEventListener('icecandidate', (e) => {
-      if (!e || !e.candidate) return
-      const sock = socketRef.current
-      if (!sock || !remotePartnerId) return
-      try {
-        sock.emit('webrtc_signal', {
-          to: remotePartnerId,
-          type: 'ice',
-          candidate: e.candidate,
-        })
-      } catch (err) {
-        trackEvent('ice_emit_failed', { error: String(err && err.message) })
-      }
-    })
-
-    pc.addEventListener('track', (e) => {
-      console.log('[WebRTC] ontrack fired', e.track?.kind, 'streams:', e.streams?.length)
-      if (!remoteStreamRef.current) {
-        remoteStreamRef.current = new MediaStream()
-      }
-      if (e.streams && e.streams[0]) {
-        e.streams[0].getTracks().forEach((t) => {
-          console.log('[WebRTC] adding track:', t.kind, 'enabled:', t.enabled, 'readyState:', t.readyState)
-          if (!remoteStreamRef.current.getTracks().some((existing) => existing.id === t.id)) {
-            remoteStreamRef.current.addTrack(t)
-          }
-        })
-      } else if (e.track) {
-        console.log('[WebRTC] adding single track:', e.track.kind)
-        if (!remoteStreamRef.current.getTracks().some((existing) => existing.id === e.track.id)) {
-          remoteStreamRef.current.addTrack(e.track)
-        }
-      }
-      console.log('[WebRTC] remoteStream tracks:', remoteStreamRef.current.getTracks().length)
-      setRemoteStreamVersion((v) => v + 1)
-      checkAndSetConnected(pc)
-    })
-
-    // Restart any ended tracks before adding to new peer connection
-    if (localStreamRef.current) {
-      const endedTracks = localStreamRef.current.getTracks().filter(t => t.readyState === 'ended')
-      if (endedTracks.length > 0) {
-        console.log('[WebRTC] restarting ended tracks, count:', endedTracks.length)
-        try {
-          const freshStream = await navigator.mediaDevices.getUserMedia(mediaConstraintsFor(chatModeRef.current))
-          localStreamRef.current.getTracks().forEach(t => t.stop())
-          localStreamRef.current = freshStream
-          setLocalStreamReady(false)
-          setTimeout(() => setLocalStreamReady(true), 50)
-        } catch (e) {
-          console.warn('[WebRTC] failed to restart camera', e)
-        }
-      }
-    }
-    if (localStreamRef.current) {
-      localStreamRef.current.getTracks().forEach((t) => {
-        if (t.kind === 'video' && 'contentHint' in t) t.contentHint = 'motion'
-        const sender = pc.addTrack(t, localStreamRef.current)
-        if (t.kind === 'video' && sender && sender.getParameters) {
-          try {
-            const params = sender.getParameters()
-            if (!params.encodings || !params.encodings.length) params.encodings = [{}]
-            params.encodings[0].maxBitrate = (typeof forceRelay !== 'undefined' && forceRelay) ? 800000 : 1500000
-            params.encodings[0].maxFramerate = 30
-            params.degradationPreference = 'maintain-resolution'
-            sender.setParameters(params).catch(() => {})
-          } catch { /* no-op */ }
-        }
-      })
-    }
-
-    if (isInitiator) {
-      pc.createOffer()
-        .then((offer) => pc.setLocalDescription(offer))
-        .then(() => {
-          if (socketRef.current) {
-            socketRef.current.emit('webrtc_signal', {
-              to: remotePartnerId,
-              type: 'offer',
-              sdp: pc.localDescription,
-            })
-          }
-        })
-        .catch(() => {
-          /* ICE state watcher will surface a failure */
-        })
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const handleWebRTCSignal = useCallback((data) => {
-    if (!data) return
-    const pc = pcRef.current
-    if (!pc) {
-      // Buffer the signal — setupWebRTC may not be ready yet
-      console.warn('[Signal] pcRef.current is null, buffering signal', data.type)
-      pendingIceCandidatesRef.current.push(data)
-      return
-    }
-    console.log('[Signal] received', data.type, 'pc state:', pc.signalingState)
-    if (data.type === 'offer' && data.sdp) {
-      pc.setRemoteDescription(new RTCSessionDescription(data.sdp))
-        .then(() => flushPendingIceCandidates(pc))
-        .then(() => pc.createAnswer())
-        .then((answer) => pc.setLocalDescription(answer))
-        .then(() => {
-          if (socketRef.current) {
-            socketRef.current.emit('webrtc_signal', {
-              to: partnerIdRef.current,
-              type: 'answer',
-              sdp: pc.localDescription,
-            })
-          }
-        })
-        .catch((err) => {
-          console.error('[Signal] offer handling failed:', err)
-        })
-    } else if (data.type === 'answer' && data.sdp) {
-      pc.setRemoteDescription(new RTCSessionDescription(data.sdp))
-        .then(() => flushPendingIceCandidates(pc))
-        .catch(() => {
-          /* ignore */
-        })
-    } else if (data.type === 'ice' && data.candidate) {
-      if (pc.remoteDescription && pc.remoteDescription.type) {
-        pc.addIceCandidate(new RTCIceCandidate(data.candidate)).catch(() => {
-          /* ignore */
-        })
-      } else {
-        pendingIceCandidatesRef.current.push(data.candidate)
-      }
-    }
+  // Returns a live local stream, re-acquiring it only if a track has ended
+  const ensureLocalStream = useCallback(async () => {
+    let stream = localStreamRef.current
+    const tracks = stream ? stream.getTracks() : []
+    if (tracks.length > 0 && tracks.every((t) => t.readyState === 'live')) return stream
+    tracks.forEach((t) => t.stop())
+    stream = await navigator.mediaDevices.getUserMedia(mediaConstraintsFor(chatModeRef.current))
+    localStreamRef.current = stream
+    setLocalStreamReady(false)
+    setTimeout(() => setLocalStreamReady(true), 30)
+    return stream
   }, [])
 
   function flushPendingIceCandidates(pc) {
     const queued = pendingIceCandidatesRef.current
     pendingIceCandidatesRef.current = []
     queued.forEach((candidate) => {
-      pc.addIceCandidate(new RTCIceCandidate(candidate)).catch(() => {
-        /* ignore */
-      })
+      pc.addIceCandidate(candidate).catch(() => { /* stale candidate, ignore */ })
     })
   }
+
+  const maybeCreateOffer = useCallback(() => {
+    const pc = pcRef.current
+    if (!pc || !isInitiatorRef.current || offerSentRef.current) return
+    if (!pcReadyRef.current || !peerReadyRef.current) return
+    offerSentRef.current = true
+    pc.createOffer()
+      .then((offer) => pc.setLocalDescription(offer))
+      .then(() => {
+        if (pcRef.current === pc) sendSignal('offer', { sdp: pc.localDescription })
+      })
+      .catch((err) => {
+        console.warn('[WebRTC] createOffer failed', err)
+        trackEvent('webrtc_offer_failed', { error: String(err && err.message) })
+      })
+  }, [sendSignal])
+
+  const handleWebRTCSignal = useCallback((data) => {
+    if (!data || data.matchId !== matchIdRef.current) return // stale / other match
+    if (data.type === 'ready') {
+      peerReadyRef.current = true
+      maybeCreateOffer()
+      return
+    }
+    const pc = pcRef.current
+    if (!pc || !pcReadyRef.current) {
+      earlySignalsRef.current.push(data) // replayed as soon as our side is ready
+      return
+    }
+    if (data.type === 'offer' && data.sdp) {
+      pc.setRemoteDescription(data.sdp)
+        .then(() => flushPendingIceCandidates(pc))
+        .then(() => pc.createAnswer())
+        .then((answer) => pc.setLocalDescription(answer))
+        .then(() => {
+          if (pcRef.current === pc) sendSignal('answer', { sdp: pc.localDescription })
+        })
+        .catch((err) => {
+          console.warn('[Signal] offer handling failed:', err)
+          trackEvent('webrtc_answer_failed', { error: String(err && err.message) })
+        })
+    } else if (data.type === 'answer' && data.sdp) {
+      pc.setRemoteDescription(data.sdp)
+        .then(() => flushPendingIceCandidates(pc))
+        .catch((err) => console.warn('[Signal] answer handling failed:', err))
+    } else if (data.type === 'ice' && data.candidate) {
+      if (pc.remoteDescription && pc.remoteDescription.type) {
+        pc.addIceCandidate(data.candidate).catch(() => { /* stale candidate, ignore */ })
+      } else {
+        pendingIceCandidatesRef.current.push(data.candidate)
+      }
+    }
+  }, [maybeCreateOffer, sendSignal])
+
+  const setupWebRTC = useCallback(async (matchId) => {
+    const gen = ++setupGenRef.current
+    if (pcRef.current) {
+      try { pcRef.current.close() } catch { /* no-op */ }
+      pcRef.current = null
+    }
+    remoteStreamRef.current = null
+    pcReadyRef.current = false
+    offerSentRef.current = false
+
+    // Everything slow happens BEFORE the peer connection exists, in parallel:
+    // fetching TURN credentials and making sure mic/camera are live.
+    const [iceServers, stream] = await Promise.all([getIceServers(), ensureLocalStream()])
+    if (gen !== setupGenRef.current || matchIdRef.current !== matchId) return // user hit Next/Stop meanwhile
+
+    const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null
+    const forceRelay = !!urlParams && (urlParams.get('forceRelay') === '1' || urlParams.get('relay') === '1')
+    const rtcConfig = { iceServers, bundlePolicy: 'max-bundle' }
+    if (forceRelay) rtcConfig.iceTransportPolicy = 'relay'
+    const pc = new RTCPeerConnection(rtcConfig)
+    pcRef.current = pc
+    let tuned = false
+
+    const tuneSenders = () => {
+      if (tuned) return
+      tuned = true
+      pc.getSenders().forEach((sender) => {
+        if (!sender.track || sender.track.kind !== 'video') return
+        try {
+          const params = sender.getParameters()
+          if (!params.encodings || !params.encodings.length) params.encodings = [{}]
+          params.encodings[0].maxBitrate = forceRelay ? 800000 : IS_MOBILE_UA ? 1000000 : 4000000
+          params.encodings[0].maxFramerate = 30
+          params.encodings[0].scaleResolutionDownBy = 1
+          // Desktop: keep the picture sharp (resolution first). Phones: 'balanced' adapts
+          // resolution AND fps on weak mobile data instead of freezing the picture.
+          params.degradationPreference = IS_MOBILE_UA ? 'balanced' : 'maintain-resolution'
+          sender.setParameters(params).catch(() => {})
+        } catch { /* no-op */ }
+      })
+    }
+
+    const skipIfCurrent = () => {
+      if (pcRef.current === pc) findNextRef.current?.()
+    }
+
+    const markConnectedIfReady = () => {
+      if (pcRef.current !== pc) return
+      const ice = pc.iceConnectionState
+      const live = ice === 'connected' || ice === 'completed' || pc.connectionState === 'connected'
+      if (!live) return
+      clearTimeout(watchdogRef.current)
+      clearTimeout(disconnectTimerRef.current)
+      tuneSenders()
+      setStatus((prev) => (prev === 'waiting' || prev === 'connecting' || prev === 'slow_down' ? 'connected' : prev))
+    }
+
+    pc.addEventListener('iceconnectionstatechange', () => {
+      if (pcRef.current !== pc) return
+      const st = pc.iceConnectionState
+      setIceState(st)
+      if (st === 'failed') {
+        trackEvent('webrtc_ice_state', { state: st })
+        clearTimeout(disconnectTimerRef.current)
+        disconnectTimerRef.current = setTimeout(skipIfCurrent, 300)
+      } else if (st === 'disconnected') {
+        trackEvent('webrtc_ice_state', { state: st })
+        clearTimeout(disconnectTimerRef.current)
+        disconnectTimerRef.current = setTimeout(skipIfCurrent, 6000)
+      }
+      markConnectedIfReady()
+    })
+
+    pc.addEventListener('connectionstatechange', () => {
+      if (pcRef.current !== pc) return
+      if (pc.connectionState === 'failed') {
+        clearTimeout(disconnectTimerRef.current)
+        disconnectTimerRef.current = setTimeout(skipIfCurrent, 300)
+      }
+      markConnectedIfReady()
+    })
+
+    pc.addEventListener('icecandidate', (e) => {
+      if (pcRef.current !== pc || !e || !e.candidate) return
+      sendSignal('ice', { candidate: e.candidate })
+    })
+
+    pc.addEventListener('track', (e) => {
+      if (pcRef.current !== pc) return
+      if (e.streams && e.streams[0]) {
+        // Reuse the browser's own stream object: stable identity means no <video> reset/flicker
+        remoteStreamRef.current = e.streams[0]
+      } else if (e.track) {
+        if (!remoteStreamRef.current) remoteStreamRef.current = new MediaStream()
+        if (!remoteStreamRef.current.getTracks().some((t) => t.id === e.track.id)) {
+          remoteStreamRef.current.addTrack(e.track)
+        }
+      }
+      setRemoteStreamVersion((v) => v + 1)
+      markConnectedIfReady()
+    })
+
+    // Attach local mic/camera BEFORE any signaling, so offers/answers always carry our media
+    stream.getTracks().forEach((t) => {
+      if (t.kind === 'video' && 'contentHint' in t) t.contentHint = IS_MOBILE_UA ? 'motion' : 'detail'
+      pc.addTrack(t, stream)
+    })
+
+    // Our side is complete. Tell the partner, then replay anything that arrived early.
+    pcReadyRef.current = true
+    sendSignal('ready')
+    maybeCreateOffer()
+    const early = earlySignalsRef.current.splice(0)
+    early.forEach((sig) => handleWebRTCSignal(sig))
+  }, [ensureLocalStream, sendSignal, maybeCreateOffer, handleWebRTCSignal])
 
   // ── Socket lifecycle ──
   useEffect(() => {
@@ -782,6 +827,7 @@ export default function ChatRoom({
       query: { clientId },
     })
     socketRef.current = sock
+    getIceServers() // warm the TURN credential cache so the first match connects faster
 
     sock.on('banned', (payload) => {
       const reason = (payload && payload.reason) || 'Your access to Miloo has been suspended due to violations of our Community Guidelines and Safety Policies.'
@@ -824,6 +870,19 @@ export default function ChatRoom({
           turnstileToken,
         })
         setStatus('waiting')
+      } else if (wasQueuedRef.current && localStreamRef.current) {
+        // Socket reconnected (network blip) during a voice/video session: the server forgot us,
+        // so rejoin the queue instead of leaving the user stuck on a dead screen.
+        await ensureVerified(8000)
+        sock.emit('find_match', {
+          mood: moodRef.current,
+          intent,
+          mediaMode: chatModeRef.current,
+          trustScore: 50,
+          turnstileToken: getStoredToken() || '',
+        })
+        setStatus('waiting')
+        setMatchSeconds(0)
       }
     })
 
@@ -840,22 +899,30 @@ export default function ChatRoom({
       partnerIdRef.current = pid
       if (chatModeRef.current === 'text') setStatus('text_chat')
 
-      if ((chatModeRef.current === 'video' || chatModeRef.current === 'voice') && pid && typeof pid === 'string') {
-        // If localStream was lost (e.g. after skip), re-request camera before WebRTC
-        const startWebRTC = async () => {
-          try {
-            if (!localStreamRef.current) {
-              const stream = await navigator.mediaDevices.getUserMedia(mediaConstraintsFor(chatModeRef.current))
-              localStreamRef.current = stream
-              setLocalStreamReady(true)
-            }
-            await setupWebRTC(pid, !!initiator)
-          } catch (err) {
-            trackEvent('webrtc_setup_failed', { error: String(err && err.message) })
+      if ((chatModeRef.current === 'video' || chatModeRef.current === 'voice') && pid) {
+        const matchId = typeof payload.matchId === 'string' ? payload.matchId : 'legacy'
+        teardownWebRTC(false) // clean slate for this match (also bumps the generation counter)
+        matchIdRef.current = matchId
+        isInitiatorRef.current = initiator
+        // One watchdog for the whole connect phase: if media is not flowing in 12s, move on.
+        clearTimeout(watchdogRef.current)
+        watchdogRef.current = setTimeout(() => {
+          if (matchIdRef.current !== matchId) return
+          const pc = pcRef.current
+          const live = pc && (pc.connectionState === 'connected' || ['connected', 'completed'].includes(pc.iceConnectionState))
+          if (!live) findNextRef.current?.()
+        }, 12000)
+        setupWebRTC(matchId).catch((err) => {
+          if (matchIdRef.current !== matchId) return
+          trackEvent('webrtc_setup_failed', { error: String(err && err.message) })
+          const denied = err && (err.name === 'NotAllowedError' || err.name === 'NotFoundError' || err.name === 'NotReadableError')
+          if (denied) {
+            clearTimeout(watchdogRef.current)
             setStatus('cam_error')
+          } else {
+            findNextRef.current?.()
           }
-        }
-        startWebRTC()
+        })
       }
     })
 
@@ -898,7 +965,7 @@ export default function ChatRoom({
             turnstileToken,
           })
         }
-      }, 1500)
+      }, 700)
     })
 
     sock.on('receive_message', (data) => {
@@ -924,9 +991,10 @@ export default function ChatRoom({
       setIsStrangerTyping(isTyping)
       if (isTyping) sock._typingHide = setTimeout(() => setIsStrangerTyping(false), 4000)
     })
-    sock.on('slow_down', ({ remainSec }) => {
-      setStatus('slow_down')
-      setTimeout(() => {
+    sock.on('slow_down', ({ remainSec, retryMs } = {}) => {
+      if (!retryMs) setStatus('slow_down')
+      clearTimeout(autoNextTimerRef.current)
+      autoNextTimerRef.current = setTimeout(() => {
         const turnstileToken = getStoredToken() || ''
         sock.emit('find_match', {
           mood: moodRef.current,
@@ -937,7 +1005,7 @@ export default function ChatRoom({
         })
         setStatus('waiting')
         setMatchSeconds(0)
-      }, (remainSec || 5) * 1000)
+      }, retryMs || (remainSec || 5) * 1000)
     })
 
     sock.on('server_busy', () => setStatus('busy'))
@@ -945,8 +1013,15 @@ export default function ChatRoom({
     sock.on('connect_error', () => {
       setStatus('server_unreachable')
     })
-    sock.on('disconnect', () => {
+    sock.on('disconnect', (reason) => {
       hasJoinedRef.current = false
+      if (reason === 'io client disconnect' || chatModeRef.current === 'text') return
+      // Connection to our server dropped mid-call: the old call is dead, clean it up now
+      // (the 'connect' handler re-queues us as soon as the socket is back).
+      teardownWebRTC(false)
+      setPartnerId(null)
+      partnerIdRef.current = null
+      setStatus((prev) => (['connected', 'waiting', 'partner_left'].includes(prev) ? 'waiting' : prev))
     })
 
     return () => {
@@ -966,6 +1041,7 @@ export default function ChatRoom({
       const stream = await navigator.mediaDevices.getUserMedia(mediaConstraintsFor(chatModeRef.current))
       localStreamRef.current = stream
       setLocalStreamReady(true)
+      wasQueuedRef.current = true
       setStatus('waiting')
       trackEvent('camera_permission_granted')
       const sock = socketRef.current
@@ -1013,6 +1089,10 @@ export default function ChatRoom({
   }, [matchSeconds])
 
   const findNext = useCallback(() => {
+    const nowTs = Date.now()
+    if (nowTs - lastNextAtRef.current < 350) return // ignore accidental double-tap
+    lastNextAtRef.current = nowTs
+    clearTimeout(autoNextTimerRef.current) // purana auto-next naye match ko na tode
     if (chatStartTimeRef.current) {
       const durationSec = Math.round((Date.now() - chatStartTimeRef.current) / 1000)
       chatStartTimeRef.current = null
@@ -1044,6 +1124,8 @@ export default function ChatRoom({
       })
     }
   }, [intent, teardownWebRTC])
+
+  findNextRef.current = findNext
 
   const handleBlockUser = useCallback(() => {
     const pid = partnerIdRef.current
@@ -1080,13 +1162,15 @@ export default function ChatRoom({
     if (status !== 'connected') setIsMuted(false)
   }, [status])
 
-  // Self-heal: a dead or stuck audio link should not trap the user
+  // Safety net: if the screen says "Connected" but the call is not actually alive
+  // (closed, never started, stuck disconnected), move on instead of leaving the user stuck.
   useEffect(() => {
-    if (!isVoice || status !== 'connected') return undefined
-    if (iceState !== 'failed' && iceState !== 'disconnected') return undefined
-    const t = setTimeout(() => findNext(), iceState === 'failed' ? 3000 : 10000)
+    if (!(isVideo || isVoice) || status !== 'connected') return undefined
+    if (iceState === 'connected' || iceState === 'completed') return undefined
+    const dead = iceState === 'new' || iceState === 'closed' || iceState === 'failed'
+    const t = setTimeout(() => findNextRef.current?.(), dead ? 4000 : 12000)
     return () => clearTimeout(t)
-  }, [isVoice, status, iceState, findNext])
+  }, [isVideo, isVoice, status, iceState])
 
   useEffect(() => {
     if (!isVoice || status !== 'waiting' || !partnerId) return undefined
@@ -1133,6 +1217,7 @@ export default function ChatRoom({
       >
         {/* ── Top bar ── */}
         <header
+          className="chat-topbar"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -1229,7 +1314,7 @@ export default function ChatRoom({
                 }}
               >
                 <span aria-hidden="true">🚩</span>
-                <span>Report</span>
+                <span className="tb-label">Report</span>
               </button>
             )}
             {(status === 'connected' || status === 'text_chat') && (
@@ -1263,7 +1348,7 @@ export default function ChatRoom({
                   }}
                 >
                   <span aria-hidden="true">🚫</span>
-                  <span>Block</span>
+                  <span className="tb-label">Block</span>
                 </button>
               </>
             )}
@@ -1273,6 +1358,7 @@ export default function ChatRoom({
 
         {/* Safety reminder */}
         <div
+          className="chat-safety-banner"
           style={{
             background: 'var(--surface-1)',
             borderBottom: '1px solid var(--border-1)',
@@ -1361,6 +1447,7 @@ export default function ChatRoom({
               onNSFWTrigger={(flaggedId) => {
                 teardownWebRTC(false)
                 trackEvent('video_nsfw_detected', { flaggedId })
+                findNextRef.current?.() // never leave the user on a dead call
               }}
               onReportViolation={() => {
                 setReportModalOpen(true)
@@ -2180,146 +2267,22 @@ function ChatView({
       }}
     >
       {isVideo ? (
-        <div className="video-chat-container">
-          <div className="video-stage-wrapper">
-            <VideoStage
-              key={remoteStreamVersion}
-              iceState={iceState}
-              localStream={localStream}
-              remoteStream={remoteStream}
-              onFindNext={onFindNext}
-              onNSFWTrigger={onNSFWTrigger}
-              onReportViolation={onReportViolation}
-            />
-            <button
-              onClick={() => setShowChat((v) => !v)}
-              className="mobile-chat-toggle compact"
-              aria-label={showChat ? 'Hide Chat' : 'Chat'}
-            >
-              💬 {showChat ? 'Hide Chat' : 'Chat'}
-              {messages.length > 0 && !showChat && (
-                <span
-                  style={{
-                    background: 'var(--rd-accent)',
-                    borderRadius: '50%',
-                    minWidth: 18,
-                    height: 18,
-                    fontSize: 10,
-                    fontWeight: 700,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '0 4px',
-                    color: '#fff',
-                  }}
-                >
-                  {messages.length > 9 ? '9+' : messages.length}
-                </span>
-              )}
-            </button>
-
-            <div className={`video-chat-panel ${showChat ? 'mobile-open' : ''}`}>
-              <div
-                style={{
-                  padding: '10px 14px',
-                  borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: 'rgba(255, 255, 255, 0.7)',
-                  flexShrink: 0,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  fontFamily: 'var(--font-body)',
-                }}
-              >
-                <span>Chat with stranger</span>
-                <button
-                  className="mobile-chat-close-btn compact"
-                  onClick={() => setShowChat(false)}
-                  aria-label="Close chat"
-                  style={{ color: 'rgba(255, 255, 255, 0.7)' }}
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div
-                ref={scrollRef}
-                className="no-scrollbar"
-                style={{
-                  display: 'none',
-                  flex: 1,
-                  overflowY: 'auto',
-                  padding: '14px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 8,
-                  minHeight: 0,
-                }}
-              >
-                {messages.length === 0 ? (
-                  <p
-                    style={{
-                      color: 'rgba(255, 255, 255, 0.5)',
-                      fontSize: 13,
-                      fontFamily: 'var(--font-body)',
-                      textAlign: 'center',
-                      margin: 'auto',
-                    }}
-                  >
-                    Say hello.
-                  </p>
-                ) : (
-                  messages.map((m, i) => {
-                    if (m.from === 'system') {
-                      return (
-                        <div
-                          key={i}
-                          style={{
-                            alignSelf: 'center',
-                            fontSize: 11,
-                            color: 'rgba(255, 255, 255, 0.6)',
-                            padding: '3px 10px',
-                            borderRadius: 'var(--radius-pill)',
-                            background: 'rgba(255, 255, 255, 0.05)',
-                            fontFamily: 'var(--font-body)',
-                          }}
-                        >
-                          {m.text}
-                        </div>
-                      )
-                    }
-                    const isMe = m.from === 'me'
-                    const prev = i > 0 ? messages[i - 1] : null
-                    const showHeader = !prev || prev.from !== m.from || prev.time !== m.time
-                    return (
-                      <MessageBubble
-                        key={i}
-                        role={isMe ? 'user' : 'stranger'}
-                        time={m.time}
-                        name={isMe ? 'You' : 'Stranger'}
-                        showHeader={showHeader}
-                        videoMode={true}
-                      >
-                        {m.text}
-                      </MessageBubble>
-                    )
-                  })
-                )}
-                {isStrangerTyping && <TypingBubble video />}
-              </div>
-
-              <div style={{ flexShrink: 0, padding: '8px 12px 12px' }}>
-                <ChatInput onSend={sendText} placeholder="Say something…" />
-              </div>
-            </div>
-
-            <div className="ome-control-bar-overlay">
-              <OmeControlBar onNext={onFindNext} onStop={onStop} />
-            </div>
-          </div>
-        </div>
+        <VideoLayout
+          iceState={iceState}
+          messages={messages}
+          sendText={sendText}
+          localStream={localStream}
+          remoteStream={remoteStream}
+          remoteStreamVersion={remoteStreamVersion}
+          scrollRef={scrollRef}
+          onFindNext={onFindNext}
+          onStop={onStop}
+          isStrangerTyping={isStrangerTyping}
+          onNSFWTrigger={onNSFWTrigger}
+          onReportViolation={onReportViolation}
+          showChat={showChat}
+          setShowChat={setShowChat}
+        />
       ) : (
         <div
           style={{
@@ -2403,6 +2366,195 @@ function ChatView({
         </div>
       )}
     </section>
+  )
+}
+
+const MV_ICONS = {
+  mic: (<><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>),
+  micOff: (<><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /><path d="M3 3l18 18" /></>),
+  cam: (<><rect x="3" y="6" width="13" height="12" rx="3" /><path d="M16 10l5-3v10l-5-3" /></>),
+  camOff: (<><rect x="3" y="6" width="13" height="12" rx="3" /><path d="M16 10l5-3v10l-5-3" /><path d="M3 3l18 18" /></>),
+  chat: (<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z" />),
+}
+
+function MvIcon({ name }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {MV_ICONS[name]}
+    </svg>
+  )
+}
+
+const MV_CSS = `
+.mv-root{flex:1;min-height:0;height:100%;width:100%;max-width:1440px;margin:0 auto;position:relative;box-sizing:border-box;display:grid;gap:12px;padding:10px 12px max(12px, env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"remote" "controls";--mv-ctl-h:52px}
+.mv-card{position:relative;overflow:hidden;border-radius:22px;border:1px solid var(--border-1);transition:background-color .6s ease,border-color .6s ease}
+.mv-remote,.mv-local{background:#15110f;min-height:0;box-shadow:0 18px 40px -26px rgba(0,0,0,.5)}
+.mv-card video{position:absolute;inset:0;display:block}
+.mv-remote{grid-area:remote;animation:mvIn .35s ease both}
+.mv-local{position:absolute;top:22px;right:22px;width:clamp(92px,26vw,128px);aspect-ratio:3/4;z-index:6;border-radius:16px;box-shadow:0 10px 26px -10px rgba(0,0,0,.6)}
+.mv-tag{position:absolute;left:8px;bottom:8px;font:500 11px var(--font-body);color:rgba(255,255,255,.92);background:rgba(0,0,0,.38);padding:3px 9px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mv-cam-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#15110f;color:rgba(255,255,255,.7);font:500 12px var(--font-body)}
+.mv-chat{background:var(--rd-surface);display:flex;flex-direction:column;position:absolute;left:12px;right:12px;bottom:calc(var(--mv-ctl-h) + 28px + env(safe-area-inset-bottom, 0px));height:min(56%,420px);z-index:8;transform:translateY(16px);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease,background-color .6s ease;box-shadow:0 24px 50px -24px rgba(0,0,0,.45)}
+.mv-chat.is-open{transform:none;opacity:1;pointer-events:auto}
+@supports (background:color-mix(in srgb,red,blue)){.mv-chat{background:color-mix(in srgb,var(--rd-surface) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}}
+.mv-chat-head{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border-1);font:600 13px var(--font-body);color:var(--rd-text-1)}
+.mv-chat-close{background:none;border:0;color:var(--rd-text-1);opacity:.6;font-size:15px;cursor:pointer;padding:4px 6px}
+.mv-msgs{flex:1;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.mv-input{flex-shrink:0;padding:8px 12px 12px;border-top:1px solid var(--border-1)}
+.mv-controls{grid-area:controls;display:flex;align-items:center;gap:10px;min-width:0}
+.mv-btn{height:52px;min-width:0;padding:0 18px;border-radius:16px;border:1px solid var(--border-1);font:600 16px var(--font-body);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .12s ease,filter .2s ease,background-color .6s ease,color .6s ease}
+.mv-btn:hover{filter:brightness(1.05)}
+.mv-btn:active{transform:translateY(3px)}
+.mv-btn-next{flex:1.5;color:#fff;background:var(--rd-accent);border-color:transparent;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.mv-btn-stop{flex:1;color:var(--rd-text-1);background:var(--rd-surface);box-shadow:0 4px 0 rgba(0,0,0,.1)}
+@supports (background:color-mix(in srgb,red,blue)){.mv-btn-next{box-shadow:0 4px 0 color-mix(in srgb,var(--rd-accent) 66%,#000)}.mv-btn-next:active{box-shadow:0 1px 0 color-mix(in srgb,var(--rd-accent) 66%,#000)}}
+.mv-tools{display:flex;gap:10px;flex-shrink:0}
+.mv-icon-btn{position:relative;width:52px;height:52px;border-radius:16px;border:1px solid var(--border-1);background:var(--rd-surface);color:var(--rd-text-1);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.1);-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background-color .6s ease,color .6s ease}
+.mv-icon-btn:active{transform:translateY(3px)}
+.mv-icon-btn.is-off{background:var(--rd-accent);color:#fff;border-color:transparent}
+.mv-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--rd-accent);color:#fff;font:700 10px var(--font-body);display:flex;align-items:center;justify-content:center}
+@keyframes mvIn{from{opacity:.4}to{opacity:1}}
+@media (min-width:900px){
+  .mv-root{grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr) auto;grid-template-areas:"remote local" "remote chat" "controls chat";padding:14px 16px 16px}
+  .mv-local{position:relative;top:auto;right:auto;width:auto;aspect-ratio:auto;grid-area:local;border-radius:22px}
+  .mv-chat{position:relative;left:auto;right:auto;bottom:auto;height:auto;grid-area:chat;transform:none;opacity:1;pointer-events:auto;box-shadow:0 18px 40px -28px rgba(0,0,0,.35)}
+  .mv-chat-close,.mv-chat-toggle{display:none}
+}
+@media (prefers-reduced-motion:reduce){.mv-remote{animation:none}.mv-chat,.mv-btn,.mv-icon-btn{transition:none}}
+`
+
+const mvPrefs = { mic: true, cam: true }
+
+function VideoLayout({
+  iceState,
+  messages,
+  sendText,
+  localStream,
+  remoteStream,
+  remoteStreamVersion,
+  scrollRef,
+  onFindNext,
+  onStop,
+  isStrangerTyping,
+  onNSFWTrigger,
+  onReportViolation,
+  showChat,
+  setShowChat,
+}) {
+  const [micOn, setMicOn] = React.useState(mvPrefs.mic)
+  const [camOn, setCamOn] = React.useState(mvPrefs.cam)
+
+  React.useEffect(() => {
+    mvPrefs.mic = micOn
+    mvPrefs.cam = camOn
+    if (!localStream) return
+    localStream.getAudioTracks().forEach((t) => { t.enabled = micOn })
+    localStream.getVideoTracks().forEach((t) => { t.enabled = camOn })
+  }, [localStream, micOn, camOn])
+
+  return (
+    <div className="mv-root">
+      <style>{MV_CSS}</style>
+      <VideoStage
+        streamVersion={remoteStreamVersion}
+        iceState={iceState}
+        localStream={localStream}
+        remoteStream={remoteStream}
+        onFindNext={onFindNext}
+        onNSFWTrigger={onNSFWTrigger}
+        onReportViolation={onReportViolation}
+        camOff={!camOn}
+      />
+
+      <div className={`mv-card mv-chat${showChat ? ' is-open' : ''}`}>
+        <div className="mv-chat-head">
+          <span>Chat</span>
+          <button type="button" className="mv-chat-close" onClick={() => setShowChat(false)} aria-label="Close chat">✕</button>
+        </div>
+        <div ref={scrollRef} className="mv-msgs no-scrollbar">
+          {messages.length === 0 ? (
+            <p style={{ color: 'var(--rd-text-3)', fontSize: 13, fontFamily: 'var(--font-body)', textAlign: 'center', margin: 'auto' }}>
+              Say hello.
+            </p>
+          ) : (
+            messages.map((m, i) => {
+              if (m.from === 'system') {
+                return (
+                  <div
+                    key={i}
+                    style={{
+                      alignSelf: 'center',
+                      fontSize: 12,
+                      color: 'var(--rd-text-3)',
+                      padding: '4px 12px',
+                      borderRadius: 'var(--radius-pill)',
+                      background: 'var(--rd-surface)',
+                      border: '1px solid var(--border-1)',
+                      fontFamily: 'var(--font-body)',
+                      margin: '6px 0',
+                    }}
+                  >
+                    {m.text}
+                  </div>
+                )
+              }
+              const isMe = m.from === 'me'
+              const prev = i > 0 ? messages[i - 1] : null
+              const showHeader = !prev || prev.from !== m.from || prev.time !== m.time
+              return (
+                <MessageBubble
+                  key={i}
+                  role={isMe ? 'user' : 'stranger'}
+                  time={m.time}
+                  name={isMe ? 'You' : 'Stranger'}
+                  showHeader={showHeader}
+                >
+                  {m.text}
+                </MessageBubble>
+              )
+            })
+          )}
+          {isStrangerTyping && <TypingBubble />}
+        </div>
+        <div className="mv-input">
+          <ChatInput onSend={sendText} placeholder="Say something…" />
+        </div>
+      </div>
+
+      <div className="mv-controls">
+        <button type="button" className="mv-btn mv-btn-next" onClick={onFindNext} aria-label="Next partner">Next →</button>
+        <button type="button" className="mv-btn mv-btn-stop" onClick={onStop} aria-label="Leave chat">Stop</button>
+        <div className="mv-tools">
+          <button
+            type="button"
+            className={`mv-icon-btn${micOn ? '' : ' is-off'}`}
+            onClick={() => setMicOn((v) => !v)}
+            aria-pressed={!micOn}
+            aria-label={micOn ? 'Mute microphone' : 'Unmute microphone'}
+          >
+            <MvIcon name={micOn ? 'mic' : 'micOff'} />
+          </button>
+          <button
+            type="button"
+            className={`mv-icon-btn${camOn ? '' : ' is-off'}`}
+            onClick={() => setCamOn((v) => !v)}
+            aria-pressed={!camOn}
+            aria-label={camOn ? 'Turn camera off' : 'Turn camera on'}
+          >
+            <MvIcon name={camOn ? 'cam' : 'camOff'} />
+          </button>
+          <button
+            type="button"
+            className="mv-icon-btn mv-chat-toggle"
+            onClick={() => setShowChat(!showChat)}
+            aria-label={showChat ? 'Hide chat' : 'Show chat'}
+          >
+            <MvIcon name="chat" />
+            {messages.length > 0 && !showChat && <span className="mv-badge">{messages.length > 9 ? '9+' : messages.length}</span>}
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -2605,11 +2757,12 @@ function DroppedOverlay({ onFindNext }) {
   )
 }
 
-function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTrigger, onReportViolation }) {
+function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTrigger, onReportViolation, camOff, streamVersion }) {
   const localRef = useRef(null)
   const remoteRef = useRef(null)
   const [isBlurred, setIsBlurred] = useState(false)
   const [reportableId, setReportableId] = useState(null)
+  const [soundBlocked, setSoundBlocked] = useState(false)
 
   useEffect(() => {
     setIsBlurred(false)
@@ -2622,6 +2775,7 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
 
     let cancelled = false
     let timer = null
+    let hits = 0 // consecutive flagged frames; one odd frame (face close-up) must not kill a call
 
     async function checkFrame() {
       if (cancelled || !remoteRef.current) return
@@ -2642,7 +2796,13 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
           const porn = predictions.find((p) => p.className === 'Porn')?.probability || 0
           const hentai = predictions.find((p) => p.className === 'Hentai')?.probability || 0
 
+          if (!(porn > 0.60 || (porn + hentai) > 0.70)) hits = 0
           if (porn > 0.60 || (porn + hentai) > 0.70) {
+            hits += 1
+            if (hits < 2) {
+              timer = setTimeout(checkFrame, 1000) // re-check quickly to confirm
+              return
+            }
             console.warn('[NSFWJS] Explicit content detected. Blurring video stream.')
             setIsBlurred(true)
             const flaggedId = `nsfw_${Date.now()}`
@@ -2673,15 +2833,16 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
     }
   }, [localStream])
   useEffect(() => {
-    if (remoteRef.current) {
-      remoteRef.current.srcObject = remoteStream || null
-      if (remoteStream) remoteRef.current.play().catch(() => {})
+    const v = remoteRef.current
+    if (!v) return
+    if (v.srcObject !== (remoteStream || null)) v.srcObject = remoteStream || null
+    if (remoteStream) {
+      v.play().then(() => setSoundBlocked(false)).catch((err) => {
+        // Browser blocked autoplay-with-sound (common on iOS Safari): ask for one tap
+        if (err && err.name === 'NotAllowedError') setSoundBlocked(true)
+      })
     }
-    if (remoteRef.current && remoteStream && remoteRef.current.srcObject !== remoteStream) {
-      remoteRef.current.srcObject = remoteStream
-      remoteRef.current.play().catch(() => {})
-    }
-  }, [remoteStream])
+  }, [remoteStream, streamVersion])
 
   const connState = (iceState || '').toLowerCase()
   const isLive = connState === 'connected' || connState === 'completed'
@@ -2702,18 +2863,8 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
   const isDropped = graceDropped
 
   return (
-    <div
-      style={{
-        flex: 1,
-        display: 'flex',
-        flexDirection: 'column',
-        minHeight: 0,
-        height: '100%',
-      }}
-    >
-      <div className="video-split-stage">
-        {/* Remote video feed (Full bleed) */}
-        <div className="video-feed-remote">
+    <>
+        <div className="mv-card mv-remote">
           <video
             ref={remoteRef}
             autoPlay
@@ -2726,6 +2877,18 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
               transition: 'filter 0.25s ease',
             }}
           />
+          {soundBlocked && !isBlurred && (
+            <button
+              type="button"
+              onClick={() => { remoteRef.current?.play().then(() => setSoundBlocked(false)).catch(() => {}) }}
+              style={{
+                position: 'absolute', inset: 0, zIndex: 6, border: 'none', cursor: 'pointer',
+                background: 'rgba(0,0,0,0.45)', color: '#fff', fontSize: 15, fontWeight: 600,
+              }}
+            >
+              Tap to turn on sound
+            </button>
+          )}
           {isBlurred && (
             <div
               style={{
@@ -2814,8 +2977,7 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
           </div>
         </div>
 
-        {/* Local video feed (PiP Corner) */}
-        <div className="video-feed-local">
+        <div className="mv-card mv-local">
           <video
             ref={localRef}
             autoPlay
@@ -2823,9 +2985,10 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
             muted
             style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }}
           />
+          {camOff && <div className="mv-cam-off">Camera off</div>}
+          <span className="mv-tag">You</span>
         </div>
-      </div>
-    </div>
+    </>
   )
 }
 
@@ -2854,7 +3017,7 @@ function TypingBubble({ video }) {
   return (
     <div
       aria-live="polite"
-      style={{ alignSelf: 'flex-start', display: 'flex', flexDirection: 'column', gap: 3, animation: 'milooMsgIn 180ms ease-out both' }}
+      style={{ alignSelf: 'flex-start', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 3, animation: 'milooMsgIn 180ms ease-out both' }}
     >
       <span
         style={{

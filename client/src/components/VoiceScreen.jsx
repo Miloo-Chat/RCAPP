@@ -386,7 +386,10 @@ export default function VoiceScreen({
         </form>
       </aside>
 
-      <button type="button" className="vs-fab" onClick={() => setChatOpen(true)} aria-label="Open chat">
+      {isStrangerTyping && !chatOpen && inCall && (
+        <div className="vs-fab-typing" aria-live="polite"><span className="vs-dots"><i></i><i></i><i></i></span>typing…</div>
+      )}
+      <button type="button" className={`vs-fab${isStrangerTyping && !chatOpen && inCall ? ' pulse' : ''}`} onClick={() => setChatOpen(true)} aria-label="Open chat">
         {Icon.chat}
         {unread > 0 && <span className="vs-badge">{unread > 9 ? '9+' : unread}</span>}
       </button>
@@ -473,7 +476,12 @@ const VS_CSS = `
 .vs-msg.stranger{align-self:flex-start;background:var(--bg-0);border:1px solid var(--border-1);color:var(--text-1);border-bottom-left-radius:4px}
 .vs-msg.system,.vs-msg.system_warning{align-self:center;background:none;color:var(--text-2);font-size:12px;text-align:center}
 .vs-msg.system_warning{color:var(--danger,#e5484d)}
-.vs-typing{font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:6px}
+.vs-typing{font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:6px;align-self:flex-start;padding:6px 12px;border-radius:14px 14px 14px 4px;background:var(--bg-0);border:1px solid var(--border-1);animation:vsIn .18s ease-out both}
+.vs-msg{animation:vsIn .18s ease-out both}
+@keyframes vsIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.vs-fab-typing{position:fixed;right:80px;bottom:calc(32px + env(safe-area-inset-bottom));display:none;align-items:center;gap:6px;padding:7px 12px;border-radius:16px 16px 4px 16px;background:var(--bg-0);border:1px solid var(--border-1);color:var(--text-2);font:500 12px var(--font-body);box-shadow:var(--shadow);z-index:30;animation:vsIn .18s ease-out both;max-width:calc(100vw - 110px)}
+.vs-fab.pulse{animation:vsFab 1.2s ease-in-out infinite}
+@keyframes vsFab{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 .vs-dots{display:inline-flex;gap:3px}
 .vs-dots i{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:vsDot 1.2s ease-in-out infinite}
 .vs-dots i:nth-child(2){animation-delay:.15s}.vs-dots i:nth-child(3){animation-delay:.3s}
@@ -491,13 +499,18 @@ const VS_CSS = `
 .vs-flist li.vs-empty{justify-content:center;border:none;background:none;color:var(--text-2)}
 .vs-flist button{background:none;border:none;color:var(--text-2);cursor:pointer;display:inline-flex}
 @media(max-width:899px){
-  .vs-chat{position:fixed;left:0;right:0;bottom:0;width:auto;height:min(72dvh,540px);border-radius:var(--radius-lg) var(--radius-lg) 0 0;transform:translateY(105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s;z-index:50;box-shadow:0 -12px 40px rgba(0,0,0,.35);padding-bottom:env(safe-area-inset-bottom)}
+  .vs-chat{background:var(--bg-0);position:fixed;left:0;right:0;bottom:0;width:auto;height:min(72dvh,540px);border-radius:var(--radius-lg) var(--radius-lg) 0 0;transform:translateY(105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s;z-index:50;box-shadow:0 -12px 40px rgba(0,0,0,.35);padding-bottom:env(safe-area-inset-bottom)}
   .vs-chat.open{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  .vs-root{padding-bottom:calc(92px + env(safe-area-inset-bottom));justify-content:flex-start}
+  .vs-stage{margin-block:auto}
   .vs-fab{display:grid}
+  .vs-fab-typing{display:inline-flex}
   .vs-x{display:inline-flex}
 }
+@media(max-height:700px){.vs-orb{width:clamp(120px,24vh,170px)}.vs-root{gap:14px;padding-top:12px}.vs-stage{gap:12px}}
 @media(prefers-reduced-motion:reduce){
   .vs-orb.live::before,.vs-orb.live::after{animation:none}
   .vs-chat,.vs-btn .ic,.vs-orb{transition:none}
+  .vs-fab.pulse,.vs-msg,.vs-typing,.vs-fab-typing{animation:none}
 }
 `

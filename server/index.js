@@ -326,6 +326,7 @@ const activePairs = new Map();
 const pairStartTimes = new Map(); // socketId -> startTime
 const pairModes = new Map(); // socketId -> mediaMode
 const waitTimeoutTimers = new Map(); // socketId -> timer
+const pairMatchIds = new Map(); // socketId -> matchId (stale-signal guard)
 
 function clearWaitTimeout(socketId) {
   const timer = waitTimeoutTimers.get(socketId);
@@ -344,11 +345,37 @@ function removeFromWaitingQueue(socketId) {
 }
 
 function findMatch(socketId, mediaMode) {
-  const candidates = waitingQueue.filter(
-    u => u.id !== socketId && u.mediaMode === mediaMode && !isBlockedPair(socketId, u.id)
-  );
-  if (candidates.length === 0) return null;
-  return candidates[0];
+  // Oldest waiting user first (FIFO). Early exit, no array allocation per call.
+  for (let i = 0; i < waitingQueue.length; i++) {
+    const u = waitingQueue[i];
+    if (u.id === socketId || u.mediaMode !== mediaMode) continue;
+    // Skip ghosts: queue entry whose socket is already gone
+    if (!io.sockets.sockets.has(u.id)) {
+      waitingQueue.splice(i, 1);
+      i--;
+      continue;
+    }
+    if (isBlockedPair(socketId, u.id)) continue;
+    return u;
+  }
+  return null;
+}
+
+// Single place that ends a pair, so every exit path (skip, leave, disconnect)
+// cleans exactly the same state and the partner is told immediately.
+function endPair(socketId, reason) {
+  const partnerId = activePairs.get(socketId);
+  if (!partnerId) return null;
+  const startedAt = pairStartTimes.get(socketId) || Date.now();
+  metrics.recordChatEnded(Math.round((Date.now() - startedAt) / 1000), reason);
+  for (const id of [socketId, partnerId]) {
+    activePairs.delete(id);
+    pairStartTimes.delete(id);
+    pairModes.delete(id);
+    pairMatchIds.delete(id);
+  }
+  io.to(partnerId).emit('partner_left');
+  return partnerId;
 }
 
 // Helper: Extract all tracking identifiers for ban enforcement
@@ -409,11 +436,25 @@ function isBlockedPair(socketIdA, socketIdB) {
 }
 
 async function isClientBanned(ids) {
-  if (ids.clientId && (await storage.isBanned(ids.clientId))) return true;
-  if (ids.ipHash && (await storage.isBanned(ids.ipHash))) return true;
-  if (ids.rawIp && (await storage.isBanned(ids.rawIp))) return true;
-  if (ids.socketId && (await storage.isBanned(ids.socketId))) return true;
-  return false;
+  // Parallel instead of 4 sequential DB round-trips
+  const checks = [ids.clientId, ids.ipHash, ids.rawIp, ids.socketId]
+    .filter(Boolean)
+    .map((id) => storage.isBanned(id));
+  if (checks.length === 0) return false;
+  const results = await Promise.all(checks);
+  return results.some(Boolean);
+}
+
+// Ban status is checked on connect (fresh) and then cached per socket for 60s,
+// so pressing Next never waits on the database. Admin bans still kick live
+// sockets immediately (see the admin action route).
+const BAN_CACHE_MS = 60000;
+async function isSocketBannedCached(socket, ids) {
+  const cached = socket.data.banCache;
+  if (cached && Date.now() - cached.at < BAN_CACHE_MS) return cached.banned;
+  const banned = await isClientBanned(ids);
+  socket.data.banCache = { banned, at: Date.now() };
+  return banned;
 }
 
 const BAN_MESSAGE = 'Your access to Miloo has been suspended due to violations of our Community Guidelines and Safety Policies.';
@@ -453,24 +494,40 @@ app.get('/health', (req, res) => {
 // ICE Servers Configuration Endpoint (WebRTC STUN/TURN)
 // Supports configurable STUN_URLS, TURN_URL, TURN_USERNAME, TURN_CREDENTIAL,
 // or dynamic short-lived credentials via METERED_API_KEY.
+// Metered credentials are cached server-side (they are valid far longer than this), so
+// users never wait on a third-party API when a match starts, and a Metered hiccup
+// serves the last good credentials instead of dropping TURN.
+let meteredCache = null; // { at, servers }
+const METERED_TTL_MS = 10 * 60 * 1000;
+let warnedNoTurn = false;
+
 app.get('/api/ice-servers', async (req, res) => {
+  res.set('Cache-Control', 'private, max-age=120');
   try {
     // 1. If METERED_API_KEY is provided, request short-lived credentials from Metered API server-side
     const meteredApiKey = process.env.METERED_API_KEY;
     if (meteredApiKey) {
+      if (meteredCache && Date.now() - meteredCache.at < METERED_TTL_MS) {
+        return res.json({ iceServers: meteredCache.servers, hasTurn: true });
+      }
       try {
-        const resp = await fetch(`https://miloo-chat.metered.live/api/v1/turn/credentials?apiKey=${meteredApiKey}`, {
+        const meteredDomain = process.env.METERED_DOMAIN || 'miloo-chat.metered.live';
+        const resp = await fetch(`https://${meteredDomain}/api/v1/turn/credentials?apiKey=${meteredApiKey}`, {
           signal: AbortSignal.timeout(2500)
         });
         if (resp.ok) {
           const meteredServers = await resp.json();
           if (Array.isArray(meteredServers) && meteredServers.length > 0) {
-            return res.json({ iceServers: meteredServers });
+            meteredCache = { at: Date.now(), servers: meteredServers };
+            return res.json({ iceServers: meteredServers, hasTurn: true });
           }
+        } else {
+          console.error(`[ICE] Metered returned HTTP ${resp.status}. Check METERED_API_KEY / METERED_DOMAIN.`);
         }
       } catch (err) {
         console.warn('[ICE] Failed to fetch short-lived Metered credentials:', err.message);
       }
+      if (meteredCache) return res.json({ iceServers: meteredCache.servers, hasTurn: true });
     }
 
     // 2. Build ICE servers from environment configuration
@@ -518,7 +575,12 @@ app.get('/api/ice-servers', async (req, res) => {
       }
     }
 
-    return res.json({ iceServers });
+    const hasTurn = iceServers.some((x) => String(x.urls).includes('turn'));
+    if (!hasTurn && !warnedNoTurn) {
+      warnedNoTurn = true;
+      console.error('[ICE] WARNING: no TURN server configured. Users behind mobile/CGNAT/corporate NAT (a large share in India) will connect with NO audio/video. Set METERED_API_KEY or TURN_URL/TURN_USERNAME/TURN_CREDENTIAL.');
+    }
+    return res.json({ iceServers, hasTurn });
   } catch (err) {
     console.error('[ICE] Error generating ICE servers list:', err.message);
     res.json({
@@ -648,6 +710,8 @@ const connectionAttemptsByIpHash = new Map();
 
 const server = http.createServer(app);
 const io = new Server(server, {
+  pingInterval: 10000, // band net wale user ko jaldi pakdo
+  pingTimeout: 8000,
   cors: {
     origin: (origin, callback) => {
       if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
@@ -687,6 +751,7 @@ io.on('connection', async (socket) => {
 
   // Connection Ban Check
   isClientBanned(ids).then((banned) => {
+    socket.data.banCache = { banned, at: Date.now() };
     if (!banned) return;
     console.log(`[Ban Enforcement] Rejected banned client connection: ${ids.clientId || ids.ipHash || ids.socketId}`);
     socket.emit('banned', { reason: BAN_MESSAGE });
@@ -697,7 +762,7 @@ io.on('connection', async (socket) => {
 
   socketIdentity.set(socket.id, { clientId: ids.clientId || '', ipHash: ids.ipHash || '' });
 
-  let lastFindMatchTime = 0;
+  const findMatchTimes = [];
   const messageTimestamps = [];
 
   // Server-side block: stop this browser (clientId) from being matched again with the current partner.
@@ -719,68 +784,63 @@ io.on('connection', async (socket) => {
       });
     }
 
-    // 2. Re-verify ban status before entering queue
-    const isNowBanned = await isClientBanned(ids);
-    if (isNowBanned) {
+    // 2. Release the current partner FIRST, synchronously, so they learn about the skip
+    //    instantly instead of waiting for our ban check / rate limit.
+    endPair(socket.id, 'skip');
+    clearWaitTimeout(socket.id);
+
+    // 3. Ban check (cached per socket, never blocks Next on the database)
+    if (await isSocketBannedCached(socket, ids)) {
       console.log(`[Ban Enforcement] Blocked banned client from joining queue: ${ids.clientId || ids.ipHash || ids.socketId}`);
+      removeFromWaitingQueue(socket.id);
       socket.emit('banned', { reason: BAN_MESSAGE });
       setTimeout(() => {
         try { socket.disconnect(true); } catch (_) {}
       }, 100);
       return;
     }
+    // Socket may have vanished while we awaited
+    if (socket.disconnected) return;
 
+    // 4. Abuse limiter: sliding window, generous for real skipping (12 per 10s)
     const now = Date.now();
-
-    // 3. Signaling Rate Limiting: 1 request per 1000ms
-    if (now - lastFindMatchTime < 1000) {
-      return socket.emit('slow_down', { message: 'Please wait a moment before searching again.' });
+    while (findMatchTimes.length > 0 && now - findMatchTimes[0] > 10000) findMatchTimes.shift();
+    if (findMatchTimes.length >= 12) {
+      removeFromWaitingQueue(socket.id);
+      return socket.emit('slow_down', { message: 'Please wait a moment before searching again.', retryMs: 2000 });
     }
-    lastFindMatchTime = now;
+    findMatchTimes.push(now);
 
     const mood = data?.mood || 'any';
-    const mediaMode = data?.mediaMode || 'text';
+    const mediaMode = ['text', 'voice', 'video'].includes(data?.mediaMode) ? data.mediaMode : 'text';
 
     socket.emit('stranger_typing', false);
+    socket.data.typingOn = false;
 
-    // Clear existing pair
-    const existingPartner = activePairs.get(socket.id);
-    if (existingPartner) {
-      const startedAt = pairStartTimes.get(socket.id) || Date.now();
-      const dur = Math.round((Date.now() - startedAt) / 1000);
-      metrics.recordChatEnded(dur, 'skip');
-      pairStartTimes.delete(socket.id);
-      pairStartTimes.delete(existingPartner);
-
-      io.to(existingPartner).emit('partner_left');
-      activePairs.delete(existingPartner);
-      activePairs.delete(socket.id);
-      pairModes.delete(existingPartner);
-      pairModes.delete(socket.id);
-    }
-
-    // Always clear waitTimeoutTimer and ensure socket is removed from waitingQueue
-    clearWaitTimeout(socket.id);
+    // Idempotent: duplicate find_match while already queued (reconnect, double tap)
+    // keeps the original queue position and wait timer.
+    if (activePairs.has(socket.id)) return; // paired by a concurrent call
+    const alreadyQueued = waitingQueue.find((u) => u.id === socket.id);
+    if (alreadyQueued && alreadyQueued.mediaMode === mediaMode) return;
     removeFromWaitingQueue(socket.id);
 
-    // Record session request metric (no IP, no ID)
     metrics.recordSessionRequested(mediaMode);
-    metrics.updateConcurrentUsers(waitingQueue.length + activePairs.size);
 
-    // Try real human match first
     const match = findMatch(socket.id, mediaMode);
 
     if (match) {
-      // Clear timers and remove both from waitingQueue
       clearWaitTimeout(socket.id);
       clearWaitTimeout(match.id);
       removeFromWaitingQueue(socket.id);
       removeFromWaitingQueue(match.id);
 
+      const matchId = crypto.randomBytes(8).toString('hex');
       activePairs.set(socket.id, match.id);
       activePairs.set(match.id, socket.id);
       pairModes.set(socket.id, mediaMode);
       pairModes.set(match.id, mediaMode);
+      pairMatchIds.set(socket.id, matchId);
+      pairMatchIds.set(match.id, matchId);
 
       const waitTime = Date.now() - (match.joinedAt || Date.now());
       metrics.recordMatch(waitTime);
@@ -788,14 +848,10 @@ io.on('connection', async (socket) => {
       pairStartTimes.set(match.id, Date.now());
       metrics.updateConcurrentUsers(waitingQueue.length + activePairs.size);
 
-      io.to(socket.id).emit('match_found', { partnerId: match.id, initiator: true });
-      io.to(match.id).emit('match_found', { partnerId: socket.id, initiator: false });
+      io.to(socket.id).emit('match_found', { partnerId: match.id, initiator: true, matchId });
+      io.to(match.id).emit('match_found', { partnerId: socket.id, initiator: false, matchId });
     } else {
-      // Ensure socket cannot be in waitingQueue twice
-      removeFromWaitingQueue(socket.id);
-      if (!waitingQueue.some(u => u.id === socket.id)) {
-        waitingQueue.push({ id: socket.id, mood, mediaMode, joinedAt: Date.now() });
-      }
+      waitingQueue.push({ id: socket.id, mood, mediaMode, joinedAt: Date.now() });
       metrics.updateConcurrentUsers(waitingQueue.length + activePairs.size);
 
       // Honest waiting: timeout recorded after 60s (pure human matching only)
@@ -811,21 +867,7 @@ io.on('connection', async (socket) => {
   socket.on('leave_chat', () => {
     clearWaitTimeout(socket.id);
     removeFromWaitingQueue(socket.id);
-
-    const partnerId = activePairs.get(socket.id);
-    if (partnerId) {
-      const startedAt = pairStartTimes.get(socket.id) || Date.now();
-      const dur = Math.round((Date.now() - startedAt) / 1000);
-      metrics.recordChatEnded(dur, 'user');
-      pairStartTimes.delete(socket.id);
-      pairStartTimes.delete(partnerId);
-
-      io.to(partnerId).emit('partner_left');
-      activePairs.delete(partnerId);
-      activePairs.delete(socket.id);
-      pairModes.delete(partnerId);
-      pairModes.delete(socket.id);
-    }
+    endPair(socket.id, 'user');
     metrics.updateConcurrentUsers(waitingQueue.length + activePairs.size);
   });
 
@@ -896,38 +938,60 @@ io.on('connection', async (socket) => {
     if (!partnerId) return;
     const on = Boolean(isTyping);
     const now = Date.now();
-    if (on && now - (socket.data.lastTyping || 0) < 800) return;
+    // Throttle only repeated "typing" pings; a fresh start after stop/send must always go through.
+    if (on && socket.data.typingOn && now - (socket.data.lastTyping || 0) < 800) return;
+    socket.data.typingOn = on;
     if (on) socket.data.lastTyping = now;
     io.to(partnerId).emit('stranger_typing', on);
   });
 
+  // Signaling relay. Only relays to the CURRENT partner, only for the CURRENT match
+  // (matchId), and only well-formed offer/answer/ice/ready messages. Stale signals from a
+  // previous partner can therefore never corrupt a new connection.
+  const signalTimes = [];
   socket.on('webrtc_signal', (data) => {
+    if (!data || typeof data !== 'object') return;
     const partnerId = activePairs.get(socket.id);
-    if (partnerId) io.to(partnerId).emit('webrtc_signal', data);
+    if (!partnerId) return;
+    // Clients from before the matchId rollout send none: still relay for them (no stale protection),
+    // so a Vercel/Render deploy gap cannot break calls in progress.
+    if (data.matchId !== undefined && data.matchId !== pairMatchIds.get(socket.id)) return;
+    const type = data.type;
+    if (type !== 'offer' && type !== 'answer' && type !== 'ice' && type !== 'ready') return;
+
+    const now = Date.now();
+    while (signalTimes.length > 0 && now - signalTimes[0] > 10000) signalTimes.shift();
+    if (signalTimes.length >= 300) return;
+    signalTimes.push(now);
+
+    const out = { type };
+    if (data.matchId !== undefined) out.matchId = data.matchId;
+    if (type === 'offer' || type === 'answer') {
+      if (!data.sdp || typeof data.sdp.sdp !== 'string' || data.sdp.sdp.length > 30000) return;
+      out.sdp = { type: data.sdp.type, sdp: data.sdp.sdp };
+    } else if (type === 'ice') {
+      if (!data.candidate || JSON.stringify(data.candidate).length > 2000) return;
+      out.candidate = data.candidate;
+    }
+    io.to(partnerId).emit('webrtc_signal', out);
   });
 
   socket.on('disconnect', () => {
     socketIdentity.delete(socket.id);
     clearWaitTimeout(socket.id);
     removeFromWaitingQueue(socket.id);
-
-    const partnerId = activePairs.get(socket.id);
-    if (partnerId) {
-      const startedAt = pairStartTimes.get(socket.id) || Date.now();
-      const dur = Math.round((Date.now() - startedAt) / 1000);
-      metrics.recordChatEnded(dur, 'user');
-      pairStartTimes.delete(socket.id);
-      pairStartTimes.delete(partnerId);
-
-      io.to(partnerId).emit('partner_left');
-      activePairs.delete(partnerId);
-      activePairs.delete(socket.id);
-      pairModes.delete(partnerId);
-      pairModes.delete(socket.id);
-    }
+    endPair(socket.id, 'user');
     metrics.updateConcurrentUsers(waitingQueue.length + activePairs.size);
   });
 });
+
+// Housekeeping: stop the per-IP connection map from growing forever
+setInterval(() => {
+  const cutoff = Date.now() - 60000;
+  for (const [key, attempts] of connectionAttemptsByIpHash) {
+    if (attempts.length === 0 || attempts[attempts.length - 1] < cutoff) connectionAttemptsByIpHash.delete(key);
+  }
+}, 60000).unref();
 
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
