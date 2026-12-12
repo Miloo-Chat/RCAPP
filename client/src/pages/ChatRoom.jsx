@@ -40,13 +40,15 @@ const STRIKE_LIMIT = 3
 // Fetches from the backend /api/ice-servers endpoint (or falls back to public STUN).
 import VoiceScreen from '../components/VoiceScreen'
 
+const ICE_TTL_MS = 5 * 60 * 1000
 let iceCache = null // { at, promise }
 function getIceServers() {
-  if (!iceCache || Date.now() - iceCache.at > 5 * 60 * 1000) {
+  if (!iceCache || Date.now() - iceCache.at > ICE_TTL_MS) {
     const entry = { at: Date.now() }
     entry.promise = fetchIceServers().then((list) => {
-      // STUN-only matlab fetch fail hua: cache mat karo
-      if (!list.some((x) => String(x.urls).includes('turn'))) iceCache = null
+      // No TURN in the list means the fetch failed or TURN is missing: retry soon,
+      // do not pin a STUN-only list for 5 minutes.
+      if (!list.some((x) => String(x.urls).includes('turn'))) entry.at = Date.now() - ICE_TTL_MS + 15000
       return list
     })
     iceCache = entry
@@ -55,18 +57,20 @@ function getIceServers() {
 }
 
 async function fetchIceServers() {
-  try {
-    const res = await fetch(`${SERVER}/api/ice-servers`, {
-      signal: AbortSignal.timeout ? AbortSignal.timeout(3000) : undefined
-    })
-    if (res.ok) {
-      const data = await res.json()
-      if (Array.isArray(data.iceServers) && data.iceServers.length > 0) {
-        return data.iceServers
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(`${SERVER}/api/ice-servers`, {
+        signal: AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined
+      })
+      if (res.ok) {
+        const data = await res.json()
+        if (Array.isArray(data.iceServers) && data.iceServers.length > 0) {
+          return data.iceServers
+        }
       }
+    } catch (e) {
+      console.warn('ICE servers fetch failed:', e.message)
     }
-  } catch (e) {
-    console.warn('ICE servers fetch from backend failed, using STUN defaults:', e.message)
   }
   return [
     { urls: 'stun:stun.l.google.com:19302' },
@@ -363,6 +367,8 @@ function trackEvent(name, params = {}) {
 }
 
 // Voice mode asks for the microphone only, with the settings that matter for call quality.
+const IS_MOBILE_UA = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')
+
 function mediaConstraintsFor(mode) {
   if (mode === 'voice') {
     return {
@@ -376,8 +382,9 @@ function mediaConstraintsFor(mode) {
   }
   return {
     video: {
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
+      // Phones on mobile data freeze with 720p; 480p looks fine on a small screen and stays smooth
+      width: { ideal: IS_MOBILE_UA ? 640 : 1280 },
+      height: { ideal: IS_MOBILE_UA ? 480 : 720 },
       frameRate: { ideal: 30, max: 30 },
       facingMode: 'user',
     },
@@ -556,18 +563,41 @@ export default function ChatRoom({
   }, [])
 
   // ── WebRTC helpers ──
+  // Design (why calls used to be flaky):
+  //  * Every match has a server-issued matchId. Signals from any other match are dropped,
+  //    so a slow/old partner can never corrupt the current call.
+  //  * Both sides tell each other "ready" once their RTCPeerConnection exists AND their
+  //    mic/camera tracks are attached. The initiator only creates the offer after that, so an
+  //    offer can never arrive before the other side can answer it with audio/video.
+  //  * Every call recovers by itself: no connection in 12s, ICE failed, or ICE disconnected
+  //    for 6s -> the user is moved to the next stranger automatically.
   const setupGenRef = useRef(0)
   const watchdogRef = useRef(null)
+  const disconnectTimerRef = useRef(null)
   const findNextRef = useRef(null)
+  const matchIdRef = useRef(null)
+  const isInitiatorRef = useRef(false)
+  const earlySignalsRef = useRef([]) // signals that arrived before our peer connection was ready
+  const peerReadyRef = useRef(false)
+  const pcReadyRef = useRef(false)
+  const offerSentRef = useRef(false)
+  const lastNextAtRef = useRef(0)
+  const wasQueuedRef = useRef(false)
 
   const teardownWebRTC = useCallback((stopLocalStream = false) => {
     setupGenRef.current += 1
     clearTimeout(watchdogRef.current)
+    clearTimeout(disconnectTimerRef.current)
     pendingIceCandidatesRef.current = []
-    try { pcRef.current?.close() } catch { /* no-op */ }
+    earlySignalsRef.current = []
+    peerReadyRef.current = false
+    pcReadyRef.current = false
+    offerSentRef.current = false
+    matchIdRef.current = null
+    const pc = pcRef.current
     pcRef.current = null
-    // Only stop local camera stream on full exit, NOT on skip
-    // so camera stays active between matches
+    if (pc) { try { pc.close() } catch { /* no-op */ } }
+    // Only stop the local camera on a full exit, NOT on skip, so it stays on between matches
     if (stopLocalStream && localStreamRef.current) {
       localStreamRef.current.getTracks().forEach((t) => t.stop())
       localStreamRef.current = null
@@ -578,216 +608,204 @@ export default function ChatRoom({
     setIceState('new')
   }, [])
 
-  const setupWebRTC = useCallback(async (remotePartnerId, isInitiator) => {
-    if (pcRef.current) {
-      try {
-        pcRef.current.close()
-      } catch {
-        /* no-op */
-      }
-      pcRef.current = null
-      remoteStreamRef.current = null
+  const sendSignal = useCallback((type, payload) => {
+    const sock = socketRef.current
+    const matchId = matchIdRef.current
+    if (!sock || !matchId) return
+    try {
+      sock.emit('webrtc_signal', { type, matchId, ...(payload || {}) })
+    } catch (err) {
+      trackEvent('signal_emit_failed', { error: String(err && err.message) })
     }
-    pendingIceCandidatesRef.current = []
-    const gen = ++setupGenRef.current
-    const iceServers = await getIceServers()
-    if (gen !== setupGenRef.current) return // user Next/Stop kar chuka hai
-    const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null
-    const forceRelay = urlParams && (urlParams.get('forceRelay') === '1' || urlParams.get('relay') === '1')
-    const rtcConfig = { iceServers }
-    if (forceRelay) {
-      rtcConfig.iceTransportPolicy = 'relay'
-      console.info('[WebRTC] Diagnostic relay-only mode active (iceTransportPolicy: relay)')
-    }
-    const pc = new RTCPeerConnection(rtcConfig)
-    pcRef.current = pc
-    clearTimeout(watchdogRef.current)
-    watchdogRef.current = setTimeout(() => {
-      if (pcRef.current === pc && pc.connectionState !== 'connected' && !['connected', 'completed'].includes(pc.iceConnectionState)) {
-        findNextRef.current?.()
-      }
-    }, 12000)
-    // Flush any signals that arrived before pcRef was ready
-    const buffered = pendingIceCandidatesRef.current.splice(0)
-    buffered.forEach(sig => {
-      if (sig.type === 'offer' || sig.type === 'answer' || sig.type === 'ice') {
-        handleWebRTCSignal(sig)
-      }
-    })
-
-    const checkAndSetConnected = (pcInst) => {
-      setStatus((prevStatus) => {
-        if (prevStatus !== 'waiting' && prevStatus !== 'connecting') return prevStatus
-        const ice = pcInst.iceConnectionState
-        const conn = pcInst.connectionState
-        const isIceActive = ice === 'connected' || ice === 'completed'
-        const isConnActive = conn === 'connected'
-        const hasRemoteTrack = Boolean(
-          remoteStreamRef.current && remoteStreamRef.current.getTracks().length > 0
-        )
-        if (hasRemoteTrack && (isIceActive || isConnActive)) {
-          return 'connected'
-        }
-        return prevStatus
-      })
-    }
-
-    pc.addEventListener('iceconnectionstatechange', () => {
-      const s = pc.iceConnectionState
-      setIceState(s)
-      if (s === 'failed' || s === 'disconnected' || s === 'closed') {
-        trackEvent('webrtc_ice_state', { state: s })
-      }
-      checkAndSetConnected(pc)
-    })
-
-    pc.addEventListener('connectionstatechange', () => {
-      checkAndSetConnected(pc)
-    })
-
-    pc.addEventListener('icecandidate', (e) => {
-      if (!e || !e.candidate) return
-      const sock = socketRef.current
-      if (!sock || !remotePartnerId) return
-      try {
-        sock.emit('webrtc_signal', {
-          to: remotePartnerId,
-          type: 'ice',
-          candidate: e.candidate,
-        })
-      } catch (err) {
-        trackEvent('ice_emit_failed', { error: String(err && err.message) })
-      }
-    })
-
-    pc.addEventListener('track', (e) => {
-      console.log('[WebRTC] ontrack fired', e.track?.kind, 'streams:', e.streams?.length)
-      if (!remoteStreamRef.current) {
-        remoteStreamRef.current = new MediaStream()
-      }
-      if (e.streams && e.streams[0]) {
-        e.streams[0].getTracks().forEach((t) => {
-          console.log('[WebRTC] adding track:', t.kind, 'enabled:', t.enabled, 'readyState:', t.readyState)
-          if (!remoteStreamRef.current.getTracks().some((existing) => existing.id === t.id)) {
-            remoteStreamRef.current.addTrack(t)
-          }
-        })
-      } else if (e.track) {
-        console.log('[WebRTC] adding single track:', e.track.kind)
-        if (!remoteStreamRef.current.getTracks().some((existing) => existing.id === e.track.id)) {
-          remoteStreamRef.current.addTrack(e.track)
-        }
-      }
-      console.log('[WebRTC] remoteStream tracks:', remoteStreamRef.current.getTracks().length)
-      setRemoteStreamVersion((v) => v + 1)
-      checkAndSetConnected(pc)
-    })
-
-    // Restart any ended tracks before adding to new peer connection
-    if (localStreamRef.current) {
-      const endedTracks = localStreamRef.current.getTracks().filter(t => t.readyState === 'ended')
-      if (endedTracks.length > 0) {
-        console.log('[WebRTC] restarting ended tracks, count:', endedTracks.length)
-        try {
-          const freshStream = await navigator.mediaDevices.getUserMedia(mediaConstraintsFor(chatModeRef.current))
-          localStreamRef.current.getTracks().forEach(t => t.stop())
-          localStreamRef.current = freshStream
-          setLocalStreamReady(false)
-          setTimeout(() => setLocalStreamReady(true), 50)
-        } catch (e) {
-          console.warn('[WebRTC] failed to restart camera', e)
-        }
-      }
-    }
-    if (localStreamRef.current) {
-      localStreamRef.current.getTracks().forEach((t) => {
-        if (t.kind === 'video' && 'contentHint' in t) t.contentHint = 'motion'
-        const sender = pc.addTrack(t, localStreamRef.current)
-        if (t.kind === 'video' && sender && sender.getParameters) {
-          try {
-            const params = sender.getParameters()
-            if (!params.encodings || !params.encodings.length) params.encodings = [{}]
-            params.encodings[0].maxBitrate = (typeof forceRelay !== 'undefined' && forceRelay) ? 800000 : 1500000
-            params.encodings[0].maxFramerate = 30
-            params.degradationPreference = 'maintain-resolution'
-            sender.setParameters(params).catch(() => {})
-          } catch { /* no-op */ }
-        }
-      })
-    }
-
-    if (isInitiator) {
-      pc.createOffer()
-        .then((offer) => pc.setLocalDescription(offer))
-        .then(() => {
-          if (socketRef.current) {
-            socketRef.current.emit('webrtc_signal', {
-              to: remotePartnerId,
-              type: 'offer',
-              sdp: pc.localDescription,
-            })
-          }
-        })
-        .catch(() => {
-          /* ICE state watcher will surface a failure */
-        })
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const handleWebRTCSignal = useCallback((data) => {
-    if (!data) return
-    const pc = pcRef.current
-    if (!pc) {
-      // Buffer the signal — setupWebRTC may not be ready yet
-      console.warn('[Signal] pcRef.current is null, buffering signal', data.type)
-      pendingIceCandidatesRef.current.push(data)
-      return
-    }
-    console.log('[Signal] received', data.type, 'pc state:', pc.signalingState)
-    if (data.type === 'offer' && data.sdp) {
-      pc.setRemoteDescription(new RTCSessionDescription(data.sdp))
-        .then(() => flushPendingIceCandidates(pc))
-        .then(() => pc.createAnswer())
-        .then((answer) => pc.setLocalDescription(answer))
-        .then(() => {
-          if (socketRef.current) {
-            socketRef.current.emit('webrtc_signal', {
-              to: partnerIdRef.current,
-              type: 'answer',
-              sdp: pc.localDescription,
-            })
-          }
-        })
-        .catch((err) => {
-          console.error('[Signal] offer handling failed:', err)
-        })
-    } else if (data.type === 'answer' && data.sdp) {
-      pc.setRemoteDescription(new RTCSessionDescription(data.sdp))
-        .then(() => flushPendingIceCandidates(pc))
-        .catch(() => {
-          /* ignore */
-        })
-    } else if (data.type === 'ice' && data.candidate) {
-      if (pc.remoteDescription && pc.remoteDescription.type) {
-        pc.addIceCandidate(new RTCIceCandidate(data.candidate)).catch(() => {
-          /* ignore */
-        })
-      } else {
-        pendingIceCandidatesRef.current.push(data.candidate)
-      }
-    }
+  // Returns a live local stream, re-acquiring it only if a track has ended
+  const ensureLocalStream = useCallback(async () => {
+    let stream = localStreamRef.current
+    const tracks = stream ? stream.getTracks() : []
+    if (tracks.length > 0 && tracks.every((t) => t.readyState === 'live')) return stream
+    tracks.forEach((t) => t.stop())
+    stream = await navigator.mediaDevices.getUserMedia(mediaConstraintsFor(chatModeRef.current))
+    localStreamRef.current = stream
+    setLocalStreamReady(false)
+    setTimeout(() => setLocalStreamReady(true), 30)
+    return stream
   }, [])
 
   function flushPendingIceCandidates(pc) {
     const queued = pendingIceCandidatesRef.current
     pendingIceCandidatesRef.current = []
     queued.forEach((candidate) => {
-      pc.addIceCandidate(new RTCIceCandidate(candidate)).catch(() => {
-        /* ignore */
-      })
+      pc.addIceCandidate(candidate).catch(() => { /* stale candidate, ignore */ })
     })
   }
+
+  const maybeCreateOffer = useCallback(() => {
+    const pc = pcRef.current
+    if (!pc || !isInitiatorRef.current || offerSentRef.current) return
+    if (!pcReadyRef.current || !peerReadyRef.current) return
+    offerSentRef.current = true
+    pc.createOffer()
+      .then((offer) => pc.setLocalDescription(offer))
+      .then(() => {
+        if (pcRef.current === pc) sendSignal('offer', { sdp: pc.localDescription })
+      })
+      .catch((err) => {
+        console.warn('[WebRTC] createOffer failed', err)
+        trackEvent('webrtc_offer_failed', { error: String(err && err.message) })
+      })
+  }, [sendSignal])
+
+  const handleWebRTCSignal = useCallback((data) => {
+    if (!data || data.matchId !== matchIdRef.current) return // stale / other match
+    if (data.type === 'ready') {
+      peerReadyRef.current = true
+      maybeCreateOffer()
+      return
+    }
+    const pc = pcRef.current
+    if (!pc || !pcReadyRef.current) {
+      earlySignalsRef.current.push(data) // replayed as soon as our side is ready
+      return
+    }
+    if (data.type === 'offer' && data.sdp) {
+      pc.setRemoteDescription(data.sdp)
+        .then(() => flushPendingIceCandidates(pc))
+        .then(() => pc.createAnswer())
+        .then((answer) => pc.setLocalDescription(answer))
+        .then(() => {
+          if (pcRef.current === pc) sendSignal('answer', { sdp: pc.localDescription })
+        })
+        .catch((err) => {
+          console.warn('[Signal] offer handling failed:', err)
+          trackEvent('webrtc_answer_failed', { error: String(err && err.message) })
+        })
+    } else if (data.type === 'answer' && data.sdp) {
+      pc.setRemoteDescription(data.sdp)
+        .then(() => flushPendingIceCandidates(pc))
+        .catch((err) => console.warn('[Signal] answer handling failed:', err))
+    } else if (data.type === 'ice' && data.candidate) {
+      if (pc.remoteDescription && pc.remoteDescription.type) {
+        pc.addIceCandidate(data.candidate).catch(() => { /* stale candidate, ignore */ })
+      } else {
+        pendingIceCandidatesRef.current.push(data.candidate)
+      }
+    }
+  }, [maybeCreateOffer, sendSignal])
+
+  const setupWebRTC = useCallback(async (matchId) => {
+    const gen = ++setupGenRef.current
+    if (pcRef.current) {
+      try { pcRef.current.close() } catch { /* no-op */ }
+      pcRef.current = null
+    }
+    remoteStreamRef.current = null
+    pcReadyRef.current = false
+    offerSentRef.current = false
+
+    // Everything slow happens BEFORE the peer connection exists, in parallel:
+    // fetching TURN credentials and making sure mic/camera are live.
+    const [iceServers, stream] = await Promise.all([getIceServers(), ensureLocalStream()])
+    if (gen !== setupGenRef.current || matchIdRef.current !== matchId) return // user hit Next/Stop meanwhile
+
+    const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null
+    const forceRelay = !!urlParams && (urlParams.get('forceRelay') === '1' || urlParams.get('relay') === '1')
+    const rtcConfig = { iceServers, bundlePolicy: 'max-bundle' }
+    if (forceRelay) rtcConfig.iceTransportPolicy = 'relay'
+    const pc = new RTCPeerConnection(rtcConfig)
+    pcRef.current = pc
+    let tuned = false
+
+    const tuneSenders = () => {
+      if (tuned) return
+      tuned = true
+      pc.getSenders().forEach((sender) => {
+        if (!sender.track || sender.track.kind !== 'video') return
+        try {
+          const params = sender.getParameters()
+          if (!params.encodings || !params.encodings.length) params.encodings = [{}]
+          params.encodings[0].maxBitrate = forceRelay ? 600000 : IS_MOBILE_UA ? 800000 : 1500000
+          params.encodings[0].maxFramerate = 30
+          // 'balanced' adapts resolution AND fps on weak networks instead of freezing the picture
+          params.degradationPreference = 'balanced'
+          sender.setParameters(params).catch(() => {})
+        } catch { /* no-op */ }
+      })
+    }
+
+    const skipIfCurrent = () => {
+      if (pcRef.current === pc) findNextRef.current?.()
+    }
+
+    const markConnectedIfReady = () => {
+      if (pcRef.current !== pc) return
+      const ice = pc.iceConnectionState
+      const live = ice === 'connected' || ice === 'completed' || pc.connectionState === 'connected'
+      if (!live) return
+      clearTimeout(watchdogRef.current)
+      clearTimeout(disconnectTimerRef.current)
+      tuneSenders()
+      setStatus((prev) => (prev === 'waiting' || prev === 'connecting' || prev === 'slow_down' ? 'connected' : prev))
+    }
+
+    pc.addEventListener('iceconnectionstatechange', () => {
+      if (pcRef.current !== pc) return
+      const st = pc.iceConnectionState
+      setIceState(st)
+      if (st === 'failed') {
+        trackEvent('webrtc_ice_state', { state: st })
+        clearTimeout(disconnectTimerRef.current)
+        disconnectTimerRef.current = setTimeout(skipIfCurrent, 300)
+      } else if (st === 'disconnected') {
+        trackEvent('webrtc_ice_state', { state: st })
+        clearTimeout(disconnectTimerRef.current)
+        disconnectTimerRef.current = setTimeout(skipIfCurrent, 6000)
+      }
+      markConnectedIfReady()
+    })
+
+    pc.addEventListener('connectionstatechange', () => {
+      if (pcRef.current !== pc) return
+      if (pc.connectionState === 'failed') {
+        clearTimeout(disconnectTimerRef.current)
+        disconnectTimerRef.current = setTimeout(skipIfCurrent, 300)
+      }
+      markConnectedIfReady()
+    })
+
+    pc.addEventListener('icecandidate', (e) => {
+      if (pcRef.current !== pc || !e || !e.candidate) return
+      sendSignal('ice', { candidate: e.candidate })
+    })
+
+    pc.addEventListener('track', (e) => {
+      if (pcRef.current !== pc) return
+      if (e.streams && e.streams[0]) {
+        // Reuse the browser's own stream object: stable identity means no <video> reset/flicker
+        remoteStreamRef.current = e.streams[0]
+      } else if (e.track) {
+        if (!remoteStreamRef.current) remoteStreamRef.current = new MediaStream()
+        if (!remoteStreamRef.current.getTracks().some((t) => t.id === e.track.id)) {
+          remoteStreamRef.current.addTrack(e.track)
+        }
+      }
+      setRemoteStreamVersion((v) => v + 1)
+      markConnectedIfReady()
+    })
+
+    // Attach local mic/camera BEFORE any signaling, so offers/answers always carry our media
+    stream.getTracks().forEach((t) => {
+      if (t.kind === 'video' && 'contentHint' in t) t.contentHint = 'motion'
+      pc.addTrack(t, stream)
+    })
+
+    // Our side is complete. Tell the partner, then replay anything that arrived early.
+    pcReadyRef.current = true
+    sendSignal('ready')
+    maybeCreateOffer()
+    const early = earlySignalsRef.current.splice(0)
+    early.forEach((sig) => handleWebRTCSignal(sig))
+  }, [ensureLocalStream, sendSignal, maybeCreateOffer, handleWebRTCSignal])
 
   // ── Socket lifecycle ──
   useEffect(() => {
@@ -798,6 +816,7 @@ export default function ChatRoom({
       query: { clientId },
     })
     socketRef.current = sock
+    getIceServers() // warm the TURN credential cache so the first match connects faster
 
     sock.on('banned', (payload) => {
       const reason = (payload && payload.reason) || 'Your access to Miloo has been suspended due to violations of our Community Guidelines and Safety Policies.'
@@ -840,6 +859,19 @@ export default function ChatRoom({
           turnstileToken,
         })
         setStatus('waiting')
+      } else if (wasQueuedRef.current && localStreamRef.current) {
+        // Socket reconnected (network blip) during a voice/video session: the server forgot us,
+        // so rejoin the queue instead of leaving the user stuck on a dead screen.
+        await ensureVerified(8000)
+        sock.emit('find_match', {
+          mood: moodRef.current,
+          intent,
+          mediaMode: chatModeRef.current,
+          trustScore: 50,
+          turnstileToken: getStoredToken() || '',
+        })
+        setStatus('waiting')
+        setMatchSeconds(0)
       }
     })
 
@@ -856,22 +888,30 @@ export default function ChatRoom({
       partnerIdRef.current = pid
       if (chatModeRef.current === 'text') setStatus('text_chat')
 
-      if ((chatModeRef.current === 'video' || chatModeRef.current === 'voice') && pid && typeof pid === 'string') {
-        // If localStream was lost (e.g. after skip), re-request camera before WebRTC
-        const startWebRTC = async () => {
-          try {
-            if (!localStreamRef.current) {
-              const stream = await navigator.mediaDevices.getUserMedia(mediaConstraintsFor(chatModeRef.current))
-              localStreamRef.current = stream
-              setLocalStreamReady(true)
-            }
-            await setupWebRTC(pid, !!initiator)
-          } catch (err) {
-            trackEvent('webrtc_setup_failed', { error: String(err && err.message) })
+      if ((chatModeRef.current === 'video' || chatModeRef.current === 'voice') && pid) {
+        const matchId = typeof payload.matchId === 'string' ? payload.matchId : 'legacy'
+        teardownWebRTC(false) // clean slate for this match (also bumps the generation counter)
+        matchIdRef.current = matchId
+        isInitiatorRef.current = initiator
+        // One watchdog for the whole connect phase: if media is not flowing in 12s, move on.
+        clearTimeout(watchdogRef.current)
+        watchdogRef.current = setTimeout(() => {
+          if (matchIdRef.current !== matchId) return
+          const pc = pcRef.current
+          const live = pc && (pc.connectionState === 'connected' || ['connected', 'completed'].includes(pc.iceConnectionState))
+          if (!live) findNextRef.current?.()
+        }, 12000)
+        setupWebRTC(matchId).catch((err) => {
+          if (matchIdRef.current !== matchId) return
+          trackEvent('webrtc_setup_failed', { error: String(err && err.message) })
+          const denied = err && (err.name === 'NotAllowedError' || err.name === 'NotFoundError' || err.name === 'NotReadableError')
+          if (denied) {
+            clearTimeout(watchdogRef.current)
             setStatus('cam_error')
+          } else {
+            findNextRef.current?.()
           }
-        }
-        startWebRTC()
+        })
       }
     })
 
@@ -962,8 +1002,15 @@ export default function ChatRoom({
     sock.on('connect_error', () => {
       setStatus('server_unreachable')
     })
-    sock.on('disconnect', () => {
+    sock.on('disconnect', (reason) => {
       hasJoinedRef.current = false
+      if (reason === 'io client disconnect' || chatModeRef.current === 'text') return
+      // Connection to our server dropped mid-call: the old call is dead, clean it up now
+      // (the 'connect' handler re-queues us as soon as the socket is back).
+      teardownWebRTC(false)
+      setPartnerId(null)
+      partnerIdRef.current = null
+      setStatus((prev) => (['connected', 'waiting', 'partner_left'].includes(prev) ? 'waiting' : prev))
     })
 
     return () => {
@@ -983,6 +1030,7 @@ export default function ChatRoom({
       const stream = await navigator.mediaDevices.getUserMedia(mediaConstraintsFor(chatModeRef.current))
       localStreamRef.current = stream
       setLocalStreamReady(true)
+      wasQueuedRef.current = true
       setStatus('waiting')
       trackEvent('camera_permission_granted')
       const sock = socketRef.current
@@ -1030,6 +1078,9 @@ export default function ChatRoom({
   }, [matchSeconds])
 
   const findNext = useCallback(() => {
+    const nowTs = Date.now()
+    if (nowTs - lastNextAtRef.current < 350) return // ignore accidental double-tap
+    lastNextAtRef.current = nowTs
     clearTimeout(autoNextTimerRef.current) // purana auto-next naye match ko na tode
     if (chatStartTimeRef.current) {
       const durationSec = Math.round((Date.now() - chatStartTimeRef.current) / 1000)
@@ -1099,14 +1150,6 @@ export default function ChatRoom({
   useEffect(() => {
     if (status !== 'connected') setIsMuted(false)
   }, [status])
-
-  // Self-heal: a dead or stuck audio link should not trap the user
-  useEffect(() => {
-    if (chatModeRef.current === 'text' || status !== 'connected') return undefined
-    if (iceState !== 'failed' && iceState !== 'disconnected') return undefined
-    const t = setTimeout(() => findNext(), iceState === 'failed' ? 3000 : 10000)
-    return () => clearTimeout(t)
-  }, [isVoice, status, iceState, findNext])
 
   useEffect(() => {
     if (!isVoice || status !== 'waiting' || !partnerId) return undefined
@@ -2695,6 +2738,7 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
   const remoteRef = useRef(null)
   const [isBlurred, setIsBlurred] = useState(false)
   const [reportableId, setReportableId] = useState(null)
+  const [soundBlocked, setSoundBlocked] = useState(false)
 
   useEffect(() => {
     setIsBlurred(false)
@@ -2761,7 +2805,12 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
     const v = remoteRef.current
     if (!v) return
     if (v.srcObject !== (remoteStream || null)) v.srcObject = remoteStream || null
-    if (remoteStream) v.play().catch(() => {})
+    if (remoteStream) {
+      v.play().then(() => setSoundBlocked(false)).catch((err) => {
+        // Browser blocked autoplay-with-sound (common on iOS Safari): ask for one tap
+        if (err && err.name === 'NotAllowedError') setSoundBlocked(true)
+      })
+    }
   }, [remoteStream, streamVersion])
 
   const connState = (iceState || '').toLowerCase()
@@ -2797,6 +2846,18 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
               transition: 'filter 0.25s ease',
             }}
           />
+          {soundBlocked && !isBlurred && (
+            <button
+              type="button"
+              onClick={() => { remoteRef.current?.play().then(() => setSoundBlocked(false)).catch(() => {}) }}
+              style={{
+                position: 'absolute', inset: 0, zIndex: 6, border: 'none', cursor: 'pointer',
+                background: 'rgba(0,0,0,0.45)', color: '#fff', fontSize: 15, fontWeight: 600,
+              }}
+            >
+              Tap to turn on sound
+            </button>
+          )}
           {isBlurred && (
             <div
               style={{
