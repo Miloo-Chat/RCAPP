@@ -724,10 +724,12 @@ export default function ChatRoom({
         try {
           const params = sender.getParameters()
           if (!params.encodings || !params.encodings.length) params.encodings = [{}]
-          params.encodings[0].maxBitrate = forceRelay ? 600000 : IS_MOBILE_UA ? 800000 : 1500000
+          params.encodings[0].maxBitrate = forceRelay ? 800000 : IS_MOBILE_UA ? 1000000 : 2500000
           params.encodings[0].maxFramerate = 30
-          // 'balanced' adapts resolution AND fps on weak networks instead of freezing the picture
-          params.degradationPreference = 'balanced'
+          params.encodings[0].scaleResolutionDownBy = 1
+          // Desktop: keep the picture sharp (resolution first). Phones: 'balanced' adapts
+          // resolution AND fps on weak mobile data instead of freezing the picture.
+          params.degradationPreference = IS_MOBILE_UA ? 'balanced' : 'maintain-resolution'
           sender.setParameters(params).catch(() => {})
         } catch { /* no-op */ }
       })
@@ -795,7 +797,7 @@ export default function ChatRoom({
 
     // Attach local mic/camera BEFORE any signaling, so offers/answers always carry our media
     stream.getTracks().forEach((t) => {
-      if (t.kind === 'video' && 'contentHint' in t) t.contentHint = 'motion'
+      if (t.kind === 'video' && 'contentHint' in t) t.contentHint = IS_MOBILE_UA ? 'motion' : 'detail'
       pc.addTrack(t, stream)
     })
 
