@@ -92,6 +92,13 @@ const MATCH_KF = `
 }
 @keyframes milooDot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
 @keyframes milooMsgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media (max-width: 480px) {
+  .chat-topbar { flex-wrap: nowrap !important; gap: 6px !important; padding: 8px 10px !important; }
+  .chat-topbar .tb-label { display: none; }
+  .chat-topbar button[aria-label="Report User"], .chat-topbar button[aria-label="Block User"] { width: 40px; height: 40px; padding: 0 !important; justify-content: center; font-size: 16px !important; }
+  .chat-topbar .icon-btn { width: 40px !important; height: 40px !important; flex-shrink: 0; }
+  .chat-safety-banner { padding: 5px 12px !important; font-size: 11.5px !important; line-height: 1.3; }
+}
 @keyframes milooBirdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 
 @media (prefers-reduced-motion: reduce) {
@@ -517,7 +524,7 @@ export default function ChatRoom({
     if (msgScrollRef.current) {
       msgScrollRef.current.scrollTop = msgScrollRef.current.scrollHeight
     }
-  }, [messages])
+  }, [messages, isStrangerTyping])
 
   // ── ESC key closes chat session ──
   useEffect(() => {
@@ -1210,6 +1217,7 @@ export default function ChatRoom({
       >
         {/* ── Top bar ── */}
         <header
+          className="chat-topbar"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -1306,7 +1314,7 @@ export default function ChatRoom({
                 }}
               >
                 <span aria-hidden="true">🚩</span>
-                <span>Report</span>
+                <span className="tb-label">Report</span>
               </button>
             )}
             {(status === 'connected' || status === 'text_chat') && (
@@ -1340,7 +1348,7 @@ export default function ChatRoom({
                   }}
                 >
                   <span aria-hidden="true">🚫</span>
-                  <span>Block</span>
+                  <span className="tb-label">Block</span>
                 </button>
               </>
             )}
@@ -1350,6 +1358,7 @@ export default function ChatRoom({
 
         {/* Safety reminder */}
         <div
+          className="chat-safety-banner"
           style={{
             background: 'var(--surface-1)',
             borderBottom: '1px solid var(--border-1)',
@@ -3008,7 +3017,7 @@ function TypingBubble({ video }) {
   return (
     <div
       aria-live="polite"
-      style={{ alignSelf: 'flex-start', display: 'flex', flexDirection: 'column', gap: 3, animation: 'milooMsgIn 180ms ease-out both' }}
+      style={{ alignSelf: 'flex-start', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 3, animation: 'milooMsgIn 180ms ease-out both' }}
     >
       <span
         style={{

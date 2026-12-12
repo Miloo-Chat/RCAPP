@@ -815,6 +815,7 @@ io.on('connection', async (socket) => {
     const mediaMode = ['text', 'voice', 'video'].includes(data?.mediaMode) ? data.mediaMode : 'text';
 
     socket.emit('stranger_typing', false);
+    socket.data.typingOn = false;
 
     // Idempotent: duplicate find_match while already queued (reconnect, double tap)
     // keeps the original queue position and wait timer.
@@ -937,7 +938,9 @@ io.on('connection', async (socket) => {
     if (!partnerId) return;
     const on = Boolean(isTyping);
     const now = Date.now();
-    if (on && now - (socket.data.lastTyping || 0) < 800) return;
+    // Throttle only repeated "typing" pings; a fresh start after stop/send must always go through.
+    if (on && socket.data.typingOn && now - (socket.data.lastTyping || 0) < 800) return;
+    socket.data.typingOn = on;
     if (on) socket.data.lastTyping = now;
     io.to(partnerId).emit('stranger_typing', on);
   });

@@ -1178,8 +1178,14 @@ body:has(.miloo-watercolor-page) .cookie-btn-secondary {
     height: min(180px, 24vh) !important;
     min-height: 140px !important;
   }
+  /* Make room for the banner by shrinking the artwork, NOT by shifting content up
+     (shifting up made the headline collide with the top bar / Send a bird button). */
+  body.cookie-banner-active .watercolor-hero-artwork {
+    height: min(120px, 15vh) !important;
+    min-height: 90px !important;
+  }
   body.cookie-banner-active .watercolor-main-container {
-    transform: translateY(-30px);
+    transform: translateY(-6px);
     transition: transform 0.3s cubic-bezier(.22, 1, .36, 1);
   }
 }
