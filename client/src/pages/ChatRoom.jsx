@@ -1361,7 +1361,7 @@ export default function ChatRoom({
             />
           )}
           {!isVoice && !isVideo && (status === 'waiting' || status === 'text_connecting') && (
-            <div style={{ width: '100%', maxWidth: 720, margin: '0 auto', padding: '0 12px 12px' }}>
+            <div data-clarity-mask="true" style={{ width: '100%', maxWidth: 720, margin: '0 auto', padding: '0 12px 12px' }}>
               <ChatInput sendDisabled onSend={() => {}} placeholder="Type now, send once connected" />
             </div>
           )}
@@ -2183,6 +2183,7 @@ function ChatView({
 
   return (
     <section
+      data-clarity-mask="true"
       aria-live="polite"
       role="log"
       style={{
