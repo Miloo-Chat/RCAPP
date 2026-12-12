@@ -1155,6 +1155,16 @@ export default function ChatRoom({
     if (status !== 'connected') setIsMuted(false)
   }, [status])
 
+  // Safety net: if the screen says "Connected" but the call is not actually alive
+  // (closed, never started, stuck disconnected), move on instead of leaving the user stuck.
+  useEffect(() => {
+    if (!(isVideo || isVoice) || status !== 'connected') return undefined
+    if (iceState === 'connected' || iceState === 'completed') return undefined
+    const dead = iceState === 'new' || iceState === 'closed' || iceState === 'failed'
+    const t = setTimeout(() => findNextRef.current?.(), dead ? 4000 : 12000)
+    return () => clearTimeout(t)
+  }, [isVideo, isVoice, status, iceState])
+
   useEffect(() => {
     if (!isVoice || status !== 'waiting' || !partnerId) return undefined
     const t = setTimeout(() => findNext(), 15000)
@@ -1428,6 +1438,7 @@ export default function ChatRoom({
               onNSFWTrigger={(flaggedId) => {
                 teardownWebRTC(false)
                 trackEvent('video_nsfw_detected', { flaggedId })
+                findNextRef.current?.() // never leave the user on a dead call
               }}
               onReportViolation={() => {
                 setReportModalOpen(true)
@@ -2755,6 +2766,7 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
 
     let cancelled = false
     let timer = null
+    let hits = 0 // consecutive flagged frames; one odd frame (face close-up) must not kill a call
 
     async function checkFrame() {
       if (cancelled || !remoteRef.current) return
@@ -2775,7 +2787,13 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
           const porn = predictions.find((p) => p.className === 'Porn')?.probability || 0
           const hentai = predictions.find((p) => p.className === 'Hentai')?.probability || 0
 
+          if (!(porn > 0.60 || (porn + hentai) > 0.70)) hits = 0
           if (porn > 0.60 || (porn + hentai) > 0.70) {
+            hits += 1
+            if (hits < 2) {
+              timer = setTimeout(checkFrame, 1000) // re-check quickly to confirm
+              return
+            }
             console.warn('[NSFWJS] Explicit content detected. Blurring video stream.')
             setIsBlurred(true)
             const flaggedId = `nsfw_${Date.now()}`
