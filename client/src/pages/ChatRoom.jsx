@@ -383,8 +383,10 @@ function mediaConstraintsFor(mode) {
   return {
     video: {
       // Phones on mobile data freeze with 720p; 480p looks fine on a small screen and stays smooth
-      width: { ideal: IS_MOBILE_UA ? 640 : 1280 },
-      height: { ideal: IS_MOBILE_UA ? 480 : 720 },
+      // Desktop captures 1080p so the remote side is not upscaled from 720p; the browser
+      // automatically steps down if the camera or CPU cannot keep up.
+      width: { ideal: IS_MOBILE_UA ? 640 : 1920 },
+      height: { ideal: IS_MOBILE_UA ? 480 : 1080 },
       frameRate: { ideal: 30, max: 30 },
       facingMode: 'user',
     },
@@ -724,7 +726,7 @@ export default function ChatRoom({
         try {
           const params = sender.getParameters()
           if (!params.encodings || !params.encodings.length) params.encodings = [{}]
-          params.encodings[0].maxBitrate = forceRelay ? 800000 : IS_MOBILE_UA ? 1000000 : 2500000
+          params.encodings[0].maxBitrate = forceRelay ? 800000 : IS_MOBILE_UA ? 1000000 : 4000000
           params.encodings[0].maxFramerate = 30
           params.encodings[0].scaleResolutionDownBy = 1
           // Desktop: keep the picture sharp (resolution first). Phones: 'balanced' adapts
