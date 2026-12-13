@@ -68,15 +68,15 @@ export default function CommunityGuidelines({ theme, onToggleTheme }) {
             <li><strong>Accept the skip:</strong> If someone skips you, do not take it personally. Random chatting involves quick sorting to find someone with shared energy.</li>
           </ul>
 
-          <h2>2. Zero-Tolerance Violations (Immediate Permanent Bans)</h2>
+          <h2>2. Prohibited Conduct</h2>
           <p>
-            Engaging in any of the following conduct will result in immediate termination of your active session, permanent ban from Miloo, and referral to criminal authorities where appropriate:
+            The following conduct is prohibited. Reports and confirmed violations may lead to session termination, restrictions, or referral to authorities where required:
           </p>
           <ul>
-            <li><strong>Underage Participation & Child Exploitation:</strong> Miloo is strictly 18+. Any presence, depiction, or solicitation of minors is illegal, strictly forbidden, and reported immediately to law enforcement.</li>
+            <li><strong>Underage Participation & Child Exploitation:</strong> Miloo is for adults only. Sexual exploitation of minors is prohibited and may be reported to appropriate authorities.</li>
             <li><strong>Non-Consensual Sexual Exposure & Nudity:</strong> You must remain properly dressed. Flashing genitalia, masturbating, or displaying sexually explicit videos on camera is strictly prohibited.</li>
-            <li><strong>Harassment, Stalking & Bullying:</strong> Persistent insults, threats of violence, blackmail, doxxing (releasing private real-world information), or encouraging suicide or self-harm will trigger permanent restrictions.</li>
-            <li><strong>Extortion & Blackmail (Sextortion):</strong> Threatening to expose a partner or demanding money under any circumstances is a serious crime that we report directly to cybercrime task forces.</li>
+            <li><strong>Harassment, Stalking & Bullying:</strong> Persistent insults, threats of violence, blackmail, doxxing (releasing private real-world information), or encouraging suicide or self-harm are prohibited.</li>
+            <li><strong>Extortion & Blackmail (Sextortion):</strong> Threatening to expose a partner or demanding money is prohibited. Contact local authorities if you are in immediate danger.</li>
             <li><strong>Hate Speech:</strong> Promoting violence or dehumanizing individuals based on race, ethnicity, religion, disability, age, or sexual orientation is prohibited.</li>
             <li><strong>Scams & Fraud:</strong> Soliciting money, promoting Ponzi schemes, distributing malicious links, or attempting identity theft will result in immediate removal.</li>
           </ul>
@@ -98,7 +98,7 @@ export default function CommunityGuidelines({ theme, onToggleTheme }) {
           <ol>
             <li><strong>Do not retaliate:</strong> Do not engage in an argument or trade insults with an abusive user.</li>
             <li><strong>Click Report:</strong> Use the Report button in your chat room to send a report to our moderation team with the appropriate violation category.</li>
-            <li><strong>Click Block:</strong> Block the user to sever the connection and prevent any future pairings with that user.</li>
+            <li><strong>Click Block:</strong> Block the user to end the connection and ask the server to avoid matching the same browser identifiers while the in-memory block list remains active.</li>
           </ol>
         </article>
 

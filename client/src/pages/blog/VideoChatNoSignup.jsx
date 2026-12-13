@@ -33,8 +33,8 @@ export default function VideoChatNoSignup({ theme, onToggleTheme }) {
 
   return (
     <ArticleLayout
-      title="Video Chat Without Sign-Up: Why Browser-Based P2P is the Future"
-      description="Discover why browser-based WebRTC video chat with no signup is the safest and fastest way to connect with strangers online without sharing personal data."
+      title="Video Chat Without Sign-Up: Privacy Tradeoffs | Miloo"
+      description="Understand browser-based video chat without an account, WebRTC media privacy, technical identifiers, and safety limits."
       url="https://miloo.chat/blog/video-chat-no-signup"
       category="Technology & Privacy"
       datePublished="2026-10-20"
@@ -47,10 +47,10 @@ export default function VideoChatNoSignup({ theme, onToggleTheme }) {
       onToggleTheme={onToggleTheme}
     >
       <p>
-        In an era where virtually every digital service demands your email, phone number, Google authentication, or credit card, having to register just to have a casual conversation feels intrusive and unnecessary. On Miloo, no registration is ever required, yet every chat is with a real person connecting peer-to-peer via secure browser WebRTC.
+        Miloo does not require registration to start a conversation. It uses WebRTC for media and processes limited technical identifiers for matching and safety. We do not provide simulated partners, but cannot verify that every visitor is human.
       </p>
       <p>
-        Browser-based WebRTC video chat completely flips this paradigm. By operating entirely within modern web standards with zero account creation, platforms like Miloo offer the fastest, safest, and most privacy-respecting way to connect with strangers online. Here is why browser-based peer-to-peer communication is the future of digital serendipity. Review our <Link to="/safety">Safety Center</Link> and <Link to="/about">About page</Link> to learn more about our architectural philosophy.
+        Browser-based chat avoids an app download but still has privacy and safety tradeoffs. Review our <Link to="/safety">Safety Center</Link> and <Link to="/about">About page</Link> before starting.
       </p>
 
       <h2 id="zero-friction-promise">1. The Zero-Friction Promise: No Logins, No Apps</h2>
@@ -74,8 +74,8 @@ export default function VideoChatNoSignup({ theme, onToggleTheme }) {
         When you communicate without a persistent profile:
       </p>
       <ul>
-        <li><strong>No Profiling:</strong> Advertisers cannot track your conversation history or link your chats to an ad-tracking cookie.</li>
-        <li><strong>No Historical Vulnerability:</strong> Because messages exist solely in temporary browser memory during the active session, there are no chat logs stored on servers for hackers to leak.</li>
+        <li><strong>No ad tracking in chat:</strong> Miloo currently serves no ads and does not send chat content to advertising systems.</li>
+        <li><strong>Limited retention:</strong> Miloo does not keep routine chat histories, but abuse reports and technical identifiers can be retained as described in our Privacy Policy.</li>
         <li><strong>Instant Reset:</strong> Clicking <strong>Skip</strong> tears down the peer connection and purges the active buffer completely. Learn how our <Link to="/blog/how-to-report-and-block-abusive-users">reporting and blocking systems</Link> maintain community safety.</li>
       </ul>
 
@@ -91,7 +91,7 @@ export default function VideoChatNoSignup({ theme, onToggleTheme }) {
 
       <h2 id="modern-alternative">5. The Modern Alternative to Legacy Networks</h2>
       <p>
-        Miloo delivers the excitement of classic random chat with contemporary security, refined aesthetics, and respect for adult autonomy. No accounts, no apps, no compromises. Visit <Link to="/">miloo.chat</Link> and meet someone new today. Check our <Link to="/community-guidelines">Community Guidelines</Link> for community standards.
+        Miloo offers random chat without accounts or app downloads. Visit <Link to="/">miloo.chat</Link> to learn more, and read our <Link to="/community-guidelines">Community Guidelines</Link> for community standards.
       </p>
     </ArticleLayout>
   )

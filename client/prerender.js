@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { ADSENSE_PUB_ID, SHOW_SEO_POSTS } from './src/config/site.js'
 import { generateOGImages } from './scripts/generate_og_images.js'
@@ -473,45 +474,45 @@ const ROUTES_META = {
     )
   },
   '/blog/omegle-alternative': {
-    title: 'Best Omegle Alternatives in India 2026 | Miloo',
-    description: 'Looking for the best Omegle alternative in India? Discover Miloo — free random chat, no signup, meet strangers online instantly. Top picks for 2026.',
+    title: 'Choosing an Omegle Alternative: Safety and Privacy | Miloo',
+    description: 'Practical criteria for choosing a stranger chat service, including privacy, age rules, moderation, and Miloo’s current features.',
     canonical: 'https://miloo.chat/blog/omegle-alternative',
     schema: makeArticleSchema(
-      'Best Omegle Alternatives in India 2026',
-      'Looking for the best Omegle alternative in India? Discover Miloo — free random chat, no signup, meet strangers online instantly. Top picks for 2026.',
+      'Choosing an Omegle Alternative: Safety and Privacy',
+      'Practical criteria for choosing a stranger chat service, including privacy, age rules, moderation, and Miloo’s current features.',
       'https://miloo.chat/blog/omegle-alternative',
       '2026-10-02'
     )
   },
   '/blog/random-video-chat-india': {
-    title: 'Random Video Chat India 2026 — Miloo Safety & Connectivity Guide',
-    description: 'Explore how random video chat works in India. Tips for low-latency WebRTC on Jio and Airtel, scam protection, cultural etiquette, and anonymous chatting.',
+    title: 'Video Chat in India: Privacy and Connectivity Tips | Miloo',
+    description: 'Practical privacy, connectivity, and etiquette tips for adults using browser-based video chat in India.',
     canonical: 'https://miloo.chat/blog/random-video-chat-india',
     schema: makeArticleSchema(
-      'Random Video Chat in India: Staying Safe, Connected, and Anonymous in 2026',
-      'Explore how random video chat works in India. Tips for low-latency WebRTC on Jio and Airtel, scam protection, cultural etiquette, and anonymous chatting.',
+      'Video Chat in India: Privacy and Connectivity Tips',
+      'Practical privacy, connectivity, and etiquette tips for adults using browser-based video chat in India.',
       'https://miloo.chat/blog/random-video-chat-india',
       '2026-10-08'
     )
   },
   '/blog/stranger-chat-india': {
-    title: 'Stranger Chat in India 2026 — Culture, Trends & Safety | Miloo',
-    description: 'Discover why anonymous stranger chat is booming across India. How spontaneous 1-on-1 conversations offer relief from algorithm-heavy social networks.',
+    title: 'Stranger Chat in India: Boundaries and Safety | Miloo',
+    description: 'Thoughtful tips for adult stranger chat in India, including privacy, boundaries, reporting, and the limits of anonymous conversation.',
     canonical: 'https://miloo.chat/blog/stranger-chat-india',
     schema: makeArticleSchema(
-      'Stranger Chat in India: The Rise of Anonymous Text & Video Platforms',
-      'Discover why anonymous stranger chat is booming across India. How spontaneous 1-on-1 conversations offer relief from algorithm-heavy social networks.',
+      'Stranger Chat in India: Boundaries and Safety',
+      'Thoughtful tips for adult stranger chat in India, including privacy, boundaries, reporting, and the limits of anonymous conversation.',
       'https://miloo.chat/blog/stranger-chat-india',
       '2026-10-15'
     )
   },
   '/blog/video-chat-no-signup': {
-    title: 'Video Chat Without Sign-Up — Free, Private & Instant | Miloo',
-    description: 'Discover why browser-based WebRTC video chat with no signup is the safest and fastest way to connect with strangers online without sharing personal data.',
+    title: 'Video Chat Without Sign-Up: Privacy Tradeoffs | Miloo',
+    description: 'Understand browser-based video chat without an account, WebRTC media privacy, technical identifiers, and safety limits.',
     canonical: 'https://miloo.chat/blog/video-chat-no-signup',
     schema: makeArticleSchema(
-      'Video Chat Without Sign-Up: Why Browser-Based P2P is the Future',
-      'Discover why browser-based WebRTC video chat with no signup is the safest and fastest way to connect with strangers online without sharing personal data.',
+      'Video Chat Without Sign-Up: Privacy Tradeoffs',
+      'Understand browser-based video chat without an account, WebRTC media privacy, technical identifiers, and safety limits.',
       'https://miloo.chat/blog/video-chat-no-signup',
       '2026-10-20'
     )
@@ -524,9 +525,10 @@ const ROUTES_META = {
   }
 }
 
-const ADSENSE_SNIPPET = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUB_ID}" crossorigin="anonymous"></script>`
-
 async function prerender() {
+  if (process.env.VITE_ADS_ENABLED === 'true') {
+    throw new Error('Ad serving is disabled pending consent and private-route isolation review')
+  }
   const isProduction = process.env.NODE_ENV === 'production' || process.env.CHECK_PRODUCTION_BUILD === '1' || process.env.PRODUCTION_BUILD === 'true';
   const backendHttp = process.env.BACKEND_HTTP_ORIGIN;
   const backendWss = process.env.BACKEND_WSS_ORIGIN;
@@ -626,11 +628,6 @@ async function prerender() {
     if (!SHOW_SEO_POSTS && RISKY_ROUTES.includes(url)) {
       pageHtml = pageHtml.replace(/<meta name="robots" content=".*?" \/>/i, '<meta name="robots" content="noindex" />')
       pageHtml = pageHtml.replace(/<meta name="robots" content=".*?">/i, '<meta name="robots" content="noindex">')
-    }
-
-    // Inject AdSense ad snippet only when ADS_ENABLED is true (never on 404)
-    if (process.env.VITE_ADS_ENABLED === 'true' && url !== '/404') {
-      pageHtml = pageHtml.replace('</head>', `    ${ADSENSE_SNIPPET}\n  </head>`)
     }
 
     // Determine destination path

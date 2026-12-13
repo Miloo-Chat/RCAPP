@@ -184,7 +184,7 @@ export default function BlogIndex({ theme, onToggleTheme }) {
     <div className="page page-enter" style={{ background: 'var(--bg-0)' }}>
       <SEOHead
         title="Miloo Blog — Safety Guides, Chat Tips & Online Privacy"
-        description="Explore expert guides on staying safe talking to strangers online, spotting scams, and protecting privacy. Every chat is with a real person."
+        description="Guides on staying safe talking to strangers online, spotting scams, and protecting privacy."
         canonicalUrl="https://miloo.chat/blog"
         ogImage="https://miloo.chat/og/blog.png"
       />
@@ -263,7 +263,7 @@ export default function BlogIndex({ theme, onToggleTheme }) {
               margin: 0,
             }}
           >
-            Insights on staying safe, spotting scams, protecting webcam privacy, and building meaningful conversations with strangers on the modern web. On Miloo, every chat is with a real person.
+            Insights on staying safe, spotting scams, protecting webcam privacy, and building meaningful conversations with strangers on the modern web.
           </p>
           <p
             style={{
@@ -434,7 +434,7 @@ export default function BlogIndex({ theme, onToggleTheme }) {
             <div style={{ padding: '16px', background: 'var(--bg-0)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-1)' }}>
               <h3 style={{ fontSize: '16px', margin: '0 0 8px', color: 'var(--text-1)' }}>🔒 Technical Privacy</h3>
               <p style={{ fontSize: '13.5px', color: 'var(--text-2)', lineHeight: 1.6, margin: 0 }}>
-                In-depth analysis of peer-to-peer WebRTC streaming, network packet confidentiality, local camera safety, and zero data footprint principles.
+                Guides to WebRTC media, network privacy, local camera safety, and the technical data retained for abuse prevention.
               </p>
             </div>
             <div style={{ padding: '16px', background: 'var(--bg-0)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-1)' }}>

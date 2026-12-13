@@ -9,7 +9,7 @@ export default function Safety({ theme, onToggleTheme }) {
     <div className="page page-enter" style={{ background: 'var(--bg-0)' }}>
       <SEOHead
         title="Safety Center & Online Chat Guidelines — Miloo"
-        description="Essential safety tips for chatting with strangers online. Every chat is with a real person. Protect your privacy, spot scam red flags, and report abusive conduct."
+        description="Safety tips for chatting with strangers online. Protect your privacy, spot scam red flags, and report abusive conduct."
         canonicalUrl="https://miloo.chat/safety"
       />
 
@@ -53,7 +53,7 @@ export default function Safety({ theme, onToggleTheme }) {
               margin: 0,
             }}
           >
-            Connecting with strangers across the globe can be inspiring and fun. On Miloo, every chat is with a real person, which is why your personal security and peace of mind must always come first.
+            Connecting with strangers can be inspiring and fun. People can misrepresent themselves online, so your personal security and peace of mind must always come first.
           </p>
         </header>
 
@@ -91,16 +91,16 @@ export default function Safety({ theme, onToggleTheme }) {
             <li><strong>External links and downloads:</strong> Never click shortened URLs, file transfer links, or download executable programs sent by a stranger in chat.</li>
           </ul>
 
-          <h2 id="reporting">4. Multi-Layered Moderation & Zero-Tolerance 18+ Enforcement</h2>
+          <h2 id="reporting">4. Moderation and the 18+ Rule</h2>
           <p>
             Miloo is engineered exclusively for users aged 18 and older. Minors are strictly prohibited from using the platform under any circumstances. Because stranger interactions are unscripted, users may encounter sensitive or unexpected conversations. We maintain zero tolerance for child sexual abuse material (CSAM), non-consensual sexually explicit content, harassment, stalking, hate speech, and scams. Detected or reported violations can result in temporary or permanent restrictions tied to a hashed IP and a browser client ID.
           </p>
           <p>
-            To ensure comprehensive community protection across every connection:
+            These controls reduce risk but cannot prevent every harmful interaction:
           </p>
           <ul>
             <li>
-              <strong>Mandatory Pre-Flight Age Confirmation:</strong> Every visitor must actively affirm that they are 18 or older before any video, voice or text session can be initiated.
+              <strong>Age Confirmation:</strong> Visitors are asked to affirm that they are 18 or older before starting a session. This is a self-declaration, not identity or age verification.
             </li>
             <li>
               <strong>Instant User Blacklisting:</strong> Using the "Block" control ends the chat and asks our server not to match you with that person again. Block lists reset when our service restarts.
@@ -112,7 +112,7 @@ export default function Safety({ theme, onToggleTheme }) {
 
           <h2>5. Using Miloo's Built-In Safety Tools</h2>
           <p>
-            Miloo provides immediate tools inside every chat room to keep you in complete control of your experience:
+            Miloo provides controls inside chat rooms to help you leave and report unwanted interactions:
           </p>
           <ul>
             <li><strong>Instant Skip:</strong> You never owe a stranger your time or attention. If a conversation feels awkward, pushy, or uncomfortable, press <strong>Skip</strong> (or the ESC key) immediately to move to a new match.</li>

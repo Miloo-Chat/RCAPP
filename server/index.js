@@ -107,6 +107,7 @@ const reportLimiter = rateLimit({
 // Server-side Admin Session Management (Cryptographically Signed Cookie + In-Memory Fallback)
 // ---------------------------------------------------------------------------
 const activeAdminSessions = new Map(); // sessionToken -> { createdAt: number, ip: string }
+const revokedAdminTokens = new Map(); // sessionToken -> expiry timestamp (single-instance logout revocation)
 const loginAttempts = new Map(); // ip -> { count: number, lockedUntil: number }
 
 function signAdminToken(payload) {
@@ -117,6 +118,11 @@ function signAdminToken(payload) {
 
 function verifyAdminToken(signedToken) {
   if (!signedToken || typeof signedToken !== 'string') return null;
+  const revokedUntil = revokedAdminTokens.get(signedToken);
+  if (revokedUntil) {
+    if (Date.now() < revokedUntil) return null;
+    revokedAdminTokens.delete(signedToken);
+  }
   const parts = signedToken.split('.');
   if (parts.length !== 2) return null;
   const [body, signature] = parts;
@@ -217,6 +223,8 @@ app.get('/api/admin/session', (req, res) => {
 app.post('/api/admin/logout', (req, res) => {
   const token = req.cookies?.miloo_admin_session;
   if (token) {
+    const session = verifyAdminToken(token);
+    if (session) revokedAdminTokens.set(token, session.exp);
     activeAdminSessions.delete(token);
   }
   res.clearCookie('miloo_admin_session', { path: '/' });

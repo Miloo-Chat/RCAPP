@@ -1,13 +1,7 @@
 // client/src/components/CookieBanner.jsx
 //
-// Google-Certified CMP Integration Point & Minimal Cookie Preferences
-// Compliant with IAB Europe TCF v2.2 and Google AdSense consent policies.
-//
-// Google-Certified CMP Integration Point (TCF v2.2 Placeholder):
-// Future CMP Placeholder:
-// <script async src="https://fundingchoicesmessages.google.com/i/pub-XXXXXXXXXXXXXXXX?ers=1"></script>
-// Publishers: Funding Choices / Privacy & messaging certified CMP for EEA and UK
-// will replace this banner later when loaded, ensuring two banners never show together.
+// Analytics preference banner only. Ad serving remains disabled; this is not a
+// Google-certified CMP or an advertising consent interface.
 
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
@@ -225,7 +219,7 @@ export default function CookieBanner() {
         >
           {!ADS_ENABLED ? (
             <>
-              We use essential storage to run the site. No ads or trackers. Learn more in our{' '}
+              We use essential storage to run the site. No ads are served; analytics loads only if you opt in. Learn more in our{' '}
               <Link to="/cookie-policy" style={{ color: linkColor, textDecoration: 'underline', fontWeight: 600 }}>
                 Cookie Policy
               </Link>{' '}

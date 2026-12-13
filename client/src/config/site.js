@@ -36,21 +36,12 @@ export const UMAMI_SCRIPT_URL = SITE_CONFIG.umamiScriptUrl
 export const UMAMI_WEBSITE_ID = SITE_CONFIG.umamiWebsiteId
 export const TURNSTILE_SITE_KEY = SITE_CONFIG.turnstileSiteKey
 
-export const ADS_ENABLED =
-  (typeof import.meta !== 'undefined' &&
-    import.meta.env &&
-    import.meta.env.VITE_ADS_ENABLED === 'true') ||
-  false
+// Ad serving remains disabled until consent, placement and policy review is complete.
+export const ADS_ENABLED = false
 
 // Controls display of riskier regional/alternative blog articles
-export const SHOW_SEO_POSTS =
-  (typeof import.meta !== 'undefined' &&
-    import.meta.env &&
-    import.meta.env.VITE_SHOW_SEO_POSTS === 'true') ||
-  (typeof process !== 'undefined' &&
-    process.env &&
-    process.env.VITE_SHOW_SEO_POSTS === 'true') ||
-  false
+// Keep the four unreviewed regional/alternative pages out of the index and sitemap.
+export const SHOW_SEO_POSTS = false
 
 // Feature flags for interactive UI components
 export const ENABLE_GOLDEN_HOURS =

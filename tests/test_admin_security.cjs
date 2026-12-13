@@ -1,9 +1,23 @@
 // test_admin_security.cjs
 // Tests admin authentication invariants, lockout after 5 failed attempts, session cookie enforcement, and production startup guards.
 
-const { execSync, spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const http = require('http');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const bcrypt = require('../server/node_modules/bcryptjs');
+
+const TEST_DATABASE_URL = 'postgres://miloo_test@127.0.0.1:5087/postgres';
+
+function productionGuardResult(overrides = {}) {
+  const env = { ...process.env, NODE_ENV: 'production', DATABASE_URL: TEST_DATABASE_URL,
+    SESSION_SECRET: 'test-session-secret', ...overrides };
+  delete env.TEST_ALLOW_NO_DB;
+  return spawnSync(process.execPath, ['server/index.js'], {
+    env, encoding: 'utf8', timeout: 3000,
+  });
+}
 
 async function runAdminSecurityTests() {
   console.log('================================================================');
@@ -23,33 +37,23 @@ async function runAdminSecurityTests() {
     }
   }
 
+  // 0. The production PostgreSQL guard must remain active.
+  const missingDatabase = productionGuardResult({ DATABASE_URL: '' });
+  assert(missingDatabase.status !== 0 && missingDatabase.stderr.includes('FATAL: Production mode requires DATABASE_URL'),
+    'Production startup refuses to run without PostgreSQL');
+
   // 1. In production, server must refuse to start if ADMIN_PASSWORD_HASH is missing
   console.log('--- TEST 1: Production Startup Guard (Missing ADMIN_PASSWORD_HASH) ---');
-  try {
-    execSync('NODE_ENV=production SESSION_SECRET=testsecret node server/index.js', {
-      encoding: 'utf8',
-      stdio: 'pipe',
-      timeout: 3000,
-    });
-    assert(false, 'Server should have refused to start in production without ADMIN_PASSWORD_HASH');
-  } catch (err) {
-    const stderr = err.stderr ? err.stderr.toString() : '';
-    assert(stderr.includes('FATAL: Production mode requires ADMIN_PASSWORD_HASH'), 'Refused to start in production mode when ADMIN_PASSWORD_HASH was missing');
-  }
+  const missingAdmin = productionGuardResult({ ADMIN_PASSWORD_HASH: '' });
+  assert(missingAdmin.status !== 0 && missingAdmin.stderr.includes('FATAL: Production mode requires ADMIN_PASSWORD_HASH'),
+    'Refused to start in production mode when ADMIN_PASSWORD_HASH was missing');
 
   // 2. In production, server must refuse to start if Turnstile test key is used
   console.log('\n--- TEST 2: Production Startup Guard (Turnstile Test Key Refusal) ---');
-  try {
-    execSync('NODE_ENV=production ADMIN_PASSWORD_HASH=hash SESSION_SECRET=testsecret TURNSTILE_SITE_KEY=1x00000000000000000000AA node server/index.js', {
-      encoding: 'utf8',
-      stdio: 'pipe',
-      timeout: 3000,
-    });
-    assert(false, 'Server should have refused to start in production with test Turnstile key');
-  } catch (err) {
-    const stderr = err.stderr ? err.stderr.toString() : '';
-    assert(stderr.includes('FATAL: Production mode requires a valid non-test Cloudflare Turnstile'), 'Refused to start in production with Cloudflare test site key');
-  }
+  const testSiteKey = productionGuardResult({ ADMIN_PASSWORD_HASH: 'test-hash',
+    TURNSTILE_SITE_KEY: '1x00000000000000000000AA', TURNSTILE_SECRET_KEY: 'test-secret' });
+  assert(testSiteKey.status !== 0 && testSiteKey.stderr.includes('FATAL: Production mode requires a valid non-test Cloudflare Turnstile'),
+    'Refused to start in production with Cloudflare test site key');
 
   // 3. Start test server instance with bcrypt hash
   console.log('\n--- TEST 3: Admin Login, Lockout (5 attempts), and Session Cookie Enforcement ---');
@@ -111,6 +115,19 @@ async function runAdminSecurityTests() {
 
   // 4. Test Successful Login from a new client IP / clean state
   console.log('\n--- TEST 4: Successful Admin Login Sets httpOnly + Secure + SameSite=Strict Cookie ---');
+  const pgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'miloo-admin-pg-'));
+  const init = spawnSync('initdb', ['-D', pgDir, '-U', 'miloo_test', '-A', 'trust', '--no-instructions'],
+    { encoding: 'utf8', timeout: 30000 });
+  if (init.status !== 0) {
+    fs.rmSync(pgDir, { recursive: true, force: true });
+    throw new Error(`Temporary PostgreSQL initialization failed: ${init.stderr}`);
+  }
+  const start = spawnSync('pg_ctl', ['-D', pgDir, '-o', `-h 127.0.0.1 -p 5087 -k ${pgDir}`, '-w', 'start'],
+    { encoding: 'utf8', timeout: 30000 });
+  if (start.status !== 0) {
+    fs.rmSync(pgDir, { recursive: true, force: true });
+    throw new Error(`Temporary PostgreSQL startup failed: ${start.stderr}`);
+  }
   const serverProc2 = spawn('node', ['server/index.js'], {
     env: {
       ...process.env,
@@ -118,6 +135,8 @@ async function runAdminSecurityTests() {
       ADMIN_PASSWORD_HASH: testHash,
       SESSION_SECRET: 'super-secure-session-secret-key-32bytes',
       NODE_ENV: 'production',
+      DATABASE_URL: TEST_DATABASE_URL,
+      TEST_ALLOW_NO_DB: '',
       TURNSTILE_SITE_KEY: 'live_turnstile_site_key_prod',
       TURNSTILE_SECRET_KEY: 'live_turnstile_secret_key_prod',
     },
@@ -171,6 +190,8 @@ async function runAdminSecurityTests() {
 
   } finally {
     serverProc2.kill();
+    spawnSync('pg_ctl', ['-D', pgDir, '-m', 'immediate', '-w', 'stop'], { timeout: 30000 });
+    fs.rmSync(pgDir, { recursive: true, force: true });
   }
 
   console.log('\n================================================================');

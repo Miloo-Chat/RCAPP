@@ -10,7 +10,7 @@ export default function About({ theme, onToggleTheme }) {
     <div className="page page-enter" style={{ background: 'var(--bg-0)' }}>
       <SEOHead
         title="About Miloo — Our Story & Vision for Modern Anonymous Chat"
-        description="Learn why Miloo was built: reviving spontaneous human connection online where every chat is with a real person, with zero profiling and uncompromising safety."
+        description="Learn why Miloo was built for spontaneous conversation, with no account requirement and user safety controls."
         canonicalUrl="https://miloo.chat/about"
         ogImage="https://miloo.chat/og/about.png"
       />
@@ -86,8 +86,8 @@ export default function About({ theme, onToggleTheme }) {
           <ul>
             <li><strong>Frictionless:</strong> No registration forms, password resets, email verifications, or phone number demands. Anyone aged 18 or older can start chatting in seconds.</li>
             <li><strong>Privacy-Conscious:</strong> No personal profile creation, no contact lists, and zero interest in tracking who you are or what you do outside our platform.</li>
-            <li><strong>Real Human Connection:</strong> Every chat is with a real person. Miloo has zero bots or simulated chat partners. If no real partner is online, we wait honestly.</li>
-            <li><strong>Peer-to-Peer by Default:</strong> Built on cutting-edge WebRTC standards, routing audio and video directly between browsers with end-to-end encryption.</li>
+            <li><strong>Human Connection:</strong> Miloo does not create simulated chat partners. We use bot checks, but cannot verify that every visitor is human.</li>
+            <li><strong>WebRTC Media:</strong> Audio and video normally travel between browsers using WebRTC encryption; an encrypted relay may be used when direct connection fails.</li>
             <li><strong>Aesthetically Thoughtful:</strong> Designed with clean, elegant typography, warm terracotta accents, and responsive layouts that look stunning on any screen.</li>
           </ul>
 
@@ -96,7 +96,7 @@ export default function About({ theme, onToggleTheme }) {
             Miloo was created as an independent, free random video and text chat platform built for adults seeking genuine, spontaneous conversations with strangers from across the globe. Inspired by the open, unfiltered serendipity of early-web communication platforms like Omegle, Miloo reimagines stranger chat for the modern era with robust technical privacy, modern WebRTC peer-to-peer security, and a strict 18+ community environment.
           </p>
           <p>
-            Unlike conventional social networks that require extensive user profiles, persistent friend graphs, and invasive data collection, Miloo operates on a strict zero-retention philosophy. You do not need to register an account, download native software, or link an email or phone number. When you click either "Text Chat" or "Video Chat", our signaling server immediately pairs you with an active, available stranger who is also looking for a conversation.
+            Miloo does not require an account, app download, email address, or phone number to start a chat. The service processes technical identifiers for matching, abuse prevention, and reports as described in our Privacy Policy. After choosing Text Chat or Video Chat, you may wait until another available visitor is matched.
           </p>
           <p>
             Our mission is to sustain an open digital salon where curious adults can exchange global perspectives, practice foreign languages, debate philosophy, discuss cinema, or simply share a laugh late at night, without algorithmic feeds deciding who you are allowed to encounter. Learn more in our <Link to="/safety">Safety Center</Link> or review our <Link to="/faq">Frequently Asked Questions</Link>.
@@ -108,7 +108,7 @@ export default function About({ theme, onToggleTheme }) {
           </p>
           <ol>
             <li>
-              <strong>Zero Data Harvesting:</strong> We do not ask for your name, phone number, location, or social handles. We believe that privacy is best guaranteed by simply not collecting private data in the first place.
+              <strong>Data Minimization:</strong> We do not require your name, phone number, or social handles to start a chat. We do process limited technical data for matching and safety.
             </li>
             <li>
               <strong>Ephemeral Sessions:</strong> When a conversation ends, it is gone. We do not store chat logs, we do not record video feeds, and we do not maintain persistent chat histories.

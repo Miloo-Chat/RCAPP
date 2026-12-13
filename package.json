@@ -9,6 +9,7 @@
     "build": "cd client && npm run build",
     "test": "bash scripts/no-bots-check.sh && node tests/test_no_bots.cjs",
     "test:ad-isolation": "node tests/test_ad_isolation.cjs",
+    "test:adsense-preflight": "node tests/test_adsense_preflight.cjs",
     "test:crawl": "node tests/verify_crawl.cjs",
     "test:content-qa": "node tests/qa_content_audit.cjs",
     "test:moderation": "node tests/test_moderation.cjs",

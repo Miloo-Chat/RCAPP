@@ -276,7 +276,7 @@ export default function Home({
                 transition: 'color 0.4s ease',
               }}
             >
-              Free random video, text and voice chat. No algorithm, no signup. Every chat is with a real person.
+              Free random video, text and voice chat. No signup or simulated chat partners.
             </p>
             <LiveCount color={subTextColor} />
           </div>
@@ -477,7 +477,7 @@ export default function Home({
                 <div style={{ fontSize: '13px', fontWeight: 700, color: accentColor, textTransform: 'uppercase', marginBottom: '8px' }}>Step 2</div>
                 <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '18px', margin: '0 0 8px', color: atmosphere.textColor }}>Connect Instantly</h4>
                 <p style={{ fontSize: '14px', lineHeight: 1.6, color: subTextColor, margin: 0 }}>
-                  Confirm you are 18 or older. Our matchmaking system immediately pairs you peer-to-peer with a waiting partner using encrypted WebRTC.
+                  Confirm you are 18 or older. Our matchmaking system looks for an available partner; media calls use encrypted WebRTC.
                 </p>
               </div>
 

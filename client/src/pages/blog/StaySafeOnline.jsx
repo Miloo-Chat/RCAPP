@@ -50,7 +50,7 @@ export default function StaySafeOnline({ theme, onToggleTheme }) {
         <strong>Short answer:</strong> To stay safe talking to strangers online, never share identifying details such as your real name, exact location, school or workplace. Keep the conversation on the platform instead of moving to another app, check what your webcam shows behind you, and skip, report or block anyone who pressures you. You can end any Miloo chat instantly.
       </p>
       <p>
-        The internet has democratized human connection. Within a fraction of a second, you can find yourself face-to-face with a university student in Tokyo, a musician in Berlin, or an engineer in Bangalore. On Miloo, every chat is with a real person, and these spontaneous encounters can expand your perspective, break late-night boredom, and offer authentic laughs that social media algorithms rarely deliver.
+        Online conversations can introduce you to people outside your usual circles. They can also expose you to impersonation, scams, or abuse, so keep personal details private and leave when an interaction feels unsafe.
       </p>
       <p>
         However, connecting with unverified strangers carries inherent digital risks. Without thoughtful precautions, innocent conversations can expose your personal life to social engineers, aggressive trolls, or financial scammers. Staying safe does not mean living in fear—it simply means adopting smart, automated habits that keep you firmly in control. Here is our comprehensive guide to navigating random stranger chat securely. For additional guidance, visit our dedicated <Link to="/safety">Safety Center</Link> and read our advice on <Link to="/blog/how-to-spot-scams-on-chat-sites">spotting chat scams</Link>.

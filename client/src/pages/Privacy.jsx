@@ -10,7 +10,7 @@ export default function Privacy({ theme, onToggleTheme }) {
     <div className="page page-enter" style={{ background: 'var(--bg-0)' }}>
       <SEOHead
         title="Privacy Policy — Miloo Anonymous Chat"
-        description="Miloo Privacy Policy. Every chat is with a real person. Learn how we protect privacy, manage ephemeral WebRTC streams, disclose cookies, and respect privacy rights."
+        description="Miloo Privacy Policy. Learn how we handle technical identifiers, WebRTC streams, analytics consent, reports, and privacy requests."
         canonicalUrl="https://miloo.chat/privacy"
       />
 
@@ -60,12 +60,12 @@ export default function Privacy({ theme, onToggleTheme }) {
         <article className="content-prose">
           <h2>1. Introduction & Our Commitment to Privacy</h2>
           <p>
-            At Miloo (accessible via <a href="https://miloo.chat" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>https://miloo.chat</a>), the privacy and confidentiality of our visitors are fundamental to our mission. On Miloo, every chat is with a real person — we never employ automated bots or simulated partners. We believe that spontaneous, serendipitous conversations on the internet should not come at the cost of personal surveillance. This Privacy Policy details the types of information we process, how technical data is handled during peer-to-peer connections, and how we comply with global privacy standards, including the EU General Data Protection Regulation (GDPR), the California Consumer Privacy Act (CCPA/CPRA), and the Indian Digital Personal Data Protection Act (DPDP).
+            At Miloo (accessible via <a href="https://miloo.chat" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>https://miloo.chat</a>), privacy matters. We do not provide simulated chat partners, but cannot verify that every visitor is human. This policy describes the technical data we process for connections, safety, analytics, and privacy requests. Applicable privacy rights depend on your location.
           </p>
 
           <h2>2. Information We Do NOT Collect</h2>
           <p>
-            Miloo operates on a strict zero-retention and data-minimization architecture. Unlike conventional communication apps, we do NOT require:
+            Miloo aims to minimize data while retaining limited technical identifiers and abuse reports as described below. We do not require:
           </p>
           <ul>
             <li>User accounts, usernames, or passwords.</li>
@@ -113,7 +113,7 @@ export default function Privacy({ theme, onToggleTheme }) {
               <strong>Essential Storage:</strong> We store your UI theme preference (dark/light), cookie consent choices, and ephemeral session age confirmation. These are strictly functional and do not track you across the web.
             </li>
             <li>
-              <strong>Analytics (Google Analytics 4 & Consent Mode v2):</strong> When consented to via our cookie banner, we use Google Analytics 4 (GA4) with Google Consent Mode v2 to collect aggregate, anonymous statistics regarding public editorial visits. Consent signals default to <code>denied</code> on page load. GA4 scripts and cookies (<code>_ga</code> and <code>_ga_&lt;container-id&gt;</code>, each with an exact retention period of <strong>2 years</strong>) are loaded <em>only</em> on public informational pages after explicit opt-in and are <strong>strictly excluded</strong> from <code>/chat</code>, <code>/call</code>, <code>/admin</code>, the age gate, and <code>/transparency</code>. Only a short, fixed list of non-identifying interaction events is permitted (page views, clicks on the chat-mode buttons, the age-gate result, share clicks, and aggregate chat-flow events such as chat requested, matched, ended or report clicked). No user IDs, IPs, or chat message content are ever stored or transmitted.
+              <strong>Analytics (Google Analytics 4 & Consent Mode v2):</strong> When consented to via our cookie banner, we use Google Analytics 4 (GA4) with Google Consent Mode v2 to collect aggregate statistics regarding public editorial visits. Consent signals default to <code>denied</code> on page load. GA4 scripts and cookies (<code>_ga</code> and <code>_ga_&lt;container-id&gt;</code>) are loaded <em>only</em> on public informational pages after explicit opt-in and are excluded from <code>/chat</code>, <code>/call</code>, <code>/admin</code>, and <code>/transparency</code>. The allowed events cover page views and public button clicks; age-gate results, user identifiers, IPs, and chat content are not sent as event parameters.
             </li>
             <li>
               <strong>Server-Side Anonymous Counters:</strong> Our backend server tracks aggregate funnel counters (sessions requested per day/mode, % matched within 15/30/60s, median wait, 60s timeouts, chat length buckets, session ended_by reasons, and peak concurrent users). These counters are strictly anonymous with zero IPs, user identifiers, or message text.
@@ -130,7 +130,7 @@ export default function Privacy({ theme, onToggleTheme }) {
           <ul>
             <li>Third-party ad vendors (such as Google AdSense) may use cookies to serve ads based on visits to this and other websites.</li>
             <li>Users can opt out of personalized ads via <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>Google Ads Settings</a>.</li>
-            <li><strong>Strict Guarantee:</strong> Advertisements will never be injected into active text, voice or video chat rooms.</li>
+            <li><strong>Placement restriction:</strong> Any future advertising must remain outside active text, voice, and video chat rooms.</li>
           </ul>
 
           <h2>7. Bot Prevention & Cloudflare Turnstile</h2>

@@ -16,7 +16,7 @@ const FAQ_DATA = [
   },
   {
     q: 'Who is allowed to use Miloo? What is your age requirement?',
-    a: 'Miloo is strictly and exclusively intended for adults aged 18 years and older. Individuals under the age of 18 (minors) are strictly prohibited from creating connections, viewing video streams, or sending text messages on our platform. Because stranger chats are live peer-to-peer interactions, we enforce this adult-only policy without exception across all regional rooms and modes.'
+    a: 'Miloo is intended only for adults aged 18 and older. Visitors are asked to confirm their age before starting a chat, but this is a self-declaration and we do not verify identity documents. Report suspected underage use.'
   },
   {
     q: 'Why does Miloo strictly prohibit minors and enforce an 18+ age gate?',
@@ -44,7 +44,7 @@ const FAQ_DATA = [
   },
   {
     q: 'What should I do if a stranger violates the rules or makes me uncomfortable?',
-    a: 'You have three immediate protective tools: 1) Click "Skip" or hit Escape to disconnect immediately. 2) Tap "Block User" so you never match with them again. 3) Click "Report User" in the chat header to submit an immediate safety violation report directly to our moderation desk, selecting the appropriate category (harassment, nudity, spam, extortion, or threats).'
+    a: 'You have three immediate protective tools: 1) Click "Skip" or hit Escape to disconnect. 2) Tap "Block User" to ask the server to avoid rematching the same browser identifier while its in-memory block list remains active. 3) Click "Report User" in the chat header and select a violation category.'
   },
   {
     q: 'How do reports work, and what happens after I submit a safety report?',
@@ -56,11 +56,11 @@ const FAQ_DATA = [
   },
   {
     q: 'Can I appeal an accidental suspension or ban?',
-    a: 'Yes. If you believe your device or IP was suspended in error—such as when sharing a communal university Wi-Fi network, cellular carrier NAT gateway, or dynamic residential IP—you can submit a formal appeal through our Contact page or by emailing support@miloo.chat. Include your approximate access timestamp and network environment details, and our human moderation staff will review your case.'
+    a: 'Yes. If you believe your device or IP was suspended in error, contact support@miloo.chat with an approximate timestamp and general network details. Appeals can be reviewed through the administrative process; no fixed response time is promised.'
   },
   {
     q: 'Does Miloo use AI bots or automated chat partners?',
-    a: 'Miloo does not use AI bots or automated partners. Every chat is with a real person. Every stranger you meet is an actual human user.'
+    a: 'Miloo does not provide AI bots or simulated partners. We use bot checks, but cannot verify that every visitor is human.'
   },
   {
     q: 'What permissions does Miloo request from my browser, and can I use text only?',
@@ -88,7 +88,7 @@ const FAQ_DATA = [
   },
   {
     q: 'What are the rules regarding nudity, hate speech, and harassment?',
-    a: 'Miloo enforces a strict zero-tolerance code of conduct. Nudity, sexually explicit acts, vulgar gestures, harassment, hate speech, racial slurs, threats of violence, cyberbullying, financial scamming, and commercial advertising are strictly banned. Users engaging in prohibited behavior are subject to immediate session termination, automated blacklisting, and permanent device/network bans.'
+    a: 'Miloo prohibits nudity, sexually explicit acts, harassment, hate speech, threats, scams, and spam. Detection and reports can lead to session termination or temporary or permanent restrictions; no automated system catches every violation.'
   },
   {
     q: 'How much internet bandwidth and mobile data does video or voice chat consume?',
@@ -122,7 +122,7 @@ export default function FAQ({ theme, onToggleTheme }) {
     <div className="page page-enter" style={{ background: 'var(--bg-0)' }}>
       <SEOHead
         title="Frequently Asked Questions (FAQ) — Miloo"
-        description="Find clear answers to 20+ questions about Miloo. Every chat is with a real person. Free random video chat, privacy, WebRTC security, and safety rules."
+        description="Answers about Miloo's free chat, privacy, WebRTC, age rule, reporting, blocking, and safety controls."
         canonicalUrl="https://miloo.chat/faq"
         schemaJson={schemaJson}
       />

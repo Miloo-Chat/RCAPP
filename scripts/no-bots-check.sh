@@ -50,10 +50,10 @@ if [ -n "$VIOLATIONS" ]; then
   echo "❌ FATAL: Bot or automated companion patterns detected in source tree:"
   echo "$VIOLATIONS"
   echo ""
-  echo "Miloo has a strict zero-bot guarantee. Remove all bot, persona, and canned reply references."
+  echo "Miloo must not create simulated chat partners. Remove bot, persona, and canned reply references."
   exit 1
 fi
 
 echo "✅ PASS: Zero bot patterns, personas, or LLM chat references found across all checked source trees."
-echo "   All strangers on Miloo are 100% real human participants."
+echo "   No simulated chat partners were found in the checked source trees; visitor identity is not verified."
 exit 0

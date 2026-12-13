@@ -5,7 +5,7 @@
 // NEVER loaded inside /chat, /call, /admin, the age gate, or /transparency.
 // NEVER logs or transmits message content, IPs, or personal identifiers.
 
-import { GA_MEASUREMENT_ID, UMAMI_SCRIPT_URL, UMAMI_WEBSITE_ID } from '../config/site.js'
+import { GA_MEASUREMENT_ID } from '../config/site.js'
 
 // Routes strictly exempt from all third-party analytics
 const FORBIDDEN_ROUTES = ['/chat', '/call', '/admin', '/transparency']
@@ -16,7 +16,6 @@ export const ALLOWED_EVENTS = new Set([
   'click_text_chat',
   'click_video_chat',
   'click_voice_chat',
-  'age_gate_result',
   'share_click',
   'chat_requested',
   'waiting_started',
@@ -99,9 +98,9 @@ export function syncAnalyticsWithRoute(pathname) {
     if (typeof window.gtag === 'function') {
       window.gtag('consent', 'update', {
         analytics_storage: 'granted',
-        ad_storage: 'granted',
-        ad_user_data: 'granted',
-        ad_personalization: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
       })
     }
 
@@ -120,22 +119,9 @@ export function syncAnalyticsWithRoute(pathname) {
     }
   }
 
-  // 3. Optional Umami loader for cookieless stats
-  const umamiScriptId = 'umami-analytics-script'
-  const existingUmami = document.getElementById(umamiScriptId)
-  const PLACEHOLDER_ID = '00000000-0000-0000-0000-000000000000'
-  const isValidUmami = UMAMI_WEBSITE_ID && UMAMI_WEBSITE_ID !== PLACEHOLDER_ID
+  // Umami disabled pending privacy isolation verification.
+  document.getElementById('umami-analytics-script')?.remove()
 
-  if (isAllowedRoute && isValidUmami && UMAMI_SCRIPT_URL && !existingUmami) {
-    const uScript = document.createElement('script')
-    uScript.id = umamiScriptId
-    uScript.async = true
-    uScript.defer = true
-    uScript.src = UMAMI_SCRIPT_URL
-    uScript.setAttribute('data-website-id', UMAMI_WEBSITE_ID)
-    uScript.setAttribute('data-auto-track', 'false')
-    document.head.appendChild(uScript)
-  }
 }
 
 // React to CookieBanner consent choices dynamically
@@ -162,20 +148,16 @@ export const trackEvent = (eventName, params = {}) => {
   // 3. Requires explicit cookie consent
   if (!hasCookieConsent()) return
 
-  // 4. Sanitize parameters: strictly remove user IDs, IPs, message content, tokens
+  // Strict event-specific parameter allowlist.
   const sanitized = {}
-  const FORBIDDEN_PARAM_KEYS = new Set([
-    'text', 'message', 'content', 'transcript', 'prompt', 'history',
-    'ip', 'ipHash', 'clientId', 'userId', 'fingerprint', 'user_id', 'client_id',
-    'token', 'turnstileToken', 'socketId', 'partnerId', 'userName', 'name',
-    'email', 'phone',
-  ])
 
-  for (const [key, val] of Object.entries(params)) {
-    if (FORBIDDEN_PARAM_KEYS.has(key)) continue
-    if (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean') {
-      sanitized[key] = val
-    }
+  if (
+    eventName === 'page_view' &&
+    typeof params.page_path === 'string' &&
+    params.page_path === pathname &&
+    pathname.startsWith('/') && !/[^a-zA-Z0-9/_-]/.test(pathname)
+  ) {
+    sanitized.page_path = pathname
   }
 
   // Google Analytics 4
@@ -187,14 +169,7 @@ export const trackEvent = (eventName, params = {}) => {
     }
   }
 
-  // Umami (if loaded)
-  if (typeof window.umami !== 'undefined' && typeof window.umami.track === 'function') {
-    try {
-      window.umami.track(eventName, sanitized)
-    } catch {
-      // ignore
-    }
-  }
+
 }
 
 /**

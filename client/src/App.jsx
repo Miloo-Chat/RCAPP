@@ -116,7 +116,8 @@ export function AppRoutes() {
     setSelectedIntent(intent || 'random')
     setSafeMode(safe || false)
     setChatMode(mode || 'video')
-    navigate('/chat?mode=' + (mode || 'video')) // miloo-mode-url
+    syncAnalyticsWithRoute('/chat')
+    window.location.assign('/chat?mode=' + (mode || 'video')) // miloo-mode-url
   }
 
   const goHome = () => {

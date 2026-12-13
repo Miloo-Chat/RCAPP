@@ -10,7 +10,7 @@ export default function Terms({ theme, onToggleTheme }) {
     <div className="page page-enter" style={{ background: 'var(--bg-0)' }}>
       <SEOHead
         title="Terms of Service — Miloo (18+ Adults Only)"
-        description="Miloo Terms of Service. Every chat is with a real person. Platform rules, strict 18+ eligibility requirement, acceptable use policies, and user agreements."
+        description="Miloo Terms of Service: adult eligibility, acceptable use, reporting, and platform rules."
         canonicalUrl="https://miloo.chat/terms"
       />
 
@@ -81,7 +81,7 @@ export default function Terms({ theme, onToggleTheme }) {
 
           <h2>2. Description of the Service</h2>
           <p>
-            Miloo provides an unauthenticated, anonymous peer-to-peer text and video chat service. Every chat is with a real person. The service pairs real users randomly based on mutual availability, with zero automated bots or simulated partners. Miloo does not require user accounts, passwords, or personal credentials. Users understand that conversations occur in real time and are unscripted.
+            Miloo provides text and WebRTC media chat without requiring an account. It does not provide simulated chat partners, but cannot verify that every visitor is human. The service pairs available visitors, and conversations are live and unscripted.
           </p>
 
           <h2>3. Prohibited Conduct & Acceptable Use Policy</h2>
@@ -89,7 +89,7 @@ export default function Terms({ theme, onToggleTheme }) {
             You agree to use Miloo in a lawful, civil, and responsible manner. You agree that you will NOT:
           </p>
           <ul>
-            <li><strong>Transmit or display child exploitation material:</strong> Any depiction or solicitation involving minors will result in permanent bans and may be reported to the National Center for Missing & Exploited Children (NCMEC) and law enforcement agencies as the law requires.</li>
+            <li><strong>Transmit or display child exploitation material:</strong> Such material is prohibited and may lead to restrictions and reports to appropriate authorities where required.</li>
             <li><strong>Display nudity or sexual acts:</strong> Nudity, lewd gestures, sexual solicitation, non-consensual sexual exhibitionism, or webcam exposure are strictly prohibited.</li>
             <li><strong>Harass, intimidate, or threaten others:</strong> Hate speech, slurs, stalking, blackmail, death threats, or encouraging self-harm will not be tolerated.</li>
             <li><strong>Commit fraud or financial scams:</strong> You may not solicit money, cryptocurrency, gift cards, or impersonate other persons or organizations.</li>
