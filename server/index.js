@@ -499,106 +499,23 @@ app.get('/health', (req, res) => {
   });
 });
 
-// ICE Servers Configuration Endpoint (WebRTC STUN/TURN)
-// Supports configurable STUN_URLS, TURN_URL, TURN_USERNAME, TURN_CREDENTIAL,
-// or dynamic short-lived credentials via METERED_API_KEY.
-// Metered credentials are cached server-side (they are valid far longer than this), so
-// users never wait on a third-party API when a match starts, and a Metered hiccup
-// serves the last good credentials instead of dropping TURN.
-let meteredCache = null; // { at, servers }
-const METERED_TTL_MS = 10 * 60 * 1000;
-let warnedNoTurn = false;
-
-app.get('/api/ice-servers', async (req, res) => {
-  res.set('Cache-Control', 'private, max-age=120');
-  try {
-    // 1. If METERED_API_KEY is provided, request short-lived credentials from Metered API server-side
-    const meteredApiKey = process.env.METERED_API_KEY;
-    if (meteredApiKey) {
-      if (meteredCache && Date.now() - meteredCache.at < METERED_TTL_MS) {
-        return res.json({ iceServers: meteredCache.servers, hasTurn: true });
-      }
-      try {
-        const meteredDomain = process.env.METERED_DOMAIN || 'miloo-chat.metered.live';
-        const resp = await fetch(`https://${meteredDomain}/api/v1/turn/credentials?apiKey=${meteredApiKey}`, {
-          signal: AbortSignal.timeout(2500)
-        });
-        if (resp.ok) {
-          const meteredServers = await resp.json();
-          if (Array.isArray(meteredServers) && meteredServers.length > 0) {
-            meteredCache = { at: Date.now(), servers: meteredServers };
-            return res.json({ iceServers: meteredServers, hasTurn: true });
-          }
-        } else {
-          console.error(`[ICE] Metered returned HTTP ${resp.status}. Check METERED_API_KEY / METERED_DOMAIN.`);
-        }
-      } catch (err) {
-        console.warn('[ICE] Failed to fetch short-lived Metered credentials:', err.message);
-      }
-      if (meteredCache) return res.json({ iceServers: meteredCache.servers, hasTurn: true });
-    }
-
-    // 2. Build ICE servers from environment configuration
-    const defaultStun = 'stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302';
-    const stunUrlsEnv = process.env.STUN_URLS || defaultStun;
-    const stunServers = stunUrlsEnv.split(',').map(u => u.trim()).filter(Boolean).map(url => ({ urls: url }));
-
-    const iceServers = [...stunServers];
-
-    // Add static/coturn TURN credentials if configured
-    if (process.env.TURN_URL) {
-      const turnConfig = {
-        urls: process.env.TURN_URL.split(',').map(u => u.trim()),
-      };
-      if (process.env.TURN_USERNAME) {
-        turnConfig.username = process.env.TURN_USERNAME;
-      }
-      if (process.env.TURN_CREDENTIAL) {
-        turnConfig.credential = process.env.TURN_CREDENTIAL;
-      }
-      iceServers.push(turnConfig);
-    } else if (process.env.METERED_USERNAME && process.env.METERED_PASSWORD) {
-      const meteredUrls = process.env.METERED_TURN_URL
-        ? process.env.METERED_TURN_URL.split(',').map(u => u.trim())
-        : [
-            'turn:a.relay.metered.ca:80',
-            'turn:a.relay.metered.ca:443',
-            'turns:a.relay.metered.ca:443?transport=tcp'
-          ];
-      iceServers.push({
-        urls: meteredUrls,
-        username: process.env.METERED_USERNAME,
-        credential: process.env.METERED_PASSWORD
-      });
-    }
-
-    // In production, the server must refuse public openrelay demo credentials
-    const OPENRELAY_DEMO_USERNAMES = ['253641d173a9665c982784fd', 'openrelayproject'];
-    if (process.env.NODE_ENV === 'production') {
-      const isDemo = OPENRELAY_DEMO_USERNAMES.includes(process.env.METERED_USERNAME) ||
-                     OPENRELAY_DEMO_USERNAMES.includes(process.env.TURN_USERNAME);
-      if (isDemo && !process.env.METERED_API_KEY) {
-        console.error('FATAL: Public OpenRelay demo credentials are strictly forbidden in production. Must use METERED_API_KEY or private coturn.');
-        return res.status(500).json({ error: 'Production TURN credentials required. Public demo credentials rejected.' });
-      }
-    }
-
-    const hasTurn = iceServers.some((x) => String(x.urls).includes('turn'));
-    if (!hasTurn && !warnedNoTurn) {
-      warnedNoTurn = true;
-      console.error('[ICE] WARNING: no TURN server configured. Users behind mobile/CGNAT/corporate NAT (a large share in India) will connect with NO audio/video. Set METERED_API_KEY or TURN_URL/TURN_USERNAME/TURN_CREDENTIAL.');
-    }
-    return res.json({ iceServers, hasTurn });
-  } catch (err) {
-    console.error('[ICE] Error generating ICE servers list:', err.message);
-    res.json({
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' }
-      ]
-    });
-  }
+// ICE Servers Endpoint: P2P ONLY (zero cost, no TURN relay, no paid or third-party account).
+// Media goes directly browser-to-browser. Only free public STUN servers are used so each
+// browser can discover its own public address. No credentials, no API keys, no card needed.
+// Optional override: STUN_URLS (comma-separated).
+app.get('/api/ice-servers', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=3600');
+  const defaultStun = [
+    'stun:stun.l.google.com:19302',
+    'stun:stun1.l.google.com:19302',
+    'stun:stun.cloudflare.com:3478'
+  ].join(',');
+  const stunUrls = (process.env.STUN_URLS || defaultStun)
+    .split(',').map((u) => u.trim()).filter(Boolean);
+  const iceServers = stunUrls.map((urls) => ({ urls }));
+  return res.json({ iceServers, hasTurn: false });
 });
+
 
 // Admin Funnel & Matching Metrics Endpoints (Protected)
 app.get('/api/admin/metrics', requireAdminAuth, (req, res) => {

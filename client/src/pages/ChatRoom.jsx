@@ -45,12 +45,8 @@ let iceCache = null // { at, promise }
 function getIceServers() {
   if (!iceCache || Date.now() - iceCache.at > ICE_TTL_MS) {
     const entry = { at: Date.now() }
-    entry.promise = fetchIceServers().then((list) => {
-      // No TURN in the list means the fetch failed or TURN is missing: retry soon,
-      // do not pin a STUN-only list for 5 minutes.
-      if (!list.some((x) => String(x.urls).includes('turn'))) entry.at = Date.now() - ICE_TTL_MS + 15000
-      return list
-    })
+    // P2P-only: STUN list is all we ever use (no TURN), so cache it normally.
+    entry.promise = fetchIceServers()
     iceCache = entry
   }
   return iceCache.promise

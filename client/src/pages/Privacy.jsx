@@ -101,7 +101,7 @@ export default function Privacy({ theme, onToggleTheme }) {
             <li>Media packets (audio and video) travel directly between the two users’ web browsers using DTLS (Datagram Transport Layer Security) and SRTP (Secure Real-Time Transport Protocol) encryption.</li>
             <li><strong>Miloo servers never decode, record, mirror, or store your live audio or video streams.</strong></li>
             <li>In Voice Chat mode your browser asks for microphone access only. No camera is used.</li>
-            <li>In the rare event that a direct peer-to-peer connection cannot be established due to symmetric NAT firewalls, an encrypted TURN relay transmits packets without decrypting or saving content.</li>
+            <li>Miloo does not relay your audio or video through any server. If a direct peer-to-peer connection cannot be established because of your network or firewall, the call will not connect and you will be matched with someone else.</li>
           </ul>
 
           <h2>5. Cookies, Web Beacons & Local Storage</h2>
