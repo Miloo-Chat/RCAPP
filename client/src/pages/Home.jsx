@@ -17,6 +17,7 @@ import { useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import SEOHead from '../components/SEOHead'
 import LiveCount from '../components/LiveCount'
+import { VIDEO_CHAT_ENABLED } from '../config/features'
 import AgeGateModal from '../components/AgeGateModal'
 import { useAtmosphere } from '../context/AtmosphereContext'
 import WatercolorLogo from '../components/watercolor/WatercolorLogo'
@@ -51,7 +52,7 @@ export default function Home({
   // 18+ Age verification state
   const [ageModalOpen, setAgeModalOpen] = useState(false)
   const [pendingAction, setPendingAction] = useState(null)
-  const [pendingMode, setPendingMode] = useState('video')
+  const [pendingMode, setPendingMode] = useState('text')
 
   // Check age verification status
   const isAgeVerified = useCallback(() => {
@@ -122,8 +123,8 @@ export default function Home({
       }}
     >
       <SEOHead
-        title="Miloo – Free Random Video & Voice Chat | No Login, 18+"
-        description="Talk to real people instantly on Miloo. Free random video, voice and text chat with no login. Anonymous, peer-to-peer and strictly 18+."
+        title="Miloo – Free Random Voice & Text Chat | No Login, 18+"
+        description="Talk to real people instantly on Miloo. Free random voice and text chat with no login. Anonymous, peer-to-peer and strictly 18+."
         canonicalUrl="https://miloo.chat/"
         schemaJson={schemaJson}
       />
@@ -462,7 +463,7 @@ export default function Home({
                 <div style={{ fontSize: '13px', fontWeight: 700, color: accentColor, textTransform: 'uppercase', marginBottom: '8px' }}>Step 1</div>
                 <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '18px', margin: '0 0 8px', color: atmosphere.textColor }}>Choose Your Medium</h4>
                 <p style={{ fontSize: '14px', lineHeight: 1.6, color: subTextColor, margin: 0 }}>
-                  Select text chat for quiet, reflective exchanges, or video chat for face-to-face spontaneous dialogue. No downloads or installations needed.
+                  Select text chat for quiet, reflective exchanges, or voice chat for a live, spontaneous conversation. No downloads or installations needed.
                 </p>
               </div>
 
@@ -624,18 +625,22 @@ export default function Home({
                   </Link>{' '}
                   — Playful icebreakers and active listening techniques.
                 </li>
-                <li>
+                {VIDEO_CHAT_ENABLED && (
+<li>
                   <Link to="/blog/protecting-privacy-in-video-chat" style={{ color: accentLinkColor, textDecoration: 'underline', textUnderlineOffset: '2px' }}>
                     Protecting Your Privacy in Video Chat: Checklist
                   </Link>{' '}
                   — Easy environmental sweep to ensure webcam privacy.
                 </li>
-                <li>
+)}
+                {VIDEO_CHAT_ENABLED && (
+<li>
                   <Link to="/blog/how-webrtc-video-chat-works" style={{ color: accentLinkColor, textDecoration: 'underline', textUnderlineOffset: '2px' }}>
                     How WebRTC Works: Peer-to-Peer Video Chat Explained
                   </Link>{' '}
                   — A plain-language look at how browser video calls connect.
                 </li>
+)}
                 <li>
                   <Link to="/blog/how-miloo-moderation-works" style={{ color: accentLinkColor, textDecoration: 'underline', textUnderlineOffset: '2px' }}>
                     How Moderation Works on Miloo

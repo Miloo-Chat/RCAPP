@@ -4,6 +4,7 @@ import Footer from '../../components/Footer'
 import SEOHead from '../../components/SEOHead'
 import WatercolorMiniBanner from '../../components/watercolor/WatercolorMiniBanner'
 import { SHOW_SEO_POSTS } from '../../config/site'
+import { VIDEO_CHAT_ENABLED, VIDEO_ONLY_BLOG_SLUGS } from '../../config/features'
 
 const RISKY_SLUGS = [
   'omegle-alternative',
@@ -176,9 +177,12 @@ const ALL_ARTICLES = [
 ]
 
 export default function BlogIndex({ theme, onToggleTheme }) {
-  const articles = SHOW_SEO_POSTS
+  const visible = SHOW_SEO_POSTS
     ? ALL_ARTICLES
     : ALL_ARTICLES.filter((a) => !RISKY_SLUGS.includes(a.slug))
+  const articles = VIDEO_CHAT_ENABLED
+    ? visible
+    : visible.filter((a) => !VIDEO_ONLY_BLOG_SLUGS.includes(a.slug))
 
   return (
     <div className="page page-enter" style={{ background: 'var(--bg-0)' }}>
