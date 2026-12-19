@@ -8,7 +8,7 @@ import { trackEvent } from '../utils/analytics'
  * Renders client-side only when triggered by user interaction.
  * Meets all accessibility standards: role="dialog", aria-modal="true", focus trap, ESC listener, body scroll lock.
  */
-export default function AgeGateModal({ isOpen, onConfirm, onCancel, targetMode = 'video' }) {
+export default function AgeGateModal({ isOpen, onConfirm, onCancel, targetMode = 'text' }) {
   const modalRef = useRef(null)
   const confirmBtnRef = useRef(null)
   const cancelBtnRef = useRef(null)
@@ -150,7 +150,7 @@ export default function AgeGateModal({ isOpen, onConfirm, onCancel, targetMode =
               Are you 18 or older?
             </h2>
             <span style={{ fontSize: '13px', color: 'var(--text-3)' }}>
-              Entering {targetMode === 'text' ? 'Text Chat' : 'Video Chat'}
+              Entering {targetMode === 'text' ? 'Text Chat' : targetMode === 'voice' ? 'Voice Chat' : 'Video Chat'}
             </span>
           </div>
         </div>

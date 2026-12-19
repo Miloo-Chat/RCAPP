@@ -38,11 +38,15 @@ import CookieBanner from './components/CookieBanner'
 import AgeGateModal from './components/AgeGateModal'
 import { trackEvent, syncAnalyticsWithRoute, trackPageView, initWebVitals } from './utils/analytics'
 import { AtmosphereProvider, useAtmosphere } from './context/AtmosphereContext'
+import { VIDEO_CHAT_ENABLED, normalizeChatMode } from './config/features'
 import GlobalPaperGrain from './components/watercolor/GlobalPaperGrain'
 
 // Lazy load real-time ChatRoom and AdminModeration to isolate socket.io and WebRTC from public bundle
 const ChatRoom = lazy(() => import('./pages/ChatRoom'))
 const AdminModeration = lazy(() => import('./pages/AdminModeration'))
+
+// While video chat is disabled, video-only blog posts redirect to the blog index.
+const videoOnly = (el) => (VIDEO_CHAT_ENABLED ? el : <Navigate to="/blog" replace />)
 
 export function AppRoutes() {
   const navigate = useNavigate()
@@ -54,16 +58,16 @@ export function AppRoutes() {
   const [chatMode, setChatMode] = useState(() => {
     if (typeof window !== 'undefined') {
       const modeParam = new URLSearchParams(window.location.search).get('mode')
-      if (modeParam === 'text' || modeParam === 'video' || modeParam === 'voice') return modeParam
+      if (modeParam === 'text' || modeParam === 'video' || modeParam === 'voice') return normalizeChatMode(modeParam)
     }
-    return 'video'
+    return 'text'
   })
   const [ageGateOpen, setAgeGateOpen] = useState(false)
 
   useEffect(() => {
     const modeParam = new URLSearchParams(location.search).get('mode')
     if (modeParam === 'text' || modeParam === 'video' || modeParam === 'voice') {
-      setChatMode(modeParam)
+      setChatMode(normalizeChatMode(modeParam))
     }
   }, [location.search])
 
@@ -103,7 +107,7 @@ export function AppRoutes() {
 
   const startVideoChat = () => {
     trackEvent('click_video_chat')
-    goToChat({ mood: 'any', intent: 'random', safeMode: false, chatMode: 'video' })
+    goToChat({ mood: 'any', intent: 'random', safeMode: false, chatMode: normalizeChatMode('video') })
   }
 
   const startVoiceChat = () => {
@@ -121,7 +125,7 @@ export function AppRoutes() {
   }
 
   const goHome = () => {
-    setChatMode('video')
+    setChatMode('text')
     navigate('/')
   }
 
@@ -230,7 +234,7 @@ export function AppRoutes() {
         />
         <Route
           path="/blog/protecting-privacy-in-video-chat"
-          element={<PrivacyVideoChat theme={theme} onToggleTheme={toggleTheme} />}
+          element={videoOnly(<PrivacyVideoChat theme={theme} onToggleTheme={toggleTheme} />)}
         />
         <Route
           path="/blog/how-to-report-and-block-abusive-users"
@@ -250,7 +254,7 @@ export function AppRoutes() {
         />
         <Route
           path="/blog/random-video-chat-india"
-          element={<RandomVideoChatIndia theme={theme} onToggleTheme={toggleTheme} />}
+          element={videoOnly(<RandomVideoChatIndia theme={theme} onToggleTheme={toggleTheme} />)}
         />
         <Route
           path="/blog/stranger-chat-india"
@@ -258,12 +262,12 @@ export function AppRoutes() {
         />
         <Route
           path="/blog/video-chat-no-signup"
-          element={<VideoChatNoSignup theme={theme} onToggleTheme={toggleTheme} />}
+          element={videoOnly(<VideoChatNoSignup theme={theme} onToggleTheme={toggleTheme} />)}
         />
 
         <Route
           path="/blog/how-webrtc-video-chat-works"
-          element={<HowWebRTCWorks theme={theme} onToggleTheme={toggleTheme} />}
+          element={videoOnly(<HowWebRTCWorks theme={theme} onToggleTheme={toggleTheme} />)}
         />
         <Route
           path="/blog/how-miloo-moderation-works"
@@ -285,11 +289,11 @@ export function AppRoutes() {
         />
         <Route
           path="/blog/staying-safe-on-public-wifi-video-chat"
-          element={<PublicWifiVideoChat theme={theme} onToggleTheme={toggleTheme} />}
+          element={videoOnly(<PublicWifiVideoChat theme={theme} onToggleTheme={toggleTheme} />)}
         />
         <Route
           path="/blog/video-call-etiquette-and-body-language"
-          element={<VideoCallEtiquette theme={theme} onToggleTheme={toggleTheme} />}
+          element={videoOnly(<VideoCallEtiquette theme={theme} onToggleTheme={toggleTheme} />)}
         />
         <Route
           path="/blog/why-anonymity-matters-online"

@@ -12,6 +12,7 @@
 // - Mobile: stack, full width, 64px tall.
 
 import { useState, useCallback } from 'react'
+import { VIDEO_CHAT_ENABLED } from '../../config/features'
 import { playBirdChirp, playWaterDrop } from './soundEngine'
 
 export default function ChatButtons({
@@ -209,6 +210,8 @@ export default function ChatButtons({
         </div>
       </div>
 
+      {VIDEO_CHAT_ENABLED && (
+        <>
       {/* ── BUTTON 2: VIDEO CHAT ── */}
       <div
         className="btn-column-wrapper"
@@ -319,6 +322,8 @@ export default function ChatButtons({
           see a face
         </div>
       </div>
+        </>
+      )}
 
       {/* ── BUTTON 3: VOICE CHAT ── */}
       <div

@@ -2,6 +2,7 @@
 //
 // Mood & mode selector with honest copy and editorial styling.
 
+import { AVAILABLE_CHAT_MODES } from '../config/features'
 import { useState } from 'react'
 import Navbar from '../components/Navbar'
 import useCanonical from '../hooks/useCanonical'
@@ -17,10 +18,12 @@ const moods = [
   { id: 'any', emoji: '✨', label: 'Surprise me', desc: 'Open to anything' },
 ]
 
-const CHAT_MODES = [
+const ALL_CHAT_MODES = [
   { id: 'text', label: 'Text Chat', sub: 'Instant messages. No camera.' },
+  { id: 'voice', label: 'Voice Chat', sub: 'Talk live. No camera.' },
   { id: 'video', label: 'Video Chat', sub: 'Face-to-face live stream.' },
 ]
+const CHAT_MODES = ALL_CHAT_MODES.filter((m) => AVAILABLE_CHAT_MODES.includes(m.id))
 
 export default function MoodSelect({ onContinue, theme, onToggleTheme }) {
   useCanonical('https://miloo.chat/mood')
