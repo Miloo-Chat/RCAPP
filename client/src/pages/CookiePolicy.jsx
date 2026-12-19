@@ -104,7 +104,7 @@ export default function CookiePolicy({ theme, onToggleTheme }) {
               <strong><code>miloo_preloaded</code> (sessionStorage):</strong> Prevents redundant playback of the watercolor painting preloader when navigating during a single browsing session.
             </li>
             <li>
-              <strong>WebRTC ICE Session Tokens:</strong> Ephemeral session variables in browser memory necessary for peer-to-peer audio/video connection establishment, completely purged upon room exit.
+              <strong>WebRTC ICE Session Tokens:</strong> Ephemeral session variables in browser memory necessary for peer-to-peer audio connection establishment, completely purged upon room exit.
             </li>
           </ul>
 
@@ -136,7 +136,7 @@ export default function CookiePolicy({ theme, onToggleTheme }) {
             To monitor queue health, prevent denial-of-service abuse, and assess wait times, our backend server maintains non-persistent, anonymous aggregate statistics:
           </p>
           <ul>
-            <li>Sessions requested per day and mode (text vs. video)</li>
+            <li>Sessions requested per day and mode (text vs. voice)</li>
             <li>Percentage of users matched with a human within 15s, 30s, and 60s, alongside median wait times and 60s wait timeouts</li>
             <li>Aggregated chat duration buckets (&lt;30s, 30s–2m, 2m–5m, 5m–15m, 15m+) and session end reasons (user, peer, skip, report)</li>
             <li>Current and peak hourly concurrent connected users</li>
@@ -145,7 +145,7 @@ export default function CookiePolicy({ theme, onToggleTheme }) {
 
           <h3>D. Advertising</h3>
           <p>
-            Miloo does not currently display advertisements and does not load advertising scripts or advertising cookies. If we introduce advertising in the future, it will appear only on public editorial pages, never inside chat rooms, matchmaking screens or camera views. Before that happens we will update this policy and, where required (EEA, UK, Switzerland), add a Google-certified consent management platform so that you can choose before any advertising cookie is set.
+            Miloo does not currently display advertisements and does not load advertising scripts or advertising cookies. If we introduce advertising in the future, it will appear only on public editorial pages, never inside chat rooms, matchmaking screens or voice screens. Before that happens we will update this policy and, where required (EEA, UK, Switzerland), add a Google-certified consent management platform so that you can choose before any advertising cookie is set.
           </p>
 
           <h2>3. Managing and Disabling Cookies</h2>

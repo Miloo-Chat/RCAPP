@@ -3,6 +3,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { ADSENSE_PUB_ID, SHOW_SEO_POSTS } from './src/config/site.js'
+import { VIDEO_CHAT_ENABLED, VIDEO_ONLY_BLOG_SLUGS } from './src/config/features.js'
 import { generateOGImages } from './scripts/generate_og_images.js'
 import { generateSitemapAndRSS } from './scripts/generate_sitemap_rss.js'
 
@@ -19,7 +20,7 @@ const RISKY_ROUTES = [
 const FAQ_ITEMS = [
   {
     q: 'Is Miloo completely free to use?',
-    a: 'Yes, Miloo is 100% free to use for all adult visitors. We do not have paid subscriptions, VIP tiers, paywalls, coin systems, or hidden fees. Both video chat and text chat features are completely accessible without submitting a credit card, payment details, or in-app purchases. Miloo currently shows no advertisements. If that ever changes, we will update our Privacy Policy and Cookie Policy before any ads appear.'
+    a: 'Yes, Miloo is 100% free to use for all adult visitors. We do not have paid subscriptions, VIP tiers, paywalls, coin systems, or hidden fees. Both voice chat and text chat features are completely accessible without submitting a credit card, payment details, or in-app purchases. Miloo currently shows no advertisements. If that ever changes, we will update our Privacy Policy and Cookie Policy before any ads appear.'
   },
   {
     q: 'Do I need to create an account, register, or download an app?',
@@ -27,19 +28,19 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Who is allowed to use Miloo? What is your age requirement?',
-    a: 'Miloo is strictly and exclusively intended for adults aged 18 years and older. Individuals under the age of 18 (minors) are strictly prohibited from creating connections, viewing video streams, or sending text messages on our platform. Because stranger chats are live peer-to-peer interactions, we enforce this adult-only policy without exception across all regional rooms and modes.'
+    a: 'Miloo is strictly and exclusively intended for adults aged 18 years and older. Individuals under the age of 18 (minors) are strictly prohibited from creating connections, using voice features, or sending text messages on our platform. Because stranger chats are live peer-to-peer interactions, we enforce this adult-only policy without exception across all regional rooms and modes.'
   },
   {
     q: 'Why does Miloo strictly prohibit minors and enforce an 18+ age gate?',
     a: 'Protecting minors from spontaneous adult content, online scams, cyberbullying, and potential child exploitation is our highest ethical responsibility. Consistent with the aims of child-protection laws such as COPPA and the UK Online Safety Act, Miloo requires every visitor to confirm they are 18 or older before entering a room, and ends sessions and restricts access if underage use is reported. This confirmation is a self-declaration: Miloo does not verify identity documents or age.'
   },
   {
-    q: 'Does Miloo record, intercept, or store my video and audio calls?',
-    a: 'No. Miloo never records or stores your live video or audio conversations, and our servers do not intercept them. In video chat, your own browser may analyse incoming video frames locally to blur explicit imagery (see our Transparency page); audio is not analysed. All media streams travel directly between you and your matched partner using peer-to-peer WebRTC connections protected by industry-standard DTLS (Datagram Transport Layer Security) and SRTP (Secure Real-time Transport Protocol) encryption. Our central signaling servers merely broker the initial connection handshake and never touch your decrypted video or microphone data.'
+    q: 'Does Miloo record, intercept, or store my voice calls?',
+    a: 'No. Miloo never records or stores your live voice conversations, and our servers do not intercept them. Audio is not analysed. All media streams travel directly between you and your matched partner using peer-to-peer WebRTC connections protected by industry-standard DTLS (Datagram Transport Layer Security) and SRTP (Secure Real-time Transport Protocol) encryption. Our central signaling servers merely broker the initial connection handshake and never touch your decrypted microphone data.'
   },
   {
-    q: 'Can another user record my video feed or take screenshots?',
-    a: 'While Miloo itself provides no recording tools or screenshot capture functionality, any external party could theoretically use third-party screen capture software, operating system screenshot shortcuts, or an external camera to record their screen. For this reason, we urge all users to exercise good judgment: never share identifying personal documents, do not show sensitive personal items on camera, and protect your privacy at all times.'
+    q: 'Can another user record my voice calls?',
+    a: 'While Miloo itself provides no recording tools or screenshot capture functionality, any other user could theoretically use a third-party recording app or an external device to record a call. For this reason, we urge all users to exercise good judgment: never share personal documents or identifying details, and protect your privacy at all times.'
   },
   {
     q: 'How does the "Skip" button work, and can I use keyboard shortcuts?',
@@ -71,11 +72,11 @@ const FAQ_ITEMS = [
   },
   {
     q: 'What permissions does Miloo request from my browser, and can I use text only?',
-    a: 'If you select Text Chat mode, Miloo requests zero hardware permissions from your device. If you select Video Chat mode, your browser will prompt you for permission to access your Camera and Microphone. These permissions are strictly utilized client-side by WebRTC to transmit real-time video frames and audio packets to your peer. You can revoke permissions at any time via your browser settings.'
+    a: 'If you select Text Chat mode, Miloo requests zero hardware permissions from your device. These permissions are strictly utilized client-side by WebRTC to transmit real-time audio packets to your peer. You can revoke permissions at any time via your browser settings.'
   },
   {
-    q: 'What should I do if my camera or microphone fails to connect or shows a black screen?',
-    a: 'If your camera fails to start: 1) Check the lock or tune icon in your browser’s address bar and confirm Camera and Microphone permissions are set to "Allow". 2) Ensure no other program (such as Zoom, Microsoft Teams, FaceTime, or Discord) is locking your webcam hardware. 3) Verify hardware acceleration is enabled in your browser settings. 4) If problems persist, refresh the page or test in a private/incognito window.'
+    q: 'What should I do if my microphone fails to connect?',
+    a: 'If your microphone fails to start: 1) Check the lock or tune icon in your browser’s address bar and confirm Microphone permission is set to \"Allow\". 2) Ensure no other program (such as Zoom, Microsoft Teams, FaceTime, or Discord) is using your microphone. 3) Verify hardware acceleration is enabled in your browser settings. 4) If problems persist, refresh the page or test in a private/incognito window.'
   },
   {
     q: 'Does Miloo work on mobile phones and tablets?',
@@ -83,7 +84,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Which desktop and mobile web browsers are supported?',
-    a: 'Miloo supports all modern web browsers compliant with HTML5, WebSockets, and WebRTC protocols. This includes Google Chrome, Apple Safari (macOS and iOS), Mozilla Firefox, Microsoft Edge, Brave, and Opera across Android, iOS, Windows, macOS, Linux, and ChromeOS devices. For the lowest latency and optimal video quality, we recommend keeping your browser updated to its latest stable release.'
+    a: 'Miloo supports all modern web browsers compliant with HTML5, WebSockets, and WebRTC protocols. This includes Google Chrome, Apple Safari (macOS and iOS), Mozilla Firefox, Microsoft Edge, Brave, and Opera across Android, iOS, Windows, macOS, Linux, and ChromeOS devices. For the lowest latency and optimal call quality, we recommend keeping your browser updated to its latest stable release.'
   },
   {
     q: 'Does Miloo use cookies or track my browsing activities?',
@@ -98,8 +99,8 @@ const FAQ_ITEMS = [
     a: 'Miloo enforces a strict zero-tolerance code of conduct. Nudity, sexually explicit acts, vulgar gestures, harassment, hate speech, racial slurs, threats of violence, cyberbullying, financial scamming, and commercial advertising are strictly banned. Users engaging in prohibited behavior are subject to immediate session termination, automated blacklisting, and permanent device/network bans.'
   },
   {
-    q: 'How much internet bandwidth and mobile data does video chat consume?',
-    a: 'Text chat consumes virtually zero data (a few kilobytes per minute). Video chat utilizes dynamic WebRTC bandwidth adaptation, typically consuming between 0.5 Mbps and 1.5 Mbps (roughly 250 MB to 600 MB per hour) depending on your resolution and network stability. For the smoothest video calling experience on mobile devices, we recommend connecting via high-speed Wi-Fi or 4G/5G mobile data.'
+    q: 'How much internet bandwidth and mobile data does voice chat consume?',
+    a: 'Text chat consumes virtually zero data (a few kilobytes per minute). Voice chat typically uses around 15 to 30 MB per hour. For the smoothest calling experience on mobile devices, we recommend connecting via high-speed Wi-Fi or 4G/5G mobile data.'
   }
 ]
 
@@ -169,14 +170,14 @@ const HOME_SCHEMA = {
       url: 'https://miloo.chat',
       logo: 'https://miloo.chat/og-image.png',
       sameAs: ['https://twitter.com/miloochat'],
-      description: 'Free anonymous random video and text chat platform for adults. Spontaneous human connection with zero login, no apps, and strict privacy protection.'
+      description: 'Free anonymous random voice and text chat platform for adults. Spontaneous human connection with zero login, no apps, and strict privacy protection.'
     },
     {
       '@type': 'WebSite',
       '@id': 'https://miloo.chat/#website',
       name: 'Miloo',
       url: 'https://miloo.chat/',
-      description: 'Free anonymous random video and text chat platform for adults. Meet strangers instantly with zero signup.',
+      description: 'Free anonymous random voice and text chat platform for adults. Meet strangers instantly with zero signup.',
       publisher: {
         '@id': 'https://miloo.chat/#organization'
       }
@@ -186,7 +187,7 @@ const HOME_SCHEMA = {
       '@id': 'https://miloo.chat/#webapp',
       name: 'Miloo',
       url: 'https://miloo.chat',
-      description: 'Free anonymous random video and text chat platform. Connect instantly with strangers without signup or logins.',
+      description: 'Free anonymous random voice and text chat platform. Connect instantly with strangers without signup or logins.',
       applicationCategory: 'SocialNetworkingApplication',
       operatingSystem: 'Any',
       offers: {
@@ -227,25 +228,25 @@ const FAQ_SCHEMA = {
 const ROUTES_META = {
   '/': {
     title: 'Miloo — Free Random Chat with Strangers, No Signup (18+)',
-    description: 'Chat with strangers online on Miloo. Free anonymous random chat by text, video or voice. No signup, no app. Strictly 18+.',
+    description: 'Chat with strangers online on Miloo. Free anonymous random chat by text or voice. No signup, no app. Strictly 18+.',
     canonical: 'https://miloo.chat/',
     schema: HOME_SCHEMA
   },
   '/how-it-works': {
-    title: 'How It Works — Miloo Anonymous Video & Text Chat',
-    description: 'Discover how Miloo works: anonymous WebRTC chat matching, camera permissions, instant skips, and safety reports. No account or sign-up needed.',
+    title: 'How It Works — Miloo Anonymous Voice & Text Chat',
+    description: 'Discover how Miloo works: anonymous WebRTC chat matching, microphone permissions, instant skips, and safety reports. No account or sign-up needed.',
     canonical: 'https://miloo.chat/how-it-works',
     schema: makePageSchema('How It Works', 'https://miloo.chat/how-it-works')
   },
   '/safety': {
     title: 'Safety Center & Online Chat Guidelines — Miloo',
-    description: 'Essential safety tips for chatting with strangers online. Protect your privacy, spot scam red flags, secure video backgrounds, and report abusive conduct.',
+    description: 'Essential safety tips for chatting with strangers online. Protect your privacy, spot scam red flags, stay anonymous, and report abusive conduct.',
     canonical: 'https://miloo.chat/safety',
     schema: makePageSchema('Safety Center', 'https://miloo.chat/safety')
   },
   '/faq': {
     title: 'Frequently Asked Questions (FAQ) — Miloo',
-    description: 'Find clear answers to 20+ questions about Miloo: free random video chat, privacy, WebRTC security, strict 18+ policy, skipping, reporting, and ban appeals.',
+    description: 'Find clear answers to 20+ questions about Miloo: free random voice and text chat, privacy, WebRTC security, strict 18+ policy, skipping, reporting, and ban appeals.',
     canonical: 'https://miloo.chat/faq',
     schema: FAQ_SCHEMA
   },
@@ -293,7 +294,7 @@ const ROUTES_META = {
   },
   '/blog': {
     title: 'Miloo Blog — Safety Guides, Chat Tips & Online Privacy',
-    description: 'Explore expert guides on staying safe talking to strangers online, spotting digital scams, protecting webcam privacy, and starting engaging conversations.',
+    description: 'Explore expert guides on staying safe talking to strangers online, spotting digital scams, protecting your privacy, and starting engaging conversations.',
     canonical: 'https://miloo.chat/blog',
     schema: makePageSchema('Blog', 'https://miloo.chat/blog')
   },
@@ -310,22 +311,22 @@ const ROUTES_META = {
   },
   '/blog/stay-safe-talking-to-strangers-online': {
     title: 'How to Stay Safe Talking to Strangers Online — Miloo Blog',
-    description: 'Practical ways to protect your personal identity, identify manipulation, set firm boundaries, and stay safe when chatting with strangers on video and text.',
+    description: 'Practical ways to protect your personal identity, identify manipulation, set firm boundaries, and stay safe when chatting with strangers by voice and text.',
     canonical: 'https://miloo.chat/blog/stay-safe-talking-to-strangers-online',
     schema: makeArticleSchema(
       'How to Stay Safe Talking to Strangers Online',
-      'Practical ways to protect your personal identity, identify manipulation, set firm boundaries, and stay safe when chatting with strangers on video and text.',
+      'Practical ways to protect your personal identity, identify manipulation, set firm boundaries, and stay safe when chatting with strangers by voice and text.',
       'https://miloo.chat/blog/stay-safe-talking-to-strangers-online',
       '2026-09-01'
     )
   },
   '/blog/how-to-spot-scams-on-chat-sites': {
     title: 'How to Spot Scams & Fake Profiles on Random Chat Sites — Miloo',
-    description: 'Comprehensive guide to identifying scams, automated bots, fake webcam feeds, and phishing tricks on stranger chat platforms.',
+    description: 'Comprehensive guide to identifying scams, automated bots, fake profiles, and phishing tricks on stranger chat platforms.',
     canonical: 'https://miloo.chat/blog/how-to-spot-scams-on-chat-sites',
     schema: makeArticleSchema(
       'How to Spot Scams & Fake Profiles on Random Chat Sites',
-      'Comprehensive guide to identifying scams, automated bots, fake webcam feeds, and phishing tricks on stranger chat platforms.',
+      'Comprehensive guide to identifying scams, automated bots, fake profiles, and phishing tricks on stranger chat platforms.',
       'https://miloo.chat/blog/how-to-spot-scams-on-chat-sites',
       '2026-09-08'
     )
@@ -354,11 +355,11 @@ const ROUTES_META = {
   },
   '/blog/tips-for-starting-good-conversation-with-stranger': {
     title: '10 Tips for Starting a Great Conversation with a Stranger — Miloo Blog',
-    description: 'Ditch awkward "m or f" questions. Discover creative conversation starters, observational humor, and active listening tips for video and text chat.',
+    description: 'Ditch awkward "m or f" questions. Discover creative conversation starters, observational humor, and active listening tips for voice and text chat.',
     canonical: 'https://miloo.chat/blog/tips-for-starting-good-conversation-with-stranger',
     schema: makeArticleSchema(
       '10 Tips for Starting a Great Conversation with a Stranger',
-      'Ditch awkward "m or f" questions. Discover creative conversation starters, observational humor, and active listening tips for video and text chat.',
+      'Ditch awkward "m or f" questions. Discover creative conversation starters, observational humor, and active listening tips for voice and text chat.',
       'https://miloo.chat/blog/tips-for-starting-good-conversation-with-stranger',
       '2026-09-22'
     )
@@ -625,7 +626,8 @@ async function prerender() {
     }
 
     // Handle temporary noindex on risky SEO posts (Item 7)
-    if (!SHOW_SEO_POSTS && RISKY_ROUTES.includes(url)) {
+    const isVideoOnlyRoute = !VIDEO_CHAT_ENABLED && VIDEO_ONLY_BLOG_SLUGS.some((s) => url === `/blog/${s}`)
+    if ((!SHOW_SEO_POSTS && RISKY_ROUTES.includes(url)) || isVideoOnlyRoute) {
       pageHtml = pageHtml.replace(/<meta name="robots" content=".*?" \/>/i, '<meta name="robots" content="noindex" />')
       pageHtml = pageHtml.replace(/<meta name="robots" content=".*?">/i, '<meta name="robots" content="noindex">')
     }
@@ -663,8 +665,8 @@ async function prerender() {
 
   // Generate private routes: strictly WITHOUT AdSense script and with noindex
   const PRIVATE_ROUTES = [
-    { url: '/chat', title: 'Miloo — Anonymous Video & Text Chat' },
-    { url: '/call', title: 'Miloo — Video Call' },
+    { url: '/chat', title: 'Miloo — Anonymous Voice & Text Chat' },
+    { url: '/call', title: 'Miloo — Voice Call' },
     { url: '/admin', title: 'Miloo — Admin Moderation' },
     { url: '/cookie', title: 'Redirecting to Cookie Policy' },
   ]

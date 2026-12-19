@@ -74,20 +74,19 @@ export default function CommunityGuidelines({ theme, onToggleTheme }) {
           </p>
           <ul>
             <li><strong>Underage Participation & Child Exploitation:</strong> Miloo is for adults only. Sexual exploitation of minors is prohibited and may be reported to appropriate authorities.</li>
-            <li><strong>Non-Consensual Sexual Exposure & Nudity:</strong> You must remain properly dressed. Flashing genitalia, masturbating, or displaying sexually explicit videos on camera is strictly prohibited.</li>
+            <li><strong>Non-Consensual Sexual Exposure & Nudity:</strong> You must remain properly dressed. Flashing genitalia, masturbating, or sharing sexually explicit content is strictly prohibited.</li>
             <li><strong>Harassment, Stalking & Bullying:</strong> Persistent insults, threats of violence, blackmail, doxxing (releasing private real-world information), or encouraging suicide or self-harm are prohibited.</li>
             <li><strong>Extortion & Blackmail (Sextortion):</strong> Threatening to expose a partner or demanding money is prohibited. Contact local authorities if you are in immediate danger.</li>
             <li><strong>Hate Speech:</strong> Promoting violence or dehumanizing individuals based on race, ethnicity, religion, disability, age, or sexual orientation is prohibited.</li>
             <li><strong>Scams & Fraud:</strong> Soliciting money, promoting Ponzi schemes, distributing malicious links, or attempting identity theft will result in immediate removal.</li>
           </ul>
 
-          <h2>3. Video Etiquette</h2>
+          <h2>3. Voice Etiquette</h2>
           <p>
-            When utilizing live video chat, help keep the environment welcoming:
+            When using live voice chat, help keep the environment welcoming:
           </p>
           <ul>
-            <li>Face the camera directly in a well-lit space.</li>
-            <li>Avoid pointing the camera at static screens, looping pre-recorded videos, ceilings, or blank walls.</li>
+            <li>Greet the other person and listen before you speak.</li>
             <li>Keep background noise to a reasonable minimum so conversations can be heard clearly.</li>
           </ul>
 

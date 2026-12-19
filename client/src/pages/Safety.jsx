@@ -69,15 +69,15 @@ export default function Safety({ theme, onToggleTheme }) {
             <li><strong>Never share workplace or student details:</strong> Details about where you work, study, or hang out on weekends make physical stalking or social engineering dramatically easier.</li>
           </ul>
 
-          <h2>2. Guarding Your Visual Privacy on Video Chat</h2>
+          <h2>2. Guarding Your Privacy During Voice Chat</h2>
           <p>
-            When engaging in live video conversations, your camera lens captures more than just your face. Before enabling your webcam, perform a quick background inspection:
+            Your voice and surroundings can reveal more than you expect. Before starting a voice chat, take a moment to check what the other person might hear or learn:
           </p>
           <ul>
-            <li><strong>Inspect your background:</strong> Look around your room. Are diplomas, certificates, prescription medication bottles, framed family photos, or mail envelopes visible? Put them away.</li>
-            <li><strong>Check window reflections and landmarks:</strong> If your desk sits near an open window, distinctive street signs, vehicle license plates, or recognizable local skylines might be visible to the other person.</li>
-            <li><strong>Maintain proper attire:</strong> Treat random video calls as a public space. Do not undress or appear partially clothed on camera. Miloo has zero tolerance for nudity and sexually explicit conduct.</li>
-            <li><strong>Be aware of screen mirroring:</strong> If your device has software mirrors or multiple displays, verify that sensitive tabs (banking, email, work slack) are not accidentally broadcast.</li>
+            <li><strong>Mind the background:</strong> Other voices, announcements, TV audio or street noise can reveal where you are or who you live with.</li>
+            <li><strong>Do not share identifying details:</strong> Keep your full name, address, school, workplace and phone number to yourself.</li>
+            <li><strong>Keep it respectful:</strong> Miloo has zero tolerance for sexually explicit conduct, harassment and abuse.</li>
+            <li><strong>Mute when needed:</strong> Use the mute control whenever you do not want to be heard.</li>
           </ul>
 
           <h2>3. Spotting Scams and Off-Platform Requests</h2>
@@ -118,12 +118,12 @@ export default function Safety({ theme, onToggleTheme }) {
             <li><strong>Instant Skip:</strong> You never owe a stranger your time or attention. If a conversation feels awkward, pushy, or uncomfortable, press <strong>Skip</strong> (or the ESC key) immediately to move to a new match.</li>
             <li><strong>Block User:</strong> If a user is hostile or creepy, tap <strong>Block</strong>. This ends the chat and asks our server not to match you with them again (block lists reset when our service restarts).</li>
             <li><strong>Report User:</strong> Use the Report button to flag violations. Categories include Harassment, Nudity / Explicit Behavior, Spam, Threats, and Scams. Reports are routed to our administrative moderation review queue.</li>
-            <li><strong>Voice chat:</strong> Voice calls have the same Skip, Block and Report controls. Audio is not monitored automatically, so if someone is abusive, skip or block right away. As with video, the other person’s device may see basic network information such as your IP address.</li>
+            <li><strong>Voice chat:</strong> Voice calls have the same Skip, Block and Report controls. Audio is not monitored automatically, so if someone is abusive, skip or block right away. The other person’s device may see basic network information such as your IP address.</li>
           </ul>
 
           <h2>6. What to Do If You Experience Extortion or Sextortion</h2>
           <p>
-            Sextortion occurs when someone threatens to share compromising webcam screenshots or recorded video unless you pay money or provide more images. If you encounter this:
+            Sextortion occurs when someone threatens to share compromising images or recordings unless you pay money or provide more images. If you encounter this:
           </p>
           <ul>
             <li><strong>Do NOT pay any money:</strong> Paying never stops an extortionist; it only proves that you are willing to pay and encourages further demands.</li>

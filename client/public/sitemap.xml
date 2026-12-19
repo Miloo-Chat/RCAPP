@@ -79,18 +79,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://miloo.chat/blog/staying-safe-on-public-wifi-video-chat</loc>
-    <lastmod>2026-11-27</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://miloo.chat/blog/video-call-etiquette-and-body-language</loc>
-    <lastmod>2026-11-27</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://miloo.chat/blog/why-anonymity-matters-online</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
@@ -110,12 +98,6 @@
   </url>
   <url>
     <loc>https://miloo.chat/blog/healthy-limits-for-late-night-chatting</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://miloo.chat/blog/how-webrtc-video-chat-works</loc>
     <lastmod>2026-11-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -141,12 +123,6 @@
   <url>
     <loc>https://miloo.chat/blog/how-to-spot-scams-on-chat-sites</loc>
     <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://miloo.chat/blog/protecting-privacy-in-video-chat</loc>
-    <lastmod>2026-11-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

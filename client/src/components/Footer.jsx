@@ -53,7 +53,7 @@ export default function Footer() {
                 margin: 0,
               }}
             >
-              The modern anonymous video and text chat platform for genuine, spontaneous human conversations. Free, private, and strictly 18+.
+              The modern anonymous voice and text chat platform for genuine, spontaneous human conversations. Free, private, and strictly 18+.
             </p>
             <div
               style={{

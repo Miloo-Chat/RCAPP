@@ -3,7 +3,7 @@ import { trackEvent } from '../utils/analytics'
 
 const REASONS = [
   { id: 'harassment', label: 'Harassment or Bullying', desc: 'Targeted insults, offensive slurs, or aggressive behavior' },
-  { id: 'nudity', label: 'Nudity or Sexual Misconduct', desc: 'Genital exposure, masturbation, or sexually explicit video' },
+  { id: 'nudity', label: 'Nudity or Sexual Misconduct', desc: 'Genital exposure, masturbation, or sexually explicit content' },
   { id: 'spam', label: 'Spam, Ads, or Bot Behavior', desc: 'Automated messages, repetitive links, or commercial promotion' },
   { id: 'threats', label: 'Threats or Violence', desc: 'Threats of physical harm, doxxing, or blackmail' },
   { id: 'scam', label: 'Scam or Fraud', desc: 'Emergency money requests, fake investment bots, or phishing' },
