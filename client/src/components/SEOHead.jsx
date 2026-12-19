@@ -8,7 +8,7 @@ import { ADSENSE_PUB_ID } from '../config/site'
  */
 export default function SEOHead({
   title,
-  description = 'Free random video and text chat for adults on Miloo, with no account required.',
+  description = 'Free random voice and text chat for adults on Miloo, with no account required.',
   canonicalUrl,
   ogType = 'website',
   ogImage = 'https://miloo.chat/og-image.png',

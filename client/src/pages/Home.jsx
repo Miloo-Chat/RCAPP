@@ -8,7 +8,7 @@
 // - Subline "No algorithm. No signup. Just connect."
 // - Centered hero art: ONE large watercolor sun (~420px wide) / pale full moon at night,
 //   with two diagonal sagging ink wires and 9 ink silhouette birds.
-// - Under the art, centered: "Text chat" & "Video chat" buttons side by side (20px gap).
+// - Under the art, centered: "Text chat" & "Voice chat" buttons side by side (20px gap).
 // - Footer: "Anonymous · Instant · Real people", then tiny links Terms, Privacy, FAQ.
 // - Tiny "scroll" hint under footer line.
 // - Calm paper-style section below the fold (~400 words).
@@ -96,7 +96,7 @@ export default function Home({
     '@type': 'WebApplication',
     name: 'Miloo',
     url: 'https://miloo.chat',
-    description: 'Free anonymous random video and text chat platform for adults. Connect with strangers securely without login or signup.',
+    description: 'Free anonymous random voice and text chat platform for adults. Connect with strangers securely without login or signup.',
     applicationCategory: 'SocialNetworkingApplication',
     operatingSystem: 'Any',
     offers: {
@@ -223,7 +223,7 @@ export default function Home({
           </nav>
         </header>
 
-        {/* Center Content (Headline, Sun/Wires Artwork, Text/Video Buttons) */}
+        {/* Center Content (Headline, Sun/Wires Artwork, Text/Voice Buttons) */}
         <main
           className="watercolor-main-container"
           style={{
@@ -277,7 +277,7 @@ export default function Home({
                 transition: 'color 0.4s ease',
               }}
             >
-              Free random video, text and voice chat. No signup or simulated chat partners.
+              Free random voice and text chat. No signup or simulated chat partners.
             </p>
             <LiveCount color={subTextColor} />
           </div>
@@ -577,7 +577,7 @@ export default function Home({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <h2 style={{ fontSize: '20px', fontWeight: 600, margin: 0, color: bodyTextColor }}>What is Miloo?</h2>
               <p style={{ margin: 0, fontSize: '14.5px', lineHeight: 1.65, color: bodyTextColor }}>
-                Miloo is a free, browser-based place to have a one-to-one text or video conversation with a real person you have not met. There is nothing to install and no account to create. You press start, get matched with someone, and talk for as long as you both want. When you are done, you can skip to someone new or simply leave.
+                Miloo is a free, browser-based place to have a one-to-one text or voice conversation with a real person you have not met. There is nothing to install and no account to create. You press start, get matched with someone, and talk for as long as you both want. When you are done, you can skip to someone new or simply leave.
               </p>
 
               {/* miloo-name-story */}
@@ -591,12 +591,12 @@ export default function Home({
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, margin: '6px 0 0', color: bodyTextColor }}>Who it is for</h3>
               <p style={{ margin: 0, fontSize: '14.5px', lineHeight: 1.65, color: bodyTextColor }}>
-                Miloo is intended for adults aged 18 and over. People use it to practice a language, to talk through an idea with someone neutral, to meet people from other places, or just to have a relaxed conversation late in the evening. Text chat is there for those who prefer to think before they reply, and video is there for those who want a more personal conversation.
+                Miloo is intended for adults aged 18 and over. People use it to practice a language, to talk through an idea with someone neutral, to meet people from other places, or just to have a relaxed conversation late in the evening. Text chat is there for those who prefer to think before they reply, and voice is there for those who want a more personal conversation.
               </p>
 
               <h3 style={{ fontSize: '16px', fontWeight: 600, margin: '6px 0 0', color: bodyTextColor }}>How safety works</h3>
               <p style={{ margin: 0, fontSize: '14.5px', lineHeight: 1.65, color: bodyTextColor }}>
-                Anonymous chat only works when people feel safe, so safety is part of the product and not an add-on. Before you are matched, a human-verification step helps keep automated bots out. Limits on rapid reconnecting make it harder to spam or harass people by skipping and returning. On video, automated detection looks for explicit content. Report and Block buttons are always within reach, and you can end any conversation instantly without explaining why.
+                Anonymous chat only works when people feel safe, so safety is part of the product and not an add-on. Before you are matched, a human-verification step helps keep automated bots out. Limits on rapid reconnecting make it harder to spam or harass people by skipping and returning. Report and Block buttons are always within reach, and you can end any conversation instantly without explaining why.
               </p>
               <p style={{ margin: 0, fontSize: '14.5px', lineHeight: 1.65, color: bodyTextColor }}>
                 No system is perfect, so we also encourage a few habits: keep personal details private, never move to another app because a stranger insists, and leave any conversation that feels wrong. You can read the details in our <a href="/safety" style={{ color: accentLinkColor, textDecoration: 'underline', textUnderlineOffset: '2px' }}>Safety Center</a>, see how it works step by step on the <a href="/how-it-works" style={{ color: accentLinkColor, textDecoration: 'underline', textUnderlineOffset: '2px' }}>How it works</a> page, or read our <a href="/privacy" style={{ color: accentLinkColor, textDecoration: 'underline', textUnderlineOffset: '2px' }}>Privacy Policy</a>.

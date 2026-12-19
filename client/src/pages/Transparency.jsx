@@ -9,7 +9,7 @@ export default function Transparency({ theme, onToggleTheme }) {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: 'Transparency & Moderation Policies — Miloo',
-    description: 'Learn how Miloo handles text screening, optional on-device video checks, abuse reports, retention, and appeals.',
+    description: 'Learn how Miloo handles text screening, abuse reports, retention, and appeals.',
     url: 'https://miloo.chat/transparency',
     publisher: {
       '@type': 'Organization',
@@ -22,7 +22,7 @@ export default function Transparency({ theme, onToggleTheme }) {
     <div className="page page-enter" style={{ background: 'var(--bg-0)' }}>
       <SEOHead
         title="Transparency & Moderation Policies — Miloo"
-        description="Learn how Miloo handles text screening, optional on-device video checks, abuse reports, retention, and appeals."
+        description="Learn how Miloo handles text screening, abuse reports, retention, and appeals."
         canonicalUrl="https://miloo.chat/transparency"
         ogImage="https://miloo.chat/og/transparency.png"
         schemaJson={schemaJson}
@@ -100,9 +100,6 @@ export default function Transparency({ theme, onToggleTheme }) {
               <strong>Server-Side Text Screening:</strong> Text messages are checked before delivery. Depending on server configuration, screening uses OpenAI Moderation, a local Detoxify service, or rule-based checks. The configured checks may miss harmful content. If all backends are unavailable, the server holds the message. Flagged messages are blocked and repeat violations can lead to restrictions. Miloo does not provide simulated chat partners, but cannot verify every visitor is human.
             </li>
             <li>
-              <strong>On-Device Video Analysis:</strong> When the model loads successfully, the browser samples the remote video with self-hosted NSFWJS weights. A detection can blur the video and prompt safety action; this is not continuous or foolproof moderation. Miloo does not upload sampled frames for automated analysis.
-            </li>
-            <li>
               <strong>Report Review:</strong> User reports enter an administrative review queue. Response times and staffing are not guaranteed; for immediate safety, use Skip or Block.
             </li>
           </ul>
@@ -134,7 +131,7 @@ export default function Transparency({ theme, onToggleTheme }) {
             </thead>
             <tbody>
               <tr style={{ borderBottom: '1px solid var(--border-1)' }}>
-                <td style={{ padding: '10px 12px' }}>Video & Audio Streams</td>
+                <td style={{ padding: '10px 12px' }}>Voice Streams</td>
                 <td style={{ padding: '10px 12px' }}>Matched Peer (WebRTC P2P)</td>
                 <td style={{ padding: '10px 12px' }}>Live real-time calling</td>
                 <td style={{ padding: '10px 12px' }}><strong>0 seconds</strong> (never recorded or mirrored)</td>
@@ -210,7 +207,7 @@ export default function Transparency({ theme, onToggleTheme }) {
           </p>
           <ol>
             <li>Email our appeals desk at <a href="mailto:support@miloo.chat" style={{ color: 'var(--accent)' }}>support@miloo.chat</a> with the subject line <code>Ban Appeal</code>.</li>
-            <li>Include your approximate timestamp, connection mode (Text or Video), and general ISP/region.</li>
+            <li>Include your approximate timestamp, connection mode (Text or Voice), and general ISP/region.</li>
             <li>Appeals can be reviewed through the administrative process. We do not promise a fixed response time.</li>
           </ol>
           <p>

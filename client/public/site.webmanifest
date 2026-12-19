@@ -1,7 +1,7 @@
 {
   "name": "miloo — Meet a real stranger",
   "short_name": "miloo",
-  "description": "The modern anonymous video and text chat platform. Free, private, strictly 18+.",
+  "description": "The modern anonymous voice and text chat platform. Free, private, strictly 18+.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F5F3ED",

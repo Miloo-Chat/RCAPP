@@ -93,15 +93,15 @@ export default function Privacy({ theme, onToggleTheme }) {
             </li>
           </ul>
 
-          <h2>4. WebRTC Audio & Video Streams: End-to-End Peer-to-Peer</h2>
+          <h2>4. WebRTC Voice Streams: End-to-End Peer-to-Peer</h2>
           <p>
-            Miloo’s video and voice chat function via WebRTC (Web Real-Time Communication). When two users are matched:
+            Miloo’s voice chat functions via WebRTC (Web Real-Time Communication). When two users are matched:
           </p>
           <ul>
-            <li>Media packets (audio and video) travel directly between the two users’ web browsers using DTLS (Datagram Transport Layer Security) and SRTP (Secure Real-Time Transport Protocol) encryption.</li>
-            <li><strong>Miloo servers never decode, record, mirror, or store your live audio or video streams.</strong></li>
-            <li>In Voice Chat mode your browser asks for microphone access only. No camera is used.</li>
-            <li>Miloo does not relay your audio or video through any server. If a direct peer-to-peer connection cannot be established because of your network or firewall, the call will not connect and you will be matched with someone else.</li>
+            <li>Media packets (audio) travel directly between the two users’ web browsers using DTLS (Datagram Transport Layer Security) and SRTP (Secure Real-Time Transport Protocol) encryption.</li>
+            <li><strong>Miloo servers never decode, record, mirror, or store your live voice streams.</strong></li>
+            <li>In Voice Chat mode your browser asks for microphone access only.</li>
+            <li>Miloo does not relay your audio through any server. If a direct peer-to-peer connection cannot be established because of your network or firewall, the call will not connect and you will be matched with someone else.</li>
           </ul>
 
           <h2>5. Cookies, Web Beacons & Local Storage</h2>
@@ -130,7 +130,7 @@ export default function Privacy({ theme, onToggleTheme }) {
           <ul>
             <li>Third-party ad vendors (such as Google AdSense) may use cookies to serve ads based on visits to this and other websites.</li>
             <li>Users can opt out of personalized ads via <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>Google Ads Settings</a>.</li>
-            <li><strong>Placement restriction:</strong> Any future advertising must remain outside active text, voice, and video chat rooms.</li>
+            <li><strong>Placement restriction:</strong> Any future advertising must remain outside active text and voice chat rooms.</li>
           </ul>
 
           <h2>7. Bot Prevention & Cloudflare Turnstile</h2>
@@ -148,7 +148,7 @@ export default function Privacy({ theme, onToggleTheme }) {
 
           <h2>9. Data Retention & Deletion Requests</h2>
           <p>
-            Because Miloo does not maintain persistent user accounts, chat logs, or video or voice recordings, there is generally no personally identifiable record to delete once a chat session terminates. Text messages exist only in browser memory and on the peer’s screen during the active socket session and are wiped immediately upon disconnecting or skipping.
+            Because Miloo does not maintain persistent user accounts, chat logs, or voice recordings, there is generally no personally identifiable record to delete once a chat session terminates. Text messages exist only in browser memory and on the peer’s screen during the active socket session and are wiped immediately upon disconnecting or skipping.
           </p>
           <p>
             If you submitted an abuse report or contacted our support team via email, your correspondence is maintained in our support records for safety verification and legal audit compliance. Abuse reports (including reported message snippets) are kept for up to 30 days and then permanently purged. You have the right to request deletion of any support tickets by emailing <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--accent)', textDecoration: 'underline' }}>{SUPPORT_EMAIL}</a>.

@@ -8,7 +8,7 @@ import WatercolorMiniBanner from '../components/watercolor/WatercolorMiniBanner'
 const FAQ_DATA = [
   {
     q: 'Is Miloo completely free to use?',
-    a: 'Yes, Miloo is 100% free to use for all adult visitors. We do not have paid subscriptions, VIP tiers, paywalls, coin systems, or hidden fees. Both video chat and text chat features are completely accessible without submitting a credit card, payment details, or in-app purchases. Miloo currently shows no advertisements. If that ever changes, we will update our Privacy Policy and Cookie Policy before any ads appear.'
+    a: 'Yes, Miloo is 100% free to use for all adult visitors. We do not have paid subscriptions, VIP tiers, paywalls, coin systems, or hidden fees. Both voice chat and text chat features are completely accessible without submitting a credit card, payment details, or in-app purchases. Miloo currently shows no advertisements. If that ever changes, we will update our Privacy Policy and Cookie Policy before any ads appear.'
   },
   {
     q: 'Do I need to create an account, register, or download an app?',
@@ -23,12 +23,12 @@ const FAQ_DATA = [
     a: 'Protecting minors from spontaneous adult content, online scams, cyberbullying, and potential child exploitation is our highest ethical responsibility. Consistent with the aims of child-protection laws such as COPPA and the UK Online Safety Act, Miloo requires every visitor to confirm they are 18 or older before entering a room, and ends sessions and restricts access if underage use is reported. This confirmation is a self-declaration: Miloo does not verify identity documents or age.'
   },
   {
-    q: 'Does Miloo record, intercept, or store my video and audio calls?',
-    a: 'No. Miloo never records or stores your live video or audio conversations, and our servers do not intercept them. In video chat, your own browser may analyse incoming video frames locally to blur explicit imagery (see our Transparency page); audio is not analysed. Media streams normally travel directly between you and your matched partner using peer-to-peer WebRTC connections protected by industry-standard DTLS (Datagram Transport Layer Security) and SRTP (Secure Real-time Transport Protocol) encryption. Our central signaling servers merely broker the initial connection handshake and never touch your decrypted video or microphone data. If a direct connection is not possible, an encrypted relay only forwards packets and cannot decrypt them.'
+    q: 'Does Miloo record, intercept, or store my voice calls?',
+    a: 'No. Miloo never records or stores your live voice conversations, and our servers do not intercept them. Audio is not analysed. Media streams normally travel directly between you and your matched partner using peer-to-peer WebRTC connections protected by industry-standard DTLS (Datagram Transport Layer Security) and SRTP (Secure Real-time Transport Protocol) encryption. Our central signaling servers merely broker the initial connection handshake and never touch your decrypted microphone data. If a direct connection is not possible, an encrypted relay only forwards packets and cannot decrypt them.'
   },
   {
-    q: 'Can another user record my video feed or take screenshots?',
-    a: 'While Miloo itself provides no recording tools or screenshot capture functionality, any external party could theoretically use third-party screen capture software, operating system screenshot shortcuts, or an external camera to record their screen. For this reason, we urge all users to exercise good judgment: never share identifying personal documents, do not show sensitive personal items on camera, and protect your privacy at all times.'
+    q: 'Can another user record my voice calls?',
+    a: 'While Miloo itself provides no recording tools or screenshot capture functionality, any other user could theoretically use a third-party recording app or an external device to record a call. For this reason, we urge all users to exercise good judgment: never share personal documents or identifying details, and protect your privacy at all times.'
   },
   {
     q: 'How does the "Skip" button work, and can I use keyboard shortcuts?',
@@ -36,7 +36,7 @@ const FAQ_DATA = [
   },
   {
     q: 'Is voice chat moderated, and what can the other person see?',
-    a: 'Short answer: voice chat has Report and Block, but your audio is not monitored automatically. Miloo does not record voice calls and does not run automatic moderation on audio, so the Report and Block buttons on the voice screen are your main protection. If someone is abusive, tap Skip, Block, or Report right away. Voice calls are peer-to-peer like video calls, so the other person’s device may be able to see basic network information such as your IP address. Voice chat is for adults aged 18 and over only.',
+    a: 'Short answer: voice chat has Report and Block, but your audio is not monitored automatically. Miloo does not record voice calls and does not run automatic moderation on audio, so the Report and Block buttons on the voice screen are your main protection. If someone is abusive, tap Skip, Block, or Report right away. Voice calls are peer-to-peer, so the other person’s device may be able to see basic network information such as your IP address. Voice chat is for adults aged 18 and over only.',
   },
   {
   q: 'How does the "Block User" feature work?',
@@ -64,11 +64,11 @@ const FAQ_DATA = [
   },
   {
     q: 'What permissions does Miloo request from my browser, and can I use text only?',
-    a: 'If you select Text Chat mode, Miloo requests zero hardware permissions from your device. If you select Video Chat mode, your browser will prompt you for permission to access your Camera and Microphone. If you select Voice Chat mode, your browser will ask for Microphone access only; no camera is used. These permissions are strictly utilized client-side by WebRTC to transmit real-time video frames and audio packets to your peer. You can revoke permissions at any time via your browser settings.'
+    a: 'If you select Text Chat mode, Miloo requests zero hardware permissions from your device. If you select Voice Chat mode, your browser will ask for Microphone access only. These permissions are strictly utilized client-side by WebRTC to transmit real-time audio packets to your peer. You can revoke permissions at any time via your browser settings.'
   },
   {
-    q: 'What should I do if my camera or microphone fails to connect or shows a black screen?',
-    a: 'If your camera fails to start: 1) Check the lock or tune icon in your browser’s address bar and confirm Camera and Microphone permissions are set to "Allow". 2) Ensure no other program (such as Zoom, Microsoft Teams, FaceTime, or Discord) is locking your webcam hardware. 3) Verify hardware acceleration is enabled in your browser settings. 4) If problems persist, refresh the page or test in a private/incognito window.'
+    q: 'What should I do if my microphone fails to connect?',
+    a: 'If your microphone fails to start: 1) Check the lock or tune icon in your browser’s address bar and confirm Microphone permission is set to "Allow". 2) Ensure no other program (such as Zoom, Microsoft Teams, FaceTime, or Discord) is using your microphone. 3) Verify hardware acceleration is enabled in your browser settings. 4) If problems persist, refresh the page or test in a private/incognito window.'
   },
   {
     q: 'Does Miloo work on mobile phones and tablets?',
@@ -76,7 +76,7 @@ const FAQ_DATA = [
   },
   {
     q: 'Which desktop and mobile web browsers are supported?',
-    a: 'Miloo supports all modern web browsers compliant with HTML5, WebSockets, and WebRTC protocols. This includes Google Chrome, Apple Safari (macOS and iOS), Mozilla Firefox, Microsoft Edge, Brave, and Opera across Android, iOS, Windows, macOS, Linux, and ChromeOS devices. For the lowest latency and optimal video quality, we recommend keeping your browser updated to its latest stable release.'
+    a: 'Miloo supports all modern web browsers compliant with HTML5, WebSockets, and WebRTC protocols. This includes Google Chrome, Apple Safari (macOS and iOS), Mozilla Firefox, Microsoft Edge, Brave, and Opera across Android, iOS, Windows, macOS, Linux, and ChromeOS devices. For the lowest latency and optimal call quality, we recommend keeping your browser updated to its latest stable release.'
   },
   {
     q: 'Does Miloo use cookies or track my browsing activities?',
@@ -91,8 +91,8 @@ const FAQ_DATA = [
     a: 'Miloo prohibits nudity, sexually explicit acts, harassment, hate speech, threats, scams, and spam. Detection and reports can lead to session termination or temporary or permanent restrictions; no automated system catches every violation.'
   },
   {
-    q: 'How much internet bandwidth and mobile data does video or voice chat consume?',
-    a: 'Text chat consumes virtually zero data (a few kilobytes per minute). Video chat utilizes dynamic WebRTC bandwidth adaptation, typically consuming between 0.5 Mbps and 1.5 Mbps (roughly 250 MB to 600 MB per hour) depending on your resolution and network stability. Voice chat uses far less data than video, typically around 15 to 30 MB per hour. For the smoothest calling experience on mobile devices, we recommend connecting via high-speed Wi-Fi or 4G/5G mobile data.'
+    q: 'How much internet bandwidth and mobile data does voice chat consume?',
+    a: 'Text chat consumes virtually zero data (a few kilobytes per minute). Voice chat typically uses around 15 to 30 MB per hour. For the smoothest calling experience on mobile devices, we recommend connecting via high-speed Wi-Fi or 4G/5G mobile data.'
   }
 ]
 
@@ -167,7 +167,7 @@ export default function FAQ({ theme, onToggleTheme }) {
               margin: 0,
             }}
           >
-            Find detailed answers to 22 common questions about using Miloo, peer-to-peer WebRTC privacy, reporting abusive behavior, camera and microphone troubleshooting, and our strict adult safety standards.
+            Find detailed answers to 22 common questions about using Miloo, peer-to-peer WebRTC privacy, reporting abusive behavior, microphone troubleshooting, and our strict adult safety standards.
           </p>
         </header>
 

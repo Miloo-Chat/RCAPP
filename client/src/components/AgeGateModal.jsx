@@ -150,7 +150,7 @@ export default function AgeGateModal({ isOpen, onConfirm, onCancel, targetMode =
               Are you 18 or older?
             </h2>
             <span style={{ fontSize: '13px', color: 'var(--text-3)' }}>
-              Entering {targetMode === 'text' ? 'Text Chat' : targetMode === 'voice' ? 'Voice Chat' : 'Video Chat'}
+              Entering {targetMode === 'text' ? 'Text Chat' : 'Voice Chat'}
             </span>
           </div>
         </div>
