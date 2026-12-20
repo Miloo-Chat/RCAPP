@@ -125,7 +125,7 @@ export default function About({ theme, onToggleTheme }) {
 
           <h2>6. How We Keep Miloo Free</h2>
           <p>
-            Miloo is free to use and currently shows no advertisements. If we ever introduce advertising, it will only appear on public editorial pages, never inside chat or voice screens, and we will update our Privacy Policy and Cookie Policy first.
+            Miloo is free to use and currently shows no advertisements. If we ever introduce advertising, we will update our Privacy Policy and Cookie Policy first.
           </p>
 
           {/* Section 7 with #team anchor */}
