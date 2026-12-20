@@ -499,29 +499,88 @@ app.get('/health', (req, res) => {
   });
 });
 
-// ICE Servers Endpoint: free public STUN + self-hosted coturn (open source TURN relay).
+// ICE Servers Endpoint: STUN + TURN relay.
 // TURN is what makes voice connect on CGNAT / mobile data / strict firewalls.
-// Needs env TURN_HOST (e.g. turn.miloo.chat) and TURN_SECRET (same as coturn static-auth-secret).
-// Optional: TURN_TLS=1 when coturn has a TLS cert (adds turns: on port 443).
-// Credentials are short-lived (coturn "use-auth-secret" scheme), so the secret never leaves the server.
-// Without TURN_HOST/TURN_SECRET it falls back to STUN only. Optional override: STUN_URLS.
-app.get('/api/ice-servers', (req, res) => {
-  const defaultStun = [
-    'stun:stun.l.google.com:19302',
-    'stun:stun1.l.google.com:19302',
-    'stun:stun.cloudflare.com:3478'
-  ].join(',');
-  const stunUrls = (process.env.STUN_URLS || defaultStun)
-    .split(',').map((u) => u.trim()).filter(Boolean);
-  const iceServers = stunUrls.map((urls) => ({ urls }));
+//
+// 1) Preferred: Cloudflare Realtime TURN (free tier, no credit card needed to start).
+//    Env: TURN_KEY_ID, TURN_KEY_API_TOKEN  (Cloudflare dashboard -> Realtime -> TURN Server).
+// 2) Fallback: self-hosted coturn (see docs/turn).
+//    Env: TURN_HOST, TURN_SECRET, optional TURN_TLS=1.
+// With neither configured, or if both fail, it returns STUN only (calls still work on
+// friendly networks). Optional override: STUN_URLS.
+//
+// Secrets never leave the server: browsers only receive short-lived credentials.
+const CF_TTL_SECONDS = 24 * 3600;          // lifetime of each credential set at Cloudflare
+const CF_REFRESH_MS = 6 * 3600 * 1000;     // fetch a fresh set every 6h
+const CF_STALE_OK_MS = 20 * 3600 * 1000;   // if Cloudflare is down, reuse the last set up to 20h
+const CF_RETRY_AFTER_FAIL_MS = 30 * 1000;  // don't hammer Cloudflare during an outage
+const cfIce = { servers: null, fetchedAt: 0, failedAt: 0, pending: null };
 
+function cloudflareTurnConfigured() {
+  return !!(process.env.TURN_KEY_ID && process.env.TURN_KEY_API_TOKEN);
+}
+
+async function fetchCloudflareIceServers() {
+  const keyId = process.env.TURN_KEY_ID;
+  const token = process.env.TURN_KEY_API_TOKEN;
+  const r = await fetch(
+    `https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(keyId)}/credentials/generate-ice-servers`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ttl: CF_TTL_SECONDS }),
+      // Shorter than the client's own 4s timeout, so we can still answer with a fallback.
+      signal: AbortSignal.timeout(3000)
+    }
+  );
+  if (!r.ok) throw new Error(`Cloudflare responded ${r.status}`);
+  const data = await r.json();
+  // Browsers block port 53, so drop any such URLs to avoid connection delays.
+  const servers = (Array.isArray(data.iceServers) ? data.iceServers : [])
+    .map((s) => ({ ...s, urls: [].concat(s.urls || []).filter((u) => !/:53(\?|$)/.test(u)) }))
+    .filter((s) => s.urls.length > 0);
+  if (!servers.some((s) => s.username && s.credential)) {
+    throw new Error('Cloudflare response had no TURN credentials');
+  }
+  return servers;
+}
+
+// Returns Cloudflare ICE servers, or null when not configured / unavailable.
+async function getCloudflareIceServers() {
+  if (!cloudflareTurnConfigured()) return null;
+  const now = Date.now();
+  if (cfIce.servers && now - cfIce.fetchedAt < CF_REFRESH_MS) return cfIce.servers;
+
+  const stale = () =>
+    cfIce.servers && Date.now() - cfIce.fetchedAt < CF_STALE_OK_MS ? cfIce.servers : null;
+  if (now - cfIce.failedAt < CF_RETRY_AFTER_FAIL_MS) return stale();
+
+  if (!cfIce.pending) {
+    // One shared request, even if many users arrive at the same moment.
+    cfIce.pending = fetchCloudflareIceServers()
+      .then((servers) => {
+        cfIce.servers = servers;
+        cfIce.fetchedAt = Date.now();
+        cfIce.failedAt = 0;
+        return servers;
+      })
+      .catch((e) => {
+        cfIce.failedAt = Date.now();
+        console.error('Cloudflare TURN credential fetch failed:', e.message);
+        return stale();
+      })
+      .finally(() => {
+        cfIce.pending = null;
+      });
+  }
+  return cfIce.pending;
+}
+
+// Self-hosted coturn entry (short-lived HMAC credentials), or null when not configured.
+function getCoturnIceServer() {
   const host = process.env.TURN_HOST;
   const secret = process.env.TURN_SECRET;
-  if (!host || !secret) {
-    res.set('Cache-Control', 'public, max-age=3600');
-    return res.json({ iceServers, hasTurn: false });
-  }
-
+  if (!host || !secret) return null;
   // username = "<expiry unix time>:<random id>", credential = base64(HMAC-SHA1(secret, username))
   const expiry = Math.floor(Date.now() / 1000) + 24 * 3600;
   const username = `${expiry}:${crypto.randomBytes(6).toString('hex')}`;
@@ -532,10 +591,48 @@ app.get('/api/ice-servers', (req, res) => {
     `turn:${host}:3478?transport=tcp`
   ];
   if (process.env.TURN_TLS === '1') urls.push(`turns:${host}:443?transport=tcp`);
-  iceServers.push({ urls, username, credential });
+  return { urls, username, credential };
+}
 
-  res.set('Cache-Control', 'private, max-age=1800');
-  return res.json({ iceServers, hasTurn: true });
+// Warm up at boot so the first user doesn't wait for Cloudflare.
+getCloudflareIceServers().catch(() => {});
+
+app.get('/api/ice-servers', async (req, res) => {
+  const defaultStun = [
+    'stun:stun.l.google.com:19302',
+    'stun:stun1.l.google.com:19302',
+    'stun:stun.cloudflare.com:3478'
+  ].join(',');
+  const stunUrls = (process.env.STUN_URLS || defaultStun)
+    .split(',').map((u) => u.trim()).filter(Boolean);
+  const iceServers = stunUrls.map((urls) => ({ urls }));
+
+  let turnProvider = null;
+  try {
+    const cf = await getCloudflareIceServers();
+    if (cf) {
+      iceServers.push(...cf);
+      turnProvider = 'cloudflare';
+    }
+  } catch (e) {
+    console.error('ICE servers (Cloudflare) error:', e.message);
+  }
+  if (!turnProvider) {
+    const coturn = getCoturnIceServer();
+    if (coturn) {
+      iceServers.push(coturn);
+      turnProvider = 'coturn';
+    }
+  }
+
+  if (turnProvider) {
+    res.set('Cache-Control', 'private, max-age=1800');
+  } else if (cloudflareTurnConfigured()) {
+    res.set('Cache-Control', 'no-store'); // configured but failing: let clients retry soon
+  } else {
+    res.set('Cache-Control', 'public, max-age=3600');
+  }
+  return res.json({ iceServers, hasTurn: !!turnProvider, turnProvider });
 });
 
 

@@ -1,5 +1,8 @@
 # Self-hosted TURN (coturn) for Miloo voice chat
 
+> Optional fallback. The default relay is Cloudflare Realtime TURN (see `docs/TURN.md`).
+> The server uses Cloudflare first and this coturn only if Cloudflare is not configured or unreachable.
+
 Open source, no per-GB fees. Runs on any Ubuntu VM with a public IP
 (e.g. Oracle Cloud Always Free, Mumbai/Hyderabad region).
 
