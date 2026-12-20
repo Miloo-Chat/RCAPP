@@ -499,12 +499,13 @@ app.get('/health', (req, res) => {
   });
 });
 
-// ICE Servers Endpoint: P2P ONLY (zero cost, no TURN relay, no paid or third-party account).
-// Media goes directly browser-to-browser. Only free public STUN servers are used so each
-// browser can discover its own public address. No credentials, no API keys, no card needed.
-// Optional override: STUN_URLS (comma-separated).
+// ICE Servers Endpoint: free public STUN + self-hosted coturn (open source TURN relay).
+// TURN is what makes voice connect on CGNAT / mobile data / strict firewalls.
+// Needs env TURN_HOST (e.g. turn.miloo.chat) and TURN_SECRET (same as coturn static-auth-secret).
+// Optional: TURN_TLS=1 when coturn has a TLS cert (adds turns: on port 443).
+// Credentials are short-lived (coturn "use-auth-secret" scheme), so the secret never leaves the server.
+// Without TURN_HOST/TURN_SECRET it falls back to STUN only. Optional override: STUN_URLS.
 app.get('/api/ice-servers', (req, res) => {
-  res.set('Cache-Control', 'public, max-age=3600');
   const defaultStun = [
     'stun:stun.l.google.com:19302',
     'stun:stun1.l.google.com:19302',
@@ -513,7 +514,28 @@ app.get('/api/ice-servers', (req, res) => {
   const stunUrls = (process.env.STUN_URLS || defaultStun)
     .split(',').map((u) => u.trim()).filter(Boolean);
   const iceServers = stunUrls.map((urls) => ({ urls }));
-  return res.json({ iceServers, hasTurn: false });
+
+  const host = process.env.TURN_HOST;
+  const secret = process.env.TURN_SECRET;
+  if (!host || !secret) {
+    res.set('Cache-Control', 'public, max-age=3600');
+    return res.json({ iceServers, hasTurn: false });
+  }
+
+  // username = "<expiry unix time>:<random id>", credential = base64(HMAC-SHA1(secret, username))
+  const expiry = Math.floor(Date.now() / 1000) + 24 * 3600;
+  const username = `${expiry}:${crypto.randomBytes(6).toString('hex')}`;
+  const credential = crypto.createHmac('sha1', secret).update(username).digest('base64');
+  const urls = [
+    `stun:${host}:3478`,
+    `turn:${host}:3478?transport=udp`,
+    `turn:${host}:3478?transport=tcp`
+  ];
+  if (process.env.TURN_TLS === '1') urls.push(`turns:${host}:443?transport=tcp`);
+  iceServers.push({ urls, username, credential });
+
+  res.set('Cache-Control', 'private, max-age=1800');
+  return res.json({ iceServers, hasTurn: true });
 });
 
 
