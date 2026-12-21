@@ -10,11 +10,15 @@ import { VIDEO_CHAT_ENABLED, normalizeChatMode } from './config/features'
 
 // Public pages: code-split in the browser, but imported eagerly during prerender.
 // renderToString cannot render lazy() components, which left every inner page body empty.
-const IS_SERVER_PAGES = typeof window === 'undefined'
-const pageModules = import.meta.glob('./pages/**/*.jsx', { eager: IS_SERVER_PAGES })
+// import.meta.env.SSR is replaced at build time, so the browser bundle keeps lazy loading
+// and only the prerender (server) build imports the pages eagerly.
+const pageModules = import.meta.env.SSR
+  ? import.meta.glob(['./pages/**/*.jsx', '!./pages/ChatRoom.jsx', '!./pages/AdminModeration.jsx', '!./pages/admin/**'], { eager: true })
+  : import.meta.glob(['./pages/**/*.jsx', '!./pages/ChatRoom.jsx', '!./pages/AdminModeration.jsx', '!./pages/admin/**'])
 const pageOf = (path) => {
-  const loader = pageModules['./pages/' + path + '.jsx']
-  return IS_SERVER_PAGES ? loader.default : lazy(loader)
+  const entry = pageModules['./pages/' + path + '.jsx']
+  if (!entry) throw new Error('Page module not found: ' + path)
+  return import.meta.env.SSR ? entry.default : lazy(entry)
 }
 const HowItWorks = pageOf('HowItWorks')
 const Safety = pageOf('Safety')
