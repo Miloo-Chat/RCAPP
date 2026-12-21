@@ -34,6 +34,36 @@
       "source": "/cookie",
       "destination": "/cookie-policy",
       "permanent": true
+    },
+    {
+      "source": "/blog/protecting-privacy-in-video-chat",
+      "destination": "/blog/why-anonymity-matters-online",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-webrtc-video-chat-works",
+      "destination": "/blog/voice-chat-with-strangers",
+      "permanent": true
+    },
+    {
+      "source": "/blog/staying-safe-on-public-wifi-video-chat",
+      "destination": "/blog/stay-safe-talking-to-strangers-online",
+      "permanent": true
+    },
+    {
+      "source": "/blog/video-call-etiquette-and-body-language",
+      "destination": "/blog/tips-for-starting-good-conversation-with-stranger",
+      "permanent": true
+    },
+    {
+      "source": "/blog/random-video-chat-india",
+      "destination": "/blog/voice-chat-with-strangers",
+      "permanent": true
+    },
+    {
+      "source": "/blog/video-chat-no-signup",
+      "destination": "/blog/voice-chat-with-strangers",
+      "permanent": true
     }
   ],
   "headers": [
@@ -150,19 +180,39 @@
     },
     {
       "source": "/blog/omegle-alternative(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/blog/random-video-chat-india(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/blog/stranger-chat-india(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/blog/video-chat-no-signup(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/assets/(.*)",
