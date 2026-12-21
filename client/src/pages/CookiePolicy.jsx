@@ -40,7 +40,7 @@ export default function CookiePolicy({ theme, onToggleTheme }) {
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--accent)',
+              color: 'var(--ink-2)',
               marginBottom: 12,
             }}
           >
@@ -154,13 +154,13 @@ export default function CookiePolicy({ theme, onToggleTheme }) {
           </p>
           <ul>
             <li>
-              <strong>On-Site Cookie Settings:</strong> You can review or adjust your consent choices at any time by clicking the <button type="button" onClick={handleOpenCookieSettings} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--accent)', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>Cookie Settings</button> link located in our footer.
+              <strong>On-Site Cookie Settings:</strong> You can review or adjust your consent choices at any time by clicking the <button type="button" onClick={handleOpenCookieSettings} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--link)', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>Cookie Settings</button> link located in our footer.
             </li>
             <li>
-              <strong>Google Personalized Ads Opt-Out:</strong> Should advertising ever be introduced, you will be able to opt out of personalized advertising by visiting Google's official Ads Settings portal at <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>https://adssettings.google.com</a>.
+              <strong>Google Personalized Ads Opt-Out:</strong> Should advertising ever be introduced, you will be able to opt out of personalized advertising by visiting Google's official Ads Settings portal at <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--link)', textDecoration: 'underline' }}>https://adssettings.google.com</a>.
             </li>
             <li>
-              <strong>Industry-Wide Opt-Out Tools:</strong> You can opt out of third-party interest-based advertising through the Digital Advertising Alliance at <a href="https://optout.aboutads.info" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>optout.aboutads.info</a> or Your Online Choices (EU) at <a href="https://www.youronlinechoices.eu" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>youronlinechoices.eu</a>.
+              <strong>Industry-Wide Opt-Out Tools:</strong> You can opt out of third-party interest-based advertising through the Digital Advertising Alliance at <a href="https://optout.aboutads.info" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--link)', textDecoration: 'underline' }}>optout.aboutads.info</a> or Your Online Choices (EU) at <a href="https://www.youronlinechoices.eu" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--link)', textDecoration: 'underline' }}>youronlinechoices.eu</a>.
             </li>
             <li>
               <strong>Browser Controls:</strong> Most modern browsers (Chrome, Safari, Firefox, Edge) allow you to block third-party cookies, clear existing cookies, or browse in private/incognito mode through your browser settings menu.
@@ -174,7 +174,7 @@ export default function CookiePolicy({ theme, onToggleTheme }) {
 
           <h2>5. Contact Us</h2>
           <p>
-            If you have questions or concerns about our use of cookies or privacy standards, please contact our privacy compliance team via our <Link to="/contact" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>Contact Desk</Link> or by email at <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--accent)', textDecoration: 'underline' }}>{SUPPORT_EMAIL}</a>.
+            If you have questions or concerns about our use of cookies or privacy standards, please contact our privacy compliance team via our <Link to="/contact" style={{ color: 'var(--link)', textDecoration: 'underline' }}>Contact Desk</Link> or by email at <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--link)', textDecoration: 'underline' }}>{SUPPORT_EMAIL}</a>.
           </p>
         </article>
       </main>

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Icon from '../../components/Icon'
 import Navbar from '../../components/Navbar'
 import Footer from '../../components/Footer'
 import SEOHead from '../../components/SEOHead'
@@ -203,7 +204,7 @@ export default function BlogIndex({ theme, onToggleTheme }) {
         <nav aria-label="Breadcrumb" style={{ marginBottom: 20 }}>
           <ol style={{ display: 'flex', gap: 8, alignItems: 'center', listStyle: 'none', padding: 0, margin: 0, fontSize: 13, color: 'var(--text-3)' }}>
             <li>
-              <Link to="/" style={{ color: 'var(--accent)', textDecoration: 'none' }}>Home</Link>
+              <Link to="/" style={{ color: 'var(--link)', textDecoration: 'none' }}>Home</Link>
             </li>
             <li aria-hidden="true">/</li>
             <li aria-current="page" style={{ color: 'var(--text-1)' }}>Blog</li>
@@ -219,7 +220,7 @@ export default function BlogIndex({ theme, onToggleTheme }) {
                 fontWeight: 700,
                 letterSpacing: '0.08em',
                 textTransform: 'uppercase',
-                color: 'var(--accent)',
+                color: 'var(--ink-2)',
               }}
             >
               Miloo Publication & Resources
@@ -232,7 +233,7 @@ export default function BlogIndex({ theme, onToggleTheme }) {
                 gap: 6,
                 fontSize: '12px',
                 fontWeight: 600,
-                color: 'var(--accent)',
+                color: 'var(--ink-2)',
                 textDecoration: 'none',
                 padding: '4px 10px',
                 borderRadius: 'var(--radius-pill)',
@@ -241,7 +242,7 @@ export default function BlogIndex({ theme, onToggleTheme }) {
               }}
               title="Subscribe via RSS feed"
             >
-              <span>📡</span>
+              <Icon name="radio" size={16} />
               <span>RSS Feed</span>
             </a>
           </div>
@@ -278,7 +279,7 @@ export default function BlogIndex({ theme, onToggleTheme }) {
               margin: '14px 0 0',
             }}
           >
-            Looking for quick safety rules? Check our <Link to="/safety" style={{ color: 'var(--accent)', textDecoration: 'none', fontWeight: 600 }}>Safety Center</Link>, review the <Link to="/faq" style={{ color: 'var(--accent)', textDecoration: 'none', fontWeight: 600 }}>Frequently Asked Questions</Link>, or read our editorial standards in <Link to="/about#team" style={{ color: 'var(--accent)', textDecoration: 'none', fontWeight: 600 }}>About Us</Link>.
+            Looking for quick safety rules? Check our <Link to="/safety" style={{ color: 'var(--link)', textDecoration: 'none', fontWeight: 600 }}>Safety Center</Link>, review the <Link to="/faq" style={{ color: 'var(--link)', textDecoration: 'none', fontWeight: 600 }}>Frequently Asked Questions</Link>, or read our editorial standards in <Link to="/about#team" style={{ color: 'var(--link)', textDecoration: 'none', fontWeight: 600 }}>About Us</Link>.
           </p>
         </header>
 
@@ -306,7 +307,7 @@ export default function BlogIndex({ theme, onToggleTheme }) {
                 transition: 'transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = 'var(--accent)'
+                e.currentTarget.style.borderColor = 'var(--border-2)'
                 e.currentTarget.style.transform = 'translateY(-2px)'
               }}
               onMouseLeave={(e) => {
@@ -330,7 +331,7 @@ export default function BlogIndex({ theme, onToggleTheme }) {
                       fontWeight: 700,
                       textTransform: 'uppercase',
                       letterSpacing: '0.06em',
-                      color: 'var(--accent)',
+                      color: 'var(--ink-2)',
                     }}
                   >
                     {article.category}
@@ -384,7 +385,7 @@ export default function BlogIndex({ theme, onToggleTheme }) {
                 <Link
                   to={`/blog/${article.slug}`}
                   style={{
-                    color: 'var(--accent)',
+                    color: 'var(--ink-2)',
                     textDecoration: 'none',
                     fontWeight: 600,
                     display: 'inline-flex',
@@ -392,7 +393,7 @@ export default function BlogIndex({ theme, onToggleTheme }) {
                     gap: 4,
                   }}
                 >
-                  Read guide →
+                  Read guide <Icon name="arrow-right" size={14} />
                 </Link>
               </div>
             </article>
@@ -430,26 +431,26 @@ export default function BlogIndex({ theme, onToggleTheme }) {
             }}
           >
             <div style={{ padding: '16px', background: 'var(--bg-0)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-1)' }}>
-              <h3 style={{ fontSize: '16px', margin: '0 0 8px', color: 'var(--text-1)' }}>🛡️ Harm Reduction</h3>
+              <h3 style={{ fontSize: '16px', margin: '0 0 8px', color: 'var(--text-1)', display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="shield" size={18} /> Harm Reduction</h3>
               <p style={{ fontSize: '13.5px', color: 'var(--text-2)', lineHeight: 1.6, margin: 0 }}>
                 Practical advice on setting healthy personal boundaries, recognizing digital red flags, and avoiding financial or extortion scams.
               </p>
             </div>
             <div style={{ padding: '16px', background: 'var(--bg-0)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-1)' }}>
-              <h3 style={{ fontSize: '16px', margin: '0 0 8px', color: 'var(--text-1)' }}>🔒 Technical Privacy</h3>
+              <h3 style={{ fontSize: '16px', margin: '0 0 8px', color: 'var(--text-1)', display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="compass" size={18} /> Technical Privacy</h3>
               <p style={{ fontSize: '13.5px', color: 'var(--text-2)', lineHeight: 1.6, margin: 0 }}>
                 Guides to WebRTC media, network privacy, local camera safety, and the technical data retained for abuse prevention.
               </p>
             </div>
             <div style={{ padding: '16px', background: 'var(--bg-0)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-1)' }}>
-              <h3 style={{ fontSize: '16px', margin: '0 0 8px', color: 'var(--text-1)' }}>🤝 Human Connection</h3>
+              <h3 style={{ fontSize: '16px', margin: '0 0 8px', color: 'var(--text-1)', display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="bird" size={18} /> Human Connection</h3>
               <p style={{ fontSize: '13.5px', color: 'var(--text-2)', lineHeight: 1.6, margin: 0 }}>
                 Creative icebreakers, thoughtful listening prompts, and conversational etiquette designed to replace awkward stranger silences with genuine moments.
               </p>
             </div>
           </div>
           <p style={{ color: 'var(--text-3)', fontSize: '13px', lineHeight: 1.6, margin: '20px 0 0' }}>
-            Have a safety question or feedback on our guides? Learn more about our team on our <Link to="/about#team" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>About page</Link>, review our public <Link to="/transparency" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>Transparency Report</Link>, or contact our safety desk directly at support@miloo.chat.
+            Have a safety question or feedback on our guides? Learn more about our team on our <Link to="/about#team" style={{ color: 'var(--link)', textDecoration: 'underline' }}>About page</Link>, review our public <Link to="/transparency" style={{ color: 'var(--link)', textDecoration: 'underline' }}>Transparency Report</Link>, or contact our safety desk directly at support@miloo.chat.
           </p>
         </section>
       </main>

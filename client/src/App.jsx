@@ -1,45 +1,44 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
-import HowItWorks from './pages/HowItWorks'
-import Safety from './pages/Safety'
-import FAQ from './pages/FAQ'
-import About from './pages/About'
-import Contact from './pages/Contact'
-import Privacy from './pages/Privacy'
-import Terms from './pages/Terms'
-import CommunityGuidelines from './pages/CommunityGuidelines'
-import CookiePolicy from './pages/CookiePolicy'
-import Transparency from './pages/Transparency'
-import BlogIndex from './pages/blog/BlogIndex'
-import StaySafeOnline from './pages/blog/StaySafeOnline'
-import SpotScams from './pages/blog/SpotScams'
-import PrivacyVideoChat from './pages/blog/PrivacyVideoChat'
-import ReportBlockAbuse from './pages/blog/ReportBlockAbuse'
-import GoodConversations from './pages/blog/GoodConversations'
-import OnlineHarassment from './pages/blog/OnlineHarassment'
-import OmegleAlternative from './pages/blog/OmegleAlternative'
-import RandomVideoChatIndia from './pages/blog/RandomVideoChatIndia'
-import StrangerChatIndia from './pages/blog/StrangerChatIndia'
-import VideoChatNoSignup from './pages/blog/VideoChatNoSignup'
-import HowWebRTCWorks from './pages/blog/HowWebRTCWorks'
-import HowMilooModerationWorks from './pages/blog/HowMilooModerationWorks'
-import SocialAnxietyAnonymousChat from './pages/blog/SocialAnxietyAnonymousChat'
-import LateNightChatLimits from './pages/blog/LateNightChatLimits'
-import ParentGuideTeensChat from './pages/blog/ParentGuideTeensChat'
-import PublicWifiVideoChat from './pages/blog/PublicWifiVideoChat'
-import VideoCallEtiquette from './pages/blog/VideoCallEtiquette'
-import WhyAnonymityMatters from './pages/blog/WhyAnonymityMatters'
-import PracticeLanguageStrangers from './pages/blog/PracticeLanguageStrangers'
-import VoiceChatWithStrangers from './pages/blog/VoiceChatWithStrangers'
-import NotFound from './pages/NotFound'
+const HowItWorks = lazy(() => import('./pages/HowItWorks'))
+const Safety = lazy(() => import('./pages/Safety'))
+const FAQ = lazy(() => import('./pages/FAQ'))
+const About = lazy(() => import('./pages/About'))
+const Contact = lazy(() => import('./pages/Contact'))
+const Privacy = lazy(() => import('./pages/Privacy'))
+const Terms = lazy(() => import('./pages/Terms'))
+const CommunityGuidelines = lazy(() => import('./pages/CommunityGuidelines'))
+const CookiePolicy = lazy(() => import('./pages/CookiePolicy'))
+const Transparency = lazy(() => import('./pages/Transparency'))
+const BlogIndex = lazy(() => import('./pages/blog/BlogIndex'))
+const StaySafeOnline = lazy(() => import('./pages/blog/StaySafeOnline'))
+const SpotScams = lazy(() => import('./pages/blog/SpotScams'))
+const PrivacyVideoChat = lazy(() => import('./pages/blog/PrivacyVideoChat'))
+const ReportBlockAbuse = lazy(() => import('./pages/blog/ReportBlockAbuse'))
+const GoodConversations = lazy(() => import('./pages/blog/GoodConversations'))
+const OnlineHarassment = lazy(() => import('./pages/blog/OnlineHarassment'))
+const OmegleAlternative = lazy(() => import('./pages/blog/OmegleAlternative'))
+const RandomVideoChatIndia = lazy(() => import('./pages/blog/RandomVideoChatIndia'))
+const StrangerChatIndia = lazy(() => import('./pages/blog/StrangerChatIndia'))
+const VideoChatNoSignup = lazy(() => import('./pages/blog/VideoChatNoSignup'))
+const HowWebRTCWorks = lazy(() => import('./pages/blog/HowWebRTCWorks'))
+const HowMilooModerationWorks = lazy(() => import('./pages/blog/HowMilooModerationWorks'))
+const SocialAnxietyAnonymousChat = lazy(() => import('./pages/blog/SocialAnxietyAnonymousChat'))
+const LateNightChatLimits = lazy(() => import('./pages/blog/LateNightChatLimits'))
+const ParentGuideTeensChat = lazy(() => import('./pages/blog/ParentGuideTeensChat'))
+const PublicWifiVideoChat = lazy(() => import('./pages/blog/PublicWifiVideoChat'))
+const VideoCallEtiquette = lazy(() => import('./pages/blog/VideoCallEtiquette'))
+const WhyAnonymityMatters = lazy(() => import('./pages/blog/WhyAnonymityMatters'))
+const PracticeLanguageStrangers = lazy(() => import('./pages/blog/PracticeLanguageStrangers'))
+const VoiceChatWithStrangers = lazy(() => import('./pages/blog/VoiceChatWithStrangers'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 import AdSenseScript from './components/AdSenseScript'
 import CookieBanner from './components/CookieBanner'
 import AgeGateModal from './components/AgeGateModal'
 import { trackEvent, syncAnalyticsWithRoute, trackPageView, initWebVitals } from './utils/analytics'
 import { AtmosphereProvider, useAtmosphere } from './context/AtmosphereContext'
 import { VIDEO_CHAT_ENABLED, normalizeChatMode } from './config/features'
-import GlobalPaperGrain from './components/watercolor/GlobalPaperGrain'
 
 // Lazy load real-time ChatRoom and AdminModeration to isolate socket.io and WebRTC from public bundle
 const ChatRoom = lazy(() => import('./pages/ChatRoom'))
@@ -71,15 +70,9 @@ export function AppRoutes() {
     }
   }, [location.search])
 
-  const { isNight, timeEngine } = useAtmosphere()
+  const { isNight, cycleMode } = useAtmosphere()
   const theme = isNight ? 'dark' : 'light'
-  const toggleTheme = () => {
-    if (timeEngine.isAuto) {
-      timeEngine.setManualHour(isNight ? 12 : 23)
-    } else {
-      timeEngine.resetToAuto()
-    }
-  }
+  const toggleTheme = cycleMode
 
   useEffect(() => {
     syncAnalyticsWithRoute(location.pathname)
@@ -149,6 +142,7 @@ export function AppRoutes() {
       {/* Global GDPR/AdSense Cookie & Privacy Consent Banner */}
       <CookieBanner />
 
+      <Suspense fallback={<div className="page" style={{ minHeight: '100dvh', background: 'var(--bg)' }} />}>
       <Routes>
         {/* Core Public Pages */}
         <Route
@@ -352,6 +346,7 @@ export function AppRoutes() {
           element={<NotFound theme={theme} onToggleTheme={toggleTheme} />}
         />
       </Routes>
+      </Suspense>
     </>
   )
 }
@@ -360,7 +355,6 @@ export default function App() {
   return (
     <BrowserRouter>
       <AtmosphereProvider>
-        <GlobalPaperGrain />
         <AppRoutes />
       </AtmosphereProvider>
     </BrowserRouter>

@@ -1,4 +1,5 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
+import Icon from '../components/Icon'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import SEOHead from '../components/SEOHead'
@@ -106,7 +107,7 @@ export default function AdminModeration({ theme, onToggleTheme }) {
       <main className="container" style={{ paddingTop: 36, paddingBottom: 64, maxWidth: 1080 }}>
         <header style={{ marginBottom: 32, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
           <div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-2)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>
               Internal Safety Tooling
             </div>
             <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '32px', color: 'var(--text-1)' }}>
@@ -137,7 +138,7 @@ export default function AdminModeration({ theme, onToggleTheme }) {
           </div>
         ) : !isAuthenticated ? (
           <div className="content-card" style={{ maxWidth: 440, margin: '40px auto', textAlign: 'center', padding: '32px 24px' }}>
-            <div style={{ fontSize: 32, marginBottom: 12 }}>🛡️</div>
+            <div className="icon-circle" style={{ margin: '0 auto 14px' }}><Icon name="shield" size={22} /></div>
             <h2 style={{ margin: '0 0 10px', fontSize: 20, fontFamily: 'var(--font-display)', color: 'var(--text-1)' }}>
               Admin Access Required
             </h2>
@@ -165,19 +166,10 @@ export default function AdminModeration({ theme, onToggleTheme }) {
               <button
                 type="submit"
                 disabled={loginLoading || lockoutSec > 0}
-                style={{
-                  padding: '12px',
-                  borderRadius: 'var(--radius-sm)',
-                  border: 'none',
-                  background: lockoutSec > 0 ? 'var(--text-3)' : 'var(--accent)',
-                  color: '#fff',
-                  fontWeight: 600,
-                  fontSize: 14,
-                  cursor: lockoutSec > 0 ? 'not-allowed' : 'pointer',
-                  opacity: loginLoading ? 0.7 : 1,
-                }}
+                className="miloo-btn miloo-btn-primary miloo-btn-md"
+                style={{ width: '100%' }}
               >
-                {loginLoading ? 'Verifying…' : lockoutSec > 0 ? `Locked Out (${lockoutSec}s)` : 'Sign In'}
+                {loginLoading ? 'Verifying' : lockoutSec > 0 ? `Locked Out (${lockoutSec}s)` : 'Sign In'}
               </button>
             </form>
             {loginError && (

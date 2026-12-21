@@ -28,7 +28,7 @@ export default function Terms({ theme, onToggleTheme }) {
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--accent)',
+              color: 'var(--ink-2)',
               marginBottom: 12,
             }}
           >
@@ -60,19 +60,19 @@ export default function Terms({ theme, onToggleTheme }) {
         <article className="content-prose">
           <h2>1. Acceptance of Terms & 18+ Age Requirement</h2>
           <p>
-            Welcome to Miloo (accessible via <a href="https://miloo.chat" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>https://miloo.chat</a>). By accessing, browsing, or using our website, services, and real-time chat features, you agree to be bound by these Terms of Service ("Terms") and our <Link to="/privacy" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>Privacy Policy</Link> and <Link to="/community-guidelines" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>Community Guidelines</Link>. If you do not agree with any part of these Terms, you must immediately discontinue use of the platform.
+            Welcome to Miloo (accessible via <a href="https://miloo.chat" style={{ color: 'var(--link)', textDecoration: 'underline' }}>https://miloo.chat</a>). By accessing, browsing, or using our website, services, and real-time chat features, you agree to be bound by these Terms of Service ("Terms") and our <Link to="/privacy" style={{ color: 'var(--link)', textDecoration: 'underline' }}>Privacy Policy</Link> and <Link to="/community-guidelines" style={{ color: 'var(--link)', textDecoration: 'underline' }}>Community Guidelines</Link>. If you do not agree with any part of these Terms, you must immediately discontinue use of the platform.
           </p>
           <div
             style={{
-              background: 'var(--accent-dim)',
-              border: '1px solid var(--accent)',
+              background: 'var(--surface-1)',
+              border: '1px solid var(--border-2)',
               borderRadius: 'var(--radius-md)',
               padding: '16px 20px',
               margin: '24px 0',
             }}
           >
             <p style={{ margin: 0, fontWeight: 600, color: 'var(--text-1)' }}>
-              🔞 MANDATORY ELIGIBILITY: YOU MUST BE AT LEAST 18 YEARS OF AGE TO USE MILOO.
+              Mandatory eligibility: you must be at least 18 years of age to use Miloo.
             </p>
             <p style={{ margin: '8px 0 0', fontSize: '14px', color: 'var(--text-2)' }}>
               Miloo is an adult-only platform. Individuals under the age of 18 are strictly prohibited from entering chat rooms, using voice features, or interacting with other users. By clicking "Start Chat" or confirming our age prompt, you represent and warrant under penalty of perjury that you are at least 18 years old.
@@ -134,7 +134,7 @@ export default function Terms({ theme, onToggleTheme }) {
           <ul>
             <li><strong>Officer Name:</strong> {GRIEVANCE_OFFICER.name}</li>
             <li><strong>Designation:</strong> {GRIEVANCE_OFFICER.designation}</li>
-            <li><strong>Grievance Email:</strong> <a href={`mailto:${GRIEVANCE_OFFICER.email}`} style={{ color: 'var(--accent)', textDecoration: 'underline' }}>{GRIEVANCE_OFFICER.email}</a></li>
+            <li><strong>Grievance Email:</strong> <a href={`mailto:${GRIEVANCE_OFFICER.email}`} style={{ color: 'var(--link)', textDecoration: 'underline' }}>{GRIEVANCE_OFFICER.email}</a></li>
             <li><strong>Postal Address:</strong> {GRIEVANCE_OFFICER.address}</li>
             <li><strong>Statutory Timelines:</strong> Acknowledgment within {GRIEVANCE_OFFICER.acknowledgementTime}; resolution within {GRIEVANCE_OFFICER.resolutionTime} of receipt.</li>
           </ul>
@@ -144,8 +144,8 @@ export default function Terms({ theme, onToggleTheme }) {
             If you have questions regarding these Terms of Service, please reach out to us:
           </p>
           <p>
-            <strong>Support Desk:</strong> <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--accent)', textDecoration: 'underline' }}>{SUPPORT_EMAIL}</a><br />
-            <strong>Contact Page:</strong> <Link to="/contact" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>https://miloo.chat/contact</Link>
+            <strong>Support Desk:</strong> <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--link)', textDecoration: 'underline' }}>{SUPPORT_EMAIL}</a><br />
+            <strong>Contact Page:</strong> <Link to="/contact" style={{ color: 'var(--link)', textDecoration: 'underline' }}>https://miloo.chat/contact</Link>
           </p>
         </article>
       </main>

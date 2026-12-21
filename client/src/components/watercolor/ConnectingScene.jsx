@@ -159,8 +159,6 @@ export default function ConnectingScene({
           y={bird1Pos.y}
           scale={bird1Pos.scale}
           color={inkColor}
-          isFlying={stage === 'searching' || stage === 'meeting'}
-          pose={stage === 'matched' ? 'plumpTailUp' : 'upright'}
         />
 
         {/* Bird 2 (Stranger Bird) */}
@@ -171,8 +169,6 @@ export default function ConnectingScene({
             y={bird2Pos.y}
             scale={bird2Pos.scale}
             color={inkColor}
-            isFlying={stage === 'meeting'}
-            pose={stage === 'matched' ? 'lookingBack' : 'tilted'}
           />
         )}
 
@@ -182,7 +178,7 @@ export default function ConnectingScene({
             {/* Soft watercolor heart */}
             <path
               d="M 0 0 C -5 -7 -12 -3 -10 3 C -8 8 0 13 0 15 C 0 13 8 8 10 3 C 12 -3 5 -7 0 0 Z"
-              fill={isNight ? '#f28b74' : '#d95236'}
+              fill="var(--ink)"
               opacity={0.88}
               filter="url(#watercolor-soft)"
               className="ink-heart-bloom-path"
@@ -259,7 +255,7 @@ export default function ConnectingScene({
                 fontSize: '13px',
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
-                color: 'var(--accent)',
+                color: 'var(--ink)',
                 fontWeight: 600,
               }}
             >
@@ -310,18 +306,17 @@ export default function ConnectingScene({
                   minHeight: '48px',
                   padding: '12px 24px',
                   borderRadius: '999px',
-                  background: 'var(--accent)',
-                  color: '#ffffff',
-                  border: 'none',
-                  fontFamily: 'var(--font-serif)',
-                  fontSize: '16px',
+                  background: 'var(--btn-primary-bg)',
+                  color: 'var(--btn-primary-text)',
+                  border: '1px solid transparent',
+                  fontFamily: 'var(--font-body)',
+                  fontSize: 'var(--fs-button)',
                   fontWeight: 600,
                   cursor: 'pointer',
-                  boxShadow: '0 4px 14px rgba(217, 82, 54, 0.35)',
-                  transition: 'transform 0.15s ease, filter 0.15s ease',
+                  transition: 'transform var(--motion-dur) var(--motion-ease), box-shadow var(--motion-dur) var(--motion-ease)',
                 }}
               >
-                Enter {mode === 'video' ? 'Video' : mode === 'voice' ? 'Voice' : 'Text'} Chat →
+                Enter {mode === 'video' ? 'Video' : mode === 'voice' ? 'Voice' : 'Text'} Chat
               </button>
 
               {/* Skip / Next stranger button */}
@@ -334,13 +329,13 @@ export default function ConnectingScene({
                   padding: '12px 20px',
                   borderRadius: '999px',
                   background: 'transparent',
-                  border: `1.5px solid ${cardBorder}`,
+                  border: '1.5px solid var(--text-2)',
                   color: inkColor,
-                  fontFamily: 'var(--font-serif)',
-                  fontSize: '15px',
-                  fontWeight: 500,
+                  fontFamily: 'var(--font-body)',
+                  fontSize: 'var(--fs-button)',
+                  fontWeight: 600,
                   cursor: 'pointer',
-                  transition: 'background 0.15s ease',
+                  transition: 'transform var(--motion-dur) var(--motion-ease), box-shadow var(--motion-dur) var(--motion-ease)',
                 }}
               >
                 Skip / Next stranger

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Icon from '../components/Icon'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import SEOHead from '../components/SEOHead'
@@ -27,7 +28,7 @@ export default function Safety({ theme, onToggleTheme }) {
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--accent)',
+              color: 'var(--ink-2)',
               marginBottom: 12,
             }}
           >
@@ -139,15 +140,15 @@ export default function Safety({ theme, onToggleTheme }) {
           <ul>
             <li><strong>Crisis Text Line:</strong> Text HOME to 741741 (Free, 24/7 crisis support in the US, UK, and Canada).</li>
             <li><strong>Cyber Civil Rights Initiative (CCRI):</strong> Helpline for victims of nonconsensual intimate imagery: 844-878-2274.</li>
-            <li><strong>National Center for Missing & Exploited Children (NCMEC):</strong> CyberTipline at 1-800-843-5678 or report online at <a href="https://report.cybertip.org" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>report.cybertip.org</a>.</li>
-            <li><strong>International Resources:</strong> Find helplines in your country at <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>findahelpline.com</a>.</li>
+            <li><strong>National Center for Missing & Exploited Children (NCMEC):</strong> CyberTipline at 1-800-843-5678 or report online at <a href="https://report.cybertip.org" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--link)', textDecoration: 'underline' }}>report.cybertip.org</a>.</li>
+            <li><strong>International Resources:</strong> Find helplines in your country at <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--link)', textDecoration: 'underline' }}>findahelpline.com</a>.</li>
           </ul>
         </article>
 
         {/* Action Card */}
         <div className="content-card" style={{ marginTop: 48 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-            <span style={{ fontSize: '24px' }}>🛡️</span>
+            <span className="icon-circle"><Icon name="shield" size={20} /></span>
             <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '20px', color: 'var(--text-1)' }}>
               Need to report an urgent incident to our team?
             </h3>
@@ -157,19 +158,10 @@ export default function Safety({ theme, onToggleTheme }) {
           </p>
           <Link
             to="/contact"
-            style={{
-              display: 'inline-block',
-              padding: '10px 22px',
-              borderRadius: 'var(--radius-pill)',
-              background: 'var(--surface-2)',
-              border: '1px solid var(--border-2)',
-              color: 'var(--text-1)',
-              fontSize: '14px',
-              fontWeight: 600,
-              textDecoration: 'none',
-            }}
+            className="miloo-btn miloo-btn-secondary miloo-btn-md"
           >
-            Contact Safety Team →
+            <span>Contact Safety Team</span>
+            <Icon name="arrow-right" size={17} />
           </Link>
         </div>
       </main>

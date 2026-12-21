@@ -1,3 +1,4 @@
+import Icon from './Icon'
 import { useState, useEffect } from 'react'
 
 export default function PWAInstallCard({ onDismiss }) {
@@ -77,8 +78,8 @@ export default function PWAInstallCard({ onDismiss }) {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <div style={{ fontSize: 28 }} aria-hidden="true">
-          🕊️
+        <div className="icon-circle" aria-hidden="true">
+          <Icon name="bird" size={20} />
         </div>
         <div>
           <div
@@ -105,32 +106,15 @@ export default function PWAInstallCard({ onDismiss }) {
         <button
           type="button"
           onClick={handleInstall}
-          style={{
-            flex: 1,
-            padding: '9px 16px',
-            borderRadius: 'var(--radius-pill)',
-            border: 'none',
-            background: 'var(--accent)',
-            color: '#fff',
-            fontSize: 13.5,
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
+          className="miloo-btn miloo-btn-primary miloo-btn-sm"
+          style={{ flex: 1 }}
         >
           Perch App
         </button>
         <button
           type="button"
           onClick={handleClose}
-          style={{
-            padding: '9px 16px',
-            borderRadius: 'var(--radius-pill)',
-            border: '1px solid var(--border-1)',
-            background: 'transparent',
-            color: 'var(--text-2)',
-            fontSize: 13.5,
-            cursor: 'pointer',
-          }}
+          className="miloo-btn miloo-btn-secondary miloo-btn-sm"
         >
           Maybe later
         </button>

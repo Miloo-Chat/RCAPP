@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { trackEvent } from '../utils/analytics'
 
 const REASONS = [
-  { id: 'harassment', label: 'Harassment or Bullying', desc: 'Targeted insults, offensive slurs, or aggressive behavior' },
-  { id: 'nudity', label: 'Nudity or Sexual Misconduct', desc: 'Genital exposure, masturbation, or sexually explicit content' },
-  { id: 'spam', label: 'Spam, Ads, or Bot Behavior', desc: 'Automated messages, repetitive links, or commercial promotion' },
-  { id: 'threats', label: 'Threats or Violence', desc: 'Threats of physical harm, doxxing, or blackmail' },
-  { id: 'scam', label: 'Scam or Fraud', desc: 'Emergency money requests, fake investment bots, or phishing' },
-  { id: 'other', label: 'Other Violation', desc: 'Other behavior violating community guidelines' },
+  { id: 'harassment', label: 'Harassment or bullying', desc: 'Targeted insults, slurs or aggressive behavior' },
+  { id: 'nudity', label: 'Nudity or sexual content', desc: 'Explicit images, video or unwanted sexual messages' },
+  { id: 'spam', label: 'Spam, ads or bots', desc: 'Automated messages, repeated links or promotions' },
+  { id: 'threats', label: 'Threats or violence', desc: 'Threats of harm, sharing private info or blackmail' },
+  { id: 'scam', label: 'Scam or fraud', desc: 'Money requests, fake offers or phishing links' },
+  { id: 'other', label: 'Something else', desc: 'Other behavior against our community guidelines' },
 ]
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL || ''
@@ -44,12 +44,12 @@ export default function ReportModal({ isOpen, onClose, reportedUser, onBlockAndN
       })
 
       if (!res.ok) {
-        throw new Error('Failed to submit report. Please try again.')
+        throw new Error("Couldn't send the report. Try again.")
       }
 
       setSubmitted(true)
     } catch (err) {
-      setError(err.message || 'Error submitting report.')
+      setError(err.message || "Couldn't send the report. Try again.")
     } finally {
       setSubmitting(false)
     }
@@ -98,12 +98,9 @@ export default function ReportModal({ isOpen, onClose, reportedUser, onBlockAndN
       >
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontSize: 22 }}>🚩</span>
-            <h3 id="report-modal-title" style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 20, color: 'var(--text-1)' }}>
-              Report Abusive User
-            </h3>
-          </div>
+          <h3 id="report-modal-title" style={{ margin: 0, fontFamily: 'var(--font-sans)', fontSize: 22, fontWeight: 500, color: 'var(--text)' }}>
+            Report this person
+          </h3>
           <button
             type="button"
             onClick={handleReset}
@@ -111,40 +108,51 @@ export default function ReportModal({ isOpen, onClose, reportedUser, onBlockAndN
             style={{
               background: 'transparent',
               border: 'none',
-              color: 'var(--text-3)',
+              color: 'var(--text-2)',
               cursor: 'pointer',
-              fontSize: 20,
-              padding: 4,
+              minWidth: 44,
+              minHeight: 44,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
-            ✕
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
           </button>
         </div>
 
         {submitted ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16, textAlign: 'center', padding: '16px 0' }}>
-            <div style={{ fontSize: 36, color: 'var(--success)' }}>✓</div>
-            <h4 style={{ margin: 0, fontSize: 18, color: 'var(--text-1)' }}>
-              Report Successfully Submitted
+            <div style={{ display: 'flex', justifyContent: 'center', color: 'var(--text)' }}>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" />
+              </svg>
+            </div>
+            <h4 style={{ margin: 0, fontSize: 18, fontFamily: 'var(--font-sans)', color: 'var(--text)' }}>
+              Report sent
             </h4>
             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: 'var(--text-2)' }}>
-              Thank you for keeping Miloo safe. Our moderation team has logged this incident. Would you like to block this user and move to the next person?
+              Thanks for letting us know. We've logged it. Want to block them and meet someone new?
             </p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginTop: 8 }}>
               <button
                 type="button"
                 onClick={handleReset}
                 style={{
-                  padding: '10px 18px',
+                  minHeight: 48,
+                  padding: '0 20px',
                   borderRadius: 'var(--radius-pill)',
-                  border: '1px solid var(--border-1)',
-                  background: 'var(--surface-1)',
-                  color: 'var(--text-2)',
+                  border: '1px solid var(--border)',
+                  background: 'transparent',
+                  color: 'var(--text)',
                   fontSize: 14,
+                  fontWeight: 500,
                   cursor: 'pointer',
                 }}
               >
-                Close Window
+                Close
               </button>
               {onBlockAndNext && (
                 <button
@@ -154,17 +162,18 @@ export default function ReportModal({ isOpen, onClose, reportedUser, onBlockAndN
                     onBlockAndNext()
                   }}
                   style={{
-                    padding: '10px 22px',
+                    minHeight: 48,
+                    padding: '0 22px',
                     borderRadius: 'var(--radius-pill)',
                     border: 'none',
-                    background: 'var(--danger)',
-                    color: '#ffffff',
+                    background: 'var(--btn-primary-bg)',
+                    color: 'var(--btn-primary-text)',
                     fontSize: 14,
-                    fontWeight: 600,
+                    fontWeight: 500,
                     cursor: 'pointer',
                   }}
                 >
-                  Block User & Skip to Next →
+                  Block and find someone new
                 </button>
               )}
             </div>
@@ -172,7 +181,7 @@ export default function ReportModal({ isOpen, onClose, reportedUser, onBlockAndN
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <p style={{ margin: 0, fontSize: 14, color: 'var(--text-2)', lineHeight: 1.5 }}>
-              Select the reason for reporting this partner. Reports are reviewed to apply warnings, suspensions, and permanent bans.
+              Pick a reason for this report. Reports help us review abuse and enforce our guidelines.
             </p>
 
             {error && (
@@ -202,8 +211,8 @@ export default function ReportModal({ isOpen, onClose, reportedUser, onBlockAndN
                       gap: 12,
                       padding: '10px 12px',
                       borderRadius: 'var(--radius-md)',
-                      background: isSelected ? 'var(--accent-dim)' : 'var(--surface-1)',
-                      border: `1px solid ${isSelected ? 'var(--accent)' : 'var(--border-1)'}`,
+                      background: isSelected ? 'var(--surface-2)' : 'var(--surface-1)',
+                      border: `1px solid ${isSelected ? 'var(--ink)' : 'var(--border-1)'}`,
                       cursor: 'pointer',
                       transition: 'all 150ms ease',
                     }}
@@ -214,10 +223,10 @@ export default function ReportModal({ isOpen, onClose, reportedUser, onBlockAndN
                       value={r.id}
                       checked={isSelected}
                       onChange={() => setSelectedReason(r.id)}
-                      style={{ marginTop: 3, accentColor: 'var(--accent)' }}
+                      style={{ marginTop: 3, accentColor: 'var(--ink)' }}
                     />
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-1)' }}>{r.label}</span>
+                      <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-1)' }}>{r.label}</span>
                       <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{r.desc}</span>
                     </div>
                   </label>
@@ -228,14 +237,14 @@ export default function ReportModal({ isOpen, onClose, reportedUser, onBlockAndN
             <div>
               <label
                 htmlFor="report-notes"
-                style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-2)', marginBottom: 6 }}
+                style={{ display: 'block', fontSize: 13, fontWeight: 500, color: 'var(--text-2)', marginBottom: 6 }}
               >
-                Additional Details (Optional)
+                Extra details (optional)
               </label>
               <textarea
                 id="report-notes"
                 rows={3}
-                placeholder="Briefly describe what happened..."
+                placeholder="What happened"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 style={{
@@ -273,18 +282,19 @@ export default function ReportModal({ isOpen, onClose, reportedUser, onBlockAndN
                 type="submit"
                 disabled={submitting}
                 style={{
-                  padding: '10px 22px',
+                  padding: '0 22px',
+                  minHeight: 48,
                   borderRadius: 'var(--radius-pill)',
                   border: 'none',
-                  background: 'var(--danger)',
-                  color: '#ffffff',
+                  background: 'var(--btn-primary-bg)',
+                  color: 'var(--btn-primary-text)',
                   fontSize: 14,
-                  fontWeight: 600,
+                  fontWeight: 500,
                   cursor: 'pointer',
                   opacity: submitting ? 0.6 : 1,
                 }}
               >
-                {submitting ? 'Submitting...' : 'Submit Report'}
+                {submitting ? 'Sending' : 'Send report'}
               </button>
             </div>
           </form>

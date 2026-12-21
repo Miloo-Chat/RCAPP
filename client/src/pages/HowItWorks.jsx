@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Icon from '../components/Icon'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import SEOHead from '../components/SEOHead'
@@ -58,7 +59,7 @@ export default function HowItWorks({ theme, onToggleTheme }) {
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--accent)',
+              color: 'var(--ink-2)',
               marginBottom: 12,
             }}
           >
@@ -181,19 +182,10 @@ export default function HowItWorks({ theme, onToggleTheme }) {
           </p>
           <Link
             to="/"
-            style={{
-              display: 'inline-block',
-              padding: '12px 28px',
-              borderRadius: 'var(--radius-pill)',
-              background: 'var(--accent)',
-              color: 'var(--accent-text, #ffffff)',
-              fontSize: '15px',
-              fontWeight: 600,
-              textDecoration: 'none',
-              boxShadow: 'var(--shadow-sm)',
-            }}
+            className="miloo-btn miloo-btn-primary miloo-btn-md"
           >
-            Go to Homepage & Start Chat →
+            <span>Go to Homepage and Start Chat</span>
+            <Icon name="arrow-right" size={17} />
           </Link>
         </div>
       </main>
