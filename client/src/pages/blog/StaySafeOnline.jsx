@@ -5,7 +5,7 @@ export default function StaySafeOnline({ theme, onToggleTheme }) {
   const tableOfContents = [
     { id: 'firewalls', label: 'What Should You Never Share With a Stranger?' },
     { id: 'migration-push', label: 'Should You Move to WhatsApp or Snapchat?' },
-    { id: 'webcam-awareness', label: 'What Can Your Webcam Give Away?' },
+    { id: 'voice-awareness', label: 'What Can Your Voice and Surroundings Give Away?' },
     { id: 'coercion-tactics', label: 'How Do You Recognize Manipulation?' },
     { id: 'moderation-tools', label: 'Use Built-in Moderation & Reporting' },
   ]
@@ -18,12 +18,6 @@ export default function StaySafeOnline({ theme, onToggleTheme }) {
       readTime: '6 min read',
     },
     {
-      url: '/blog/protecting-privacy-in-video-chat',
-      title: 'Protecting Your Privacy in Video Chat: The Essential Checklist',
-      blurb: 'Actionable steps to secure your webcam background, lighting, and WebRTC network.',
-      readTime: '5 min read',
-    },
-    {
       url: '/blog/what-to-do-if-someone-harasses-you-online',
       title: 'What to Do If Someone Harasses You Online: Action Steps',
       blurb: 'Immediate steps for evidence preservation, reporting offenders, and support hotlines.',
@@ -34,11 +28,11 @@ export default function StaySafeOnline({ theme, onToggleTheme }) {
   return (
     <ArticleLayout
       title="How to Stay Safe Talking to Strangers Online: The Complete Modern Guide"
-      description="Practical ways to protect your personal identity, identify manipulation, set firm boundaries, and stay safe when chatting with strangers on video and text."
+      description="Practical ways to protect your personal identity, identify manipulation, set firm boundaries, and stay safe when chatting with strangers on voice and text."
       url="https://miloo.chat/blog/stay-safe-talking-to-strangers-online"
       category="Digital Safety & Privacy"
       datePublished="2026-09-01"
-      dateModified="2026-11-12"
+      dateModified="2026-12-21"
       readTime="7 min read"
       tableOfContents={tableOfContents}
       relatedArticles={relatedArticles}
@@ -47,7 +41,7 @@ export default function StaySafeOnline({ theme, onToggleTheme }) {
       onToggleTheme={onToggleTheme}
     >
       <p id="short-answer">
-        <strong>Short answer:</strong> To stay safe talking to strangers online, never share identifying details such as your real name, exact location, school or workplace. Keep the conversation on the platform instead of moving to another app, check what your webcam shows behind you, and skip, report or block anyone who pressures you. You can end any Miloo chat instantly.
+        <strong>Short answer:</strong> To stay safe talking to strangers online, never share identifying details such as your real name, exact location, school or workplace. Keep the conversation on the platform instead of moving to another app, keep background noise and surroundings from giving away where you are, and skip, report or block anyone who pressures you. You can end any Miloo chat instantly.
       </p>
       <p>
         Online conversations can introduce you to people outside your usual circles. They can also expose you to impersonation, scams, or abuse, so keep personal details private and leave when an interaction feels unsafe.
@@ -82,20 +76,21 @@ export default function StaySafeOnline({ theme, onToggleTheme }) {
 
       <h3>How Miloo helps, and where your own judgment matters</h3>
       <p>
-        Miloo is for adults aged 18 and over. Before you are matched, a human-verification step helps keep automated bots out, and limits on rapid reconnecting make it harder to harass people by skipping and returning. On video, automated detection looks for explicit content, and the Report and Block buttons are always within reach. You can also skip or leave any conversation at any time without explaining why.
+        Miloo is for adults aged 18 and over. Before you are matched, a human-verification step helps keep automated bots out, and limits on rapid reconnecting make it harder to harass people by skipping and returning. The Report and Block buttons are always within reach. You can also skip or leave any conversation at any time without explaining why.
       </p>
       <p>
-        No system catches everything, so your habits still matter. Also keep in mind that, as with most video chat tools built on WebRTC, a direct connection between devices can expose network details such as an IP address to the other person. If that worries you, prefer text chat or use a trusted VPN. Read more about how it works in our <Link to="/how-it-works">How it works</Link> guide.
+        No system catches everything, so your habits still matter. Also keep in mind that, as with most voice chat tools built on WebRTC, a direct connection between devices can expose network details such as an IP address to the other person. If that worries you, prefer text chat or use a trusted VPN. Read more about how it works in our <Link to="/how-it-works">How it works</Link> guide.
       </p>
 
-      <h2 id="webcam-awareness">3. What Can Your Webcam Give Away?</h2>
+      <h2 id="voice-awareness">3. What Can Your Voice and Surroundings Give Away?</h2>
       <p>
-        When utilizing live video chat, remember that your camera reveals your surroundings. A quick environmental audit before starting can prevent unintended disclosures:
+        Voice chat on Miloo is audio only, with no camera. Even so, a call carries more than the words you say. A few habits keep small details from adding up:
       </p>
       <ul>
-        <li><strong>Background Documents:</strong> Remove framed diplomas, work badges, courier deliveries showing your home address, and mail lying on tables. See our full <Link to="/blog/protecting-privacy-in-video-chat">video chat privacy checklist</Link>.</li>
-        <li><strong>Windows and Balconies:</strong> If you are near a window during daylight, distinct street signs, storefronts, or architectural landmarks might give away your precise location. Angle your camera toward a neutral, solid wall.</li>
-        <li><strong>Attire and Decorum:</strong> Treat video chat as you would standing in a public coffee shop. Never undress, reveal intimate areas, or allow anyone to pressure you into private performances.</li>
+        <li><strong>Background sounds:</strong> Station announcements, a distinctive street, a school bell, or a family member calling your name can hint at where you are or who you live with. Take the call somewhere quiet.</li>
+        <li><strong>Details you say out loud:</strong> People tend to say more aloud than they would type. Avoid your full name, school, workplace, neighbourhood, or other people&apos;s names.</li>
+        <li><strong>Your voice itself:</strong> Accent, language and a few phrases can be recognizable to people who know you. If that worries you, text chat gives you more distance.</li>
+        <li><strong>Pressure to move elsewhere:</strong> If someone asks you to continue on another app or to share a number, that is your cue to skip, report or block.</li>
       </ul>
 
       <h2 id="coercion-tactics">4. How Do You Recognize Manipulation and Coercion?</h2>
@@ -121,7 +116,7 @@ export default function StaySafeOnline({ theme, onToggleTheme }) {
 
       <h2>Conclusion</h2>
       <p>
-        Serendipitous online conversations can be wonderful, entertaining, and educational. By keeping your personal information confidential, watching for off-platform red flags, securing your webcam space, and utilizing safety tools, you can enjoy the spontaneity of Miloo with far more confidence. No tool makes any stranger chat risk-free, so trust your instincts and leave any conversation that feels wrong.
+        Serendipitous online conversations can be wonderful, entertaining, and educational. By keeping your personal information confidential, watching for off-platform red flags, keeping your surroundings private, and utilizing safety tools, you can enjoy the spontaneity of Miloo with far more confidence. No tool makes any stranger chat risk-free, so trust your instincts and leave any conversation that feels wrong.
       </p>
     </ArticleLayout>
   )

@@ -13,12 +13,6 @@ export default function HowWebRTCWorks({ theme, onToggleTheme }) {
 
   const relatedArticles = [
     {
-      url: '/blog/protecting-privacy-in-video-chat',
-      title: 'Protecting Your Privacy in Video Chat: A Practical Checklist',
-      blurb: 'Secure your webcam space and understand what peers can and cannot see.',
-      readTime: '5 min read',
-    },
-    {
       url: '/blog/how-miloo-moderation-works',
       title: 'How Moderation Works on Miloo: Reports, Blocks and Detection',
       blurb: 'A look at the safety systems that run alongside every conversation.',

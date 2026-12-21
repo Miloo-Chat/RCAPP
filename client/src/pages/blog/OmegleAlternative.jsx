@@ -12,12 +12,6 @@ export default function OmegleAlternative({ theme, onToggleTheme }) {
 
   const relatedArticles = [
     {
-      url: '/blog/protecting-privacy-in-video-chat',
-      title: 'Protecting Your Privacy in Video Chat: The Essential Checklist',
-      blurb: 'Webcam setup, background checks, and audio privacy tips.',
-      readTime: '5 min read',
-    },
-    {
       url: '/blog/stay-safe-talking-to-strangers-online',
       title: 'How to Stay Safe Talking to Strangers Online: The Complete Modern Guide',
       blurb: 'Information firewalls, off-platform migration warnings, and setting boundaries.',
@@ -47,7 +41,7 @@ export default function OmegleAlternative({ theme, onToggleTheme }) {
       onToggleTheme={onToggleTheme}
     >
       <p>
-        Omegle closed in 2023. If you are considering another stranger chat service, examine its age policy, privacy information, moderation tools, and costs. Miloo offers free text and video chat without accounts, but no service can guarantee that every visitor is genuine or every interaction is safe.
+        Omegle closed in 2023. If you are considering another stranger chat service, examine its age policy, privacy information, moderation tools, and costs. Miloo offers free text and voice chat without accounts, but no service can guarantee that every visitor is genuine or every interaction is safe.
       </p>
       <p>
         This guide explains features and tradeoffs to consider. Before starting, read our <Link to="/safety">Safety Center</Link> and <Link to="/community-guidelines">Community Guidelines</Link>.
@@ -74,7 +68,7 @@ export default function OmegleAlternative({ theme, onToggleTheme }) {
 
       <h2 id="security-standards">3. Modern WebRTC Security Standards</h2>
       <p>
-        Under the hood, Miloo uses modern WebRTC (Web Real-Time Communication) to deliver end-to-end encrypted audio and video directly between participants. Our signaling servers merely broker the initial peer handshake and never touch decrypted media frames. Read our <Link to="/faq">FAQ</Link> for technical insights.
+        Under the hood, Miloo uses modern WebRTC (Web Real-Time Communication) to deliver encrypted audio directly between participants. Our signaling servers merely broker the initial peer handshake and never touch decrypted media frames. Read our <Link to="/faq">FAQ</Link> for technical insights.
       </p>
 
       <h2 id="comparison-guide">4. Feature Comparison Matrix</h2>
@@ -89,7 +83,7 @@ export default function OmegleAlternative({ theme, onToggleTheme }) {
 
       <h2 id="getting-started">5. Starting Your First Conversation</h2>
       <p>
-        Ready to connect? Visit <Link to="/">miloo.chat</Link>, choose between Text Chat and Video Chat, and greet your new match with warmth and curiosity. For creative icebreakers, check out our <Link to="/blog/tips-for-starting-good-conversation-with-stranger">10 tips for starting great conversations</Link>.
+        Ready to connect? Visit <Link to="/">miloo.chat</Link>, choose between Text Chat and Voice Chat, and greet your new match with warmth and curiosity. For creative icebreakers, check out our <Link to="/blog/tips-for-starting-good-conversation-with-stranger">10 tips for starting great conversations</Link>.
       </p>
     </ArticleLayout>
   )

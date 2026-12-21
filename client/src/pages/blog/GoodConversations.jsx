@@ -18,12 +18,6 @@ export default function GoodConversations({ theme, onToggleTheme }) {
       readTime: '7 min read',
     },
     {
-      url: '/blog/protecting-privacy-in-video-chat',
-      title: 'Protecting Your Privacy in Video Chat: The Essential Checklist',
-      blurb: 'Webcam setup, background checks, and audio privacy tips.',
-      readTime: '5 min read',
-    },
-    {
       url: '/blog/how-to-report-and-block-abusive-users',
       title: 'How to Report and Block Abusive Users on Miloo',
       blurb: 'Reviewing our report desk, immediate blocklists, and safety bans.',

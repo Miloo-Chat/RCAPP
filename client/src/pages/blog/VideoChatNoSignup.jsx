@@ -18,12 +18,6 @@ export default function VideoChatNoSignup({ theme, onToggleTheme }) {
       readTime: '6 min read',
     },
     {
-      url: '/blog/protecting-privacy-in-video-chat',
-      title: 'Protecting Your Privacy in Video Chat: The Essential Checklist',
-      blurb: 'Webcam setup, background checks, and audio privacy tips.',
-      readTime: '5 min read',
-    },
-    {
       url: '/blog/stay-safe-talking-to-strangers-online',
       title: 'How to Stay Safe Talking to Strangers Online: The Complete Modern Guide',
       blurb: 'Information firewalls, off-platform migration warnings, and setting boundaries.',

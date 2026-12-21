@@ -6,7 +6,6 @@ export default function HowMilooModerationWorks({ theme, onToggleTheme }) {
     { id: 'layers', label: 'Safety in Layers' },
     { id: 'verification', label: 'Verification Before You Chat' },
     { id: 'rate-limits', label: 'Limits That Slow Down Abuse' },
-    { id: 'detection', label: 'Automated Detection During Video' },
     { id: 'reports', label: 'Reports and Blocks' },
     { id: 'bans', label: 'Enforcement and Bans' },
     { id: 'your-role', label: 'What You Can Do' },
@@ -20,12 +19,6 @@ export default function HowMilooModerationWorks({ theme, onToggleTheme }) {
       readTime: '5 min read',
     },
     {
-      url: '/blog/how-webrtc-video-chat-works',
-      title: 'How WebRTC Works: Peer-to-Peer Video Chat Explained',
-      blurb: 'The technology that connects two browsers directly.',
-      readTime: '6 min read',
-    },
-    {
       url: '/blog/what-to-do-if-someone-harasses-you-online',
       title: 'What to Do If Someone Harasses You Online',
       blurb: 'An action plan for evidence, reporting and support.',
@@ -35,12 +28,12 @@ export default function HowMilooModerationWorks({ theme, onToggleTheme }) {
 
   return (
     <ArticleLayout
-      title="How Moderation Works on Miloo: Reports, Blocks and Automated Detection"
-      description="A transparent look at the safety layers on Miloo: verification, rate limits, automated detection during video chat, user reports and blocks, and how enforcement works."
+      title="How Moderation Works on Miloo: Reports, Blocks and Enforcement"
+      description="A transparent look at the safety layers on Miloo: verification, rate limits, user reports and blocks, and how enforcement works."
       url="https://miloo.chat/blog/how-miloo-moderation-works"
       category="Platform Trust"
       datePublished="2026-11-07"
-      dateModified="2026-11-07"
+      dateModified="2026-12-21"
       readTime="6 min read"
       tableOfContents={tableOfContents}
       relatedArticles={relatedArticles}
@@ -70,11 +63,6 @@ export default function HowMilooModerationWorks({ theme, onToggleTheme }) {
         Abusive behavior is often repetitive: connecting again and again, or skipping through people at high speed to find targets. Miloo limits how many connection attempts can come from a single network in a short window. Ordinary use is not affected, but bursts of rapid, scripted connections are slowed down or refused.
       </p>
 
-      <h2 id="detection">Automated Detection During Video</h2>
-      <p>
-        In video chat, automated detection runs in the browser to help identify clearly inappropriate imagery on a video feed. Because the check runs on the device rather than sending your video to a third-party service, it fits the same privacy-first approach as the rest of the platform. Automated tools can make mistakes in both directions, which is why they are paired with human-driven reporting instead of being the only line of defense.
-      </p>
-
       <h2 id="reports">Reports and Blocks</h2>
       <p>
         Every chat includes a Report button and a Block button, and they do different jobs. Block ends your contact with that person right away. Report sends a record of the problem to the moderation team so that it can be reviewed, and repeated problems can be acted on.
@@ -100,7 +88,7 @@ export default function HowMilooModerationWorks({ theme, onToggleTheme }) {
 
       <h2>Conclusion</h2>
       <p>
-        Moderation on Miloo is a combination of verification, limits, automated detection, user reports and enforcement, each covering a different gap. Together they cannot promise a perfect experience, but they make it harder to misuse the platform and easier to protect yourself when something goes wrong.
+        Moderation on Miloo is a combination of verification, limits, user reports and enforcement, each covering a different gap. Together they cannot promise a perfect experience, but they make it harder to misuse the platform and easier to protect yourself when something goes wrong.
       </p>
     </ArticleLayout>
   )

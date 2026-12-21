@@ -267,7 +267,7 @@ export default function BlogIndex({ theme, onToggleTheme }) {
               margin: 0,
             }}
           >
-            Insights on staying safe, spotting scams, protecting webcam privacy, and building meaningful conversations with strangers on the modern web.
+            Insights on staying safe, spotting scams, protecting your privacy, and building meaningful conversations with strangers on the modern web.
           </p>
           <p
             style={{
@@ -438,7 +438,7 @@ export default function BlogIndex({ theme, onToggleTheme }) {
             <div style={{ padding: '16px', background: 'var(--bg-0)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-1)' }}>
               <h3 style={{ fontSize: '16px', margin: '0 0 8px', color: 'var(--text-1)' }}>🔒 Technical Privacy</h3>
               <p style={{ fontSize: '13.5px', color: 'var(--text-2)', lineHeight: 1.6, margin: 0 }}>
-                Guides to WebRTC media, network privacy, local camera safety, and the technical data retained for abuse prevention.
+                Guides to WebRTC media, network privacy, microphone and connection safety, and the technical data retained for abuse prevention.
               </p>
             </div>
             <div style={{ padding: '16px', background: 'var(--bg-0)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-1)' }}>
