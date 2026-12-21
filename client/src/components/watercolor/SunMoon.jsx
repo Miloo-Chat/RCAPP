@@ -15,6 +15,9 @@
 export default function SunMoon({
   atmosphere,
   isBloomActive = false,
+  viewBox = '0 0 1440 450',
+  svgWidth = 1440,
+  svgHeight = 450,
 }) {
   const {
     sunOpacity = 1,
@@ -47,9 +50,12 @@ export default function SunMoon({
       }}
     >
       <svg
-        viewBox="0 0 1440 450"
+        viewBox={viewBox}
+        width={svgWidth}
+        height={svgHeight}
         preserveAspectRatio="xMidYMid meet"
         style={{
+          display: 'block',
           width: '100%',
           height: '100%',
           overflow: 'visible',

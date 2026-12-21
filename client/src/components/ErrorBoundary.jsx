@@ -30,19 +30,11 @@ class ErrorBoundary extends Component {
             color: 'white',
           }}
         >
-          <h2>Something went wrong 😕</h2>
+          <h2>Something went wrong</h2>
           <p>Please refresh the page</p>
           <button
             onClick={() => window.location.reload()}
-            style={{
-              padding: '12px 24px',
-              background: 'var(--accent)',
-              color: 'white',
-              border: 'none',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              fontSize: '16px',
-            }}
+            className="miloo-btn miloo-btn-primary miloo-btn-md"
           >
             Refresh
           </button>

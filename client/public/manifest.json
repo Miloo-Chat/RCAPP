@@ -1,11 +1,11 @@
 {
   "name": "miloo — Meet a real stranger",
   "short_name": "miloo",
-  "description": "The modern anonymous voice and text chat platform. Free, private, strictly 18+.",
+  "description": "Talk to a real stranger by voice or text. Free, anonymous, no signup.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F5F3ED",
-  "theme_color": "#F5F3ED",
+  "background_color": "#0B0F1A",
+  "theme_color": "#0B0F1A",
   "icons": [
     {
       "src": "/icon-192.png",

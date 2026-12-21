@@ -80,7 +80,7 @@ export default function RandomVideoChatIndia({ theme, onToggleTheme }) {
         Under the Information Technology Act (IT Act, 2000) and the IT (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021, online harassment, non-consensual imagery, and financial extortion are severe criminal offenses.
       </p>
       <p>
-        If someone attempts to harass or extort you, use our <Link to="/blog/how-to-report-and-block-abusive-users">reporting tools</Link>. You can also use India's National Cyber Crime Reporting Portal (<a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)' }}>cybercrime.gov.in</a>). Learn more in our <Link to="/terms">Terms of Service</Link>.
+        If someone attempts to harass or extort you, use our <Link to="/blog/how-to-report-and-block-abusive-users">reporting tools</Link>. You can also use India's National Cyber Crime Reporting Portal (<a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--link)' }}>cybercrime.gov.in</a>). Learn more in our <Link to="/terms">Terms of Service</Link>.
       </p>
 
       <h2 id="starting-out">5. Safe Connecting on Miloo</h2>

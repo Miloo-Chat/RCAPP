@@ -1,6 +1,7 @@
 import { Children } from 'react'
 import { Link } from 'react-router-dom'
 import AdSlot from './AdSlot'
+import Icon from './Icon'
 import Navbar from './Navbar'
 import Footer from './Footer'
 import SEOHead from './SEOHead'
@@ -104,13 +105,13 @@ export default function ArticleLayout({
             }}
           >
             <li>
-              <Link to="/" style={{ color: 'var(--accent)', textDecoration: 'none' }}>
+              <Link to="/" style={{ color: 'var(--link)', textDecoration: 'none' }}>
                 Home
               </Link>
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <Link to="/blog" style={{ color: 'var(--accent)', textDecoration: 'none' }}>
+              <Link to="/blog" style={{ color: 'var(--link)', textDecoration: 'none' }}>
                 Blog
               </Link>
             </li>
@@ -130,7 +131,7 @@ export default function ArticleLayout({
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--accent)',
+              color: 'var(--ink-2)',
               marginBottom: 12,
             }}
           >
@@ -166,7 +167,7 @@ export default function ArticleLayout({
               <a
                 href={ARTICLE_AUTHOR.teamAnchor}
                 style={{
-                  color: 'var(--accent)',
+                  color: 'var(--ink-2)',
                   textDecoration: 'none',
                   fontWeight: 600,
                 }}
@@ -236,10 +237,10 @@ export default function ArticleLayout({
                       gap: 8,
                       transition: 'color 0.2s ease',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--accent)')}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--link)')}
                     onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-2)')}
                   >
-                    <span style={{ color: 'var(--accent)', fontSize: 12 }}>§{idx + 1}</span>
+                    <span style={{ color: 'var(--ink-2)', fontSize: 12 }}>§{idx + 1}</span>
                     <span>{item.label}</span>
                   </a>
                 </li>
@@ -283,7 +284,7 @@ export default function ArticleLayout({
               }}
               aria-hidden="true"
             >
-              🛡️
+              <Icon name="shield" size={20} />
             </div>
             <div>
               <div
@@ -310,12 +311,12 @@ export default function ArticleLayout({
               to={ARTICLE_AUTHOR.teamAnchor}
               style={{
                 fontSize: 13,
-                color: 'var(--accent)',
+                color: 'var(--ink-2)',
                 fontWeight: 600,
                 textDecoration: 'none',
               }}
             >
-              Learn about our editorial standards & review policy →
+              Learn about our editorial standards and review policy <Icon name="arrow-right" size={14} />
             </Link>
           </div>
         </aside>
@@ -340,11 +341,11 @@ export default function ArticleLayout({
         >
           <span>
             Need help right now? Check our{' '}
-            <Link to="/safety" style={{ color: 'var(--accent)', fontWeight: 600 }}>
+            <Link to="/safety" style={{ color: 'var(--link)', fontWeight: 600 }}>
               Safety Center
             </Link>{' '}
             or review the{' '}
-            <Link to="/faq" style={{ color: 'var(--accent)', fontWeight: 600 }}>
+            <Link to="/faq" style={{ color: 'var(--link)', fontWeight: 600 }}>
               FAQ
             </Link>
             .
@@ -358,7 +359,7 @@ export default function ArticleLayout({
               fontSize: 13,
             }}
           >
-            ← Back to Miloo Home
+            <Icon name="arrow-left" size={14} /> Back to Miloo Home
           </Link>
         </div>
 
@@ -399,7 +400,7 @@ export default function ArticleLayout({
                     transition: 'transform 0.2s ease, border-color 0.2s ease',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = 'var(--accent)'
+                    e.currentTarget.style.borderColor = 'var(--border-2)'
                     e.currentTarget.style.transform = 'translateY(-2px)'
                   }}
                   onMouseLeave={(e) => {
@@ -413,7 +414,7 @@ export default function ArticleLayout({
                         fontSize: 11,
                         textTransform: 'uppercase',
                         letterSpacing: '0.08em',
-                        color: 'var(--accent)',
+                        color: 'var(--ink-2)',
                         fontWeight: 700,
                       }}
                     >
@@ -445,11 +446,11 @@ export default function ArticleLayout({
                     style={{
                       fontSize: 13,
                       fontWeight: 600,
-                      color: 'var(--accent)',
+                      color: 'var(--ink-2)',
                       marginTop: 14,
                     }}
                   >
-                    Read guide →
+                    Read guide <Icon name="arrow-right" size={14} />
                   </span>
                 </Link>
               ))}

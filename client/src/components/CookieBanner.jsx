@@ -35,14 +35,14 @@ export default function CookieBanner() {
     inkColor = '#EADBD0'
     borderColor = 'rgba(234, 219, 208, 0.22)'
   } else if (isNightTheme || isNight) {
-    surfaceColor = '#222A4A'
-    textColor = '#F6EEE6'
-    subtextColor = '#BAC5DC'
-    inkColor = '#DCE1EC'
-    borderColor = 'rgba(220, 225, 236, 0.22)'
+    surfaceColor = '#11152D'
+    textColor = '#F3EEE3'
+    subtextColor = 'rgba(243, 238, 227, 0.78)'
+    inkColor = '#E4E8F3'
+    borderColor = 'rgba(243, 238, 227, 0.14)'
   }
 
-  const linkColor = isDusk || isNightTheme || isNight ? '#FFA38C' : '#B8503A'
+  const linkColor = 'var(--link)'
 
   // Listen for the "Cookie settings" trigger from the footer or policy pages
   const openPreferences = useCallback(() => {
@@ -173,12 +173,12 @@ export default function CookieBanner() {
           <h2
             className="cookie-banner-title"
             style={{
-              fontFamily: "var(--font-serif), 'Cormorant Garamond', Georgia, serif",
-              fontSize: '20px',
-              fontWeight: 600,
-              color: textColor,
+              fontFamily: 'var(--font-sans)',
+              fontSize: 'var(--fs-lead)',
+              fontWeight: 500,
+              color: 'var(--text-primary)',
               margin: 0,
-              lineHeight: 1.25,
+              lineHeight: 1.2,
             }}
           >
             Cookie Preferences
@@ -188,54 +188,55 @@ export default function CookieBanner() {
             type="button"
             onClick={() => handleSave('essential')}
             aria-label="Close preferences and use essential only"
+            className="compact icon-btn"
             style={{
               background: 'none',
               border: 'none',
-              fontSize: '18px',
-              cursor: 'pointer',
-              color: textColor,
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--fs-button)',
+              fontWeight: 500,
+              color: 'var(--text)',
               padding: '4px',
-              minWidth: '36px',
-              minHeight: '36px',
+              minWidth: '40px',
+              minHeight: '40px',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              opacity: 0.8,
             }}
           >
-            ✕
+            ×
           </button>
         </div>
 
         <p
           className="cookie-banner-text"
           style={{
-            fontFamily: "var(--font-body), 'DM Sans', sans-serif",
-            fontSize: '15px',
-            lineHeight: 1.5,
-            color: subtextColor,
+            fontFamily: 'var(--font-body)',
+            fontSize: 'var(--fs-small)',
+            lineHeight: 1.55,
+            color: 'var(--text-secondary)',
             margin: 0,
           }}
         >
           {!ADS_ENABLED ? (
             <>
               We use essential storage to run the site. No ads are served; analytics loads only if you opt in. Learn more in our{' '}
-              <Link to="/cookie-policy" style={{ color: linkColor, textDecoration: 'underline', fontWeight: 600 }}>
+              <Link to="/cookie-policy" style={{ color: linkColor, textDecoration: 'underline', fontWeight: 500 }}>
                 Cookie Policy
               </Link>{' '}
               and{' '}
-              <Link to="/privacy" style={{ color: linkColor, textDecoration: 'underline', fontWeight: 600 }}>
+              <Link to="/privacy" style={{ color: linkColor, textDecoration: 'underline', fontWeight: 500 }}>
                 Privacy Policy
               </Link>.
             </>
           ) : (
             <>
               We use essential storage for site operation and Google AdSense on public editorial pages. Learn more in our{' '}
-              <Link to="/cookie-policy" style={{ color: linkColor, textDecoration: 'underline', fontWeight: 600 }}>
+              <Link to="/cookie-policy" style={{ color: linkColor, textDecoration: 'underline', fontWeight: 500 }}>
                 Cookie Policy
               </Link>{' '}
               and{' '}
-              <Link to="/privacy" style={{ color: linkColor, textDecoration: 'underline', fontWeight: 600 }}>
+              <Link to="/privacy" style={{ color: linkColor, textDecoration: 'underline', fontWeight: 500 }}>
                 Privacy Policy
               </Link>.
             </>
@@ -246,47 +247,17 @@ export default function CookieBanner() {
         <div style={{ display: 'flex', gap: 10, marginTop: 4, width: '100%' }}>
           <button
             type="button"
-            className="cookie-banner-btn"
+            className="miloo-btn miloo-btn-primary miloo-btn-sm"
             onClick={() => handleSave('accepted')}
-            style={{
-              flex: 1,
-              minHeight: '44px',
-              padding: '10px 16px',
-              borderRadius: '9999px',
-              background: '#B8503A',
-              color: '#ffffff',
-              border: 'none',
-              fontSize: '14.5px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'opacity 0.15s ease',
-            }}
+            style={{ flex: 1 }}
           >
             Accept all
           </button>
           <button
             type="button"
-            className="cookie-banner-btn"
+            className="miloo-btn miloo-btn-secondary miloo-btn-sm"
             onClick={() => handleSave('essential')}
-            style={{
-              flex: 1,
-              minHeight: '44px',
-              padding: '10px 16px',
-              borderRadius: '9999px',
-              background: 'transparent',
-              color: textColor,
-              border: `2px solid ${inkColor}`,
-              fontSize: '14.5px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'opacity 0.15s ease',
-            }}
+            style={{ flex: 1 }}
           >
             Essential only
           </button>
@@ -313,33 +284,25 @@ export default function CookieBanner() {
             opacity: 1;
           }
         }
-        @media (max-width: 640px) {
+        @media (max-width: 767px) {
           .miloo-cookie-banner {
-            bottom: 0 !important;
-            left: 0 !important;
-            right: 0 !important;
-            max-width: 100% !important;
-            width: 100% !important;
-            border-radius: 16px 16px 0 0 !important;
-            border-left: none !important;
-            border-right: none !important;
-            border-bottom: none !important;
-            padding: 12px 18px max(12px, env(safe-area-inset-bottom, 12px)) !important;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 100%;
+            width: 100%;
+            border-radius: 16px 16px 0 0;
+            border-left: none;
+            border-right: none;
+            border-bottom: none;
+            padding: 12px 18px max(12px, env(safe-area-inset-bottom, 12px));
           }
           .cookie-banner-content {
-            gap: 8px !important;
-          }
-          .cookie-banner-title {
-            font-size: 18px !important;
-          }
-          .cookie-banner-text {
-            font-size: 13.5px !important;
-            line-height: 1.35 !important;
+            gap: 8px;
           }
           .cookie-banner-btn {
-            min-height: 38px !important;
-            padding: 6px 12px !important;
-            font-size: 13.5px !important;
+            min-height: 44px;
+            padding: 0 12px;
           }
         }
       `}</style>

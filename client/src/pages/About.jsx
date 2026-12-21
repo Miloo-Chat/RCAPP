@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import Icon from '../components/Icon'
+import WireDivider from '../components/watercolor/WireDivider'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import SEOHead from '../components/SEOHead'
@@ -23,9 +25,9 @@ export default function About({ theme, onToggleTheme }) {
 
         {/* Breadcrumbs linking back to home */}
         <nav aria-label="Breadcrumb" style={{ marginBottom: 20 }}>
-          <ol style={{ display: 'flex', gap: 8, alignItems: 'center', listStyle: 'none', padding: 0, margin: 0, fontSize: 13, color: 'var(--text-3)' }}>
+          <ol style={{ display: 'flex', gap: 8, alignItems: 'center', listStyle: 'none', padding: 0, margin: 0, fontSize: 14, color: 'var(--text-3)' }}>
             <li>
-              <Link to="/" style={{ color: 'var(--accent)', textDecoration: 'none' }}>Home</Link>
+              <Link to="/" style={{ color: 'var(--link)', textDecoration: 'none' }}>Home</Link>
             </li>
             <li aria-hidden="true">/</li>
             <li aria-current="page" style={{ color: 'var(--text-1)' }}>About</li>
@@ -40,7 +42,7 @@ export default function About({ theme, onToggleTheme }) {
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--accent)',
+              color: 'var(--ink-2)',
               marginBottom: 12,
             }}
           >
@@ -129,7 +131,8 @@ export default function About({ theme, onToggleTheme }) {
           </p>
 
           {/* Section 7 with #team anchor */}
-          <section id="team" style={{ marginTop: 44, paddingTop: 28, borderTop: '1px solid var(--border-1)' }}>
+          <WireDivider variant={3} />
+        <section id="team" style={{ marginTop: 16, paddingTop: 12 }}>
             <h2>7. About the Author</h2>
             <p>
               Miloo is built and run by <strong>{ARTICLE_AUTHOR.name}</strong>, an independent developer based in India. He writes and edits the guides on this site.
@@ -151,7 +154,7 @@ export default function About({ theme, onToggleTheme }) {
                 Editorial Review Standards
               </h4>
               <p style={{ margin: 0, fontSize: 14, color: 'var(--text-2)', lineHeight: 1.6 }}>
-                All guides are periodically audited and updated to reflect new browser security policies, WebRTC RFC updates, and changing digital risks. We do not accept sponsored content or guest posts from commercial VPN affiliates. Have questions or corrections? Contact our desk at <a href="mailto:support@miloo.chat" style={{ color: 'var(--accent)' }}>support@miloo.chat</a> or visit our <Link to="/transparency">Transparency Center</Link>.
+                All guides are periodically audited and updated to reflect new browser security policies, WebRTC RFC updates, and changing digital risks. We do not accept sponsored content or guest posts from commercial VPN affiliates. Have questions or corrections? Contact our desk at <a href="mailto:support@miloo.chat" style={{ color: 'var(--link)' }}>support@miloo.chat</a> or visit our <Link to="/transparency">Transparency Center</Link>.
               </p>
             </div>
           </section>
@@ -167,19 +170,10 @@ export default function About({ theme, onToggleTheme }) {
           </p>
           <Link
             to="/"
-            style={{
-              display: 'inline-block',
-              padding: '12px 28px',
-              borderRadius: 'var(--radius-pill)',
-              background: 'var(--accent)',
-              color: 'var(--accent-text, #ffffff)',
-              fontSize: '15px',
-              fontWeight: 600,
-              textDecoration: 'none',
-              boxShadow: 'var(--shadow-sm)',
-            }}
+            className="miloo-btn miloo-btn-primary miloo-btn-md"
           >
-            Start Chatting Now →
+            <span>Start Chatting Now</span>
+            <Icon name="arrow-right" size={17} />
           </Link>
         </div>
       </main>

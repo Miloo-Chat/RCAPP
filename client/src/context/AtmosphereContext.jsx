@@ -1,137 +1,233 @@
 // client/src/context/AtmosphereContext.jsx
 //
-// Global Time & Atmosphere Context for Miloo.
-// Fetches the user's real local time (Date()) by default,
-// or respects ?time=HH:MM if present for preview/testing.
-// Continuously updates and provides watercolor palette, lighting, and theme tokens
-// across ALL pages in the application.
+// Three-Mode Atmosphere Context for Miloo: "day" (morning), "twilight" (dawn & dusk), "night".
+// - Automatic by local time:
+//     twilight: 05:00-06:59 and 17:00-19:29
+//     day:      07:00-16:59
+//     night:    19:30-04:59
+// - Manual choice saved in localStorage key "miloo-theme" (inside try/catch) and always wins.
+// - Migrates old saved values: "morning"/"afternoon" -> "day", "evening" -> "twilight".
+// - Supports ?theme=day|twilight|night and ?time=HH:MM query params for QA without overwriting storage.
+// - Keeps tab visibility title switching ("come back, a bird is waiting") and <meta name="theme-color">.
 
-import React, { createContext, useContext, useEffect, useMemo } from 'react'
-import { useTimeEngine } from '../components/watercolor/timeEngine'
-import { initDynamicFaviconAndTitle } from '../components/watercolor/dynamicFavicon'
+import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react'
+
+export const THEME_STORAGE_KEY = 'miloo-theme'
+export const MODES = ['day', 'twilight', 'night']
+
+// Sampled from the bottom edge of each painted wallpaper and darkened to anchor the hero seamlessly
+export const MODE_META = {
+  day: {
+    id: 'day',
+    label: 'Morning',
+    nextLabel: 'Switch to dusk theme',
+    deep: '#102532',
+    themeColor: '#102532',
+  },
+  twilight: {
+    id: 'twilight',
+    label: 'Dawn and dusk',
+    nextLabel: 'Switch to night theme',
+    deep: '#1B2433',
+    themeColor: '#1B2433',
+  },
+  night: {
+    id: 'night',
+    label: 'Night',
+    nextLabel: 'Switch to morning theme',
+    deep: '#0B0F1A',
+    themeColor: '#0B0F1A',
+  },
+}
+
+export function migrateSavedTheme(raw) {
+  if (!raw || typeof raw !== 'string') return null
+  const val = raw.trim().toLowerCase()
+  if (val === 'day' || val === 'twilight' || val === 'night') return val
+  if (val === 'morning' || val === 'afternoon') return 'day'
+  if (val === 'evening') return 'twilight'
+  return null
+}
+
+export function getModeForHour(hour) {
+  const h = ((hour % 24) + 24) % 24
+  if ((h >= 5 && h < 7) || (h >= 17 && h < 19.5)) return 'twilight'
+  if (h >= 7 && h < 17) return 'day'
+  return 'night'
+}
+
+export function getNextMode(mode) {
+  const idx = MODES.indexOf(mode)
+  return MODES[(idx + 1) % MODES.length]
+}
+
+function parseTimeParam(str) {
+  if (!str || typeof str !== 'string') return null
+  const m = str.match(/^(\d{1,2})(?::(\d{2}))?$/)
+  if (!m) return null
+  const h = parseInt(m[1], 10)
+  const min = m[2] ? parseInt(m[2], 10) : 0
+  if (Number.isNaN(h) || h < 0 || h > 24 || Number.isNaN(min) || min < 0 || min >= 60) return null
+  return h + min / 60
+}
+
+function getCurrentLocalHour() {
+  const now = new Date()
+  return now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600
+}
+
+function readInitialState() {
+  if (typeof window === 'undefined') {
+    return { mode: 'night', isManual: false }
+  }
+
+  // 1. Query param overrides (?theme= or ?time=) — used for preview/QA, never persisted
+  try {
+    const params = new URLSearchParams(window.location.search)
+    const themeParam = migrateSavedTheme(params.get('theme'))
+    if (themeParam) return { mode: themeParam, isManual: true }
+
+    const timeParam = parseTimeParam(params.get('time'))
+    if (timeParam !== null) return { mode: getModeForHour(timeParam), isManual: true }
+  } catch {
+    // ignore URL parsing errors
+  }
+
+  // 2. Saved manual choice (with migration)
+  try {
+    const raw = window.localStorage.getItem(THEME_STORAGE_KEY)
+    const migrated = migrateSavedTheme(raw)
+    if (migrated) {
+      if (migrated !== raw) {
+        try { window.localStorage.setItem(THEME_STORAGE_KEY, migrated) } catch { /* ignore */ }
+      }
+      return { mode: migrated, isManual: true }
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  // 3. Respect pre-paint <html data-theme> if already set, else compute from local time
+  const attr = migrateSavedTheme(document.documentElement.getAttribute('data-theme'))
+  if (attr) return { mode: attr, isManual: false }
+
+  return { mode: getModeForHour(getCurrentLocalHour()), isManual: false }
+}
 
 const AtmosphereContext = createContext(null)
 
 export function AtmosphereProvider({ children }) {
-  const timeEngine = useTimeEngine()
-  const { atmosphere, hour } = timeEngine
-  const paperLuminance = Array.isArray(atmosphere?.paperBgRgb)
-    ? (atmosphere.paperBgRgb[0] * 0.299 + atmosphere.paperBgRgb[1] * 0.587 + atmosphere.paperBgRgb[2] * 0.114)
-    : (Array.isArray(atmosphere?.paperBg)
-      ? (atmosphere.paperBg[0] * 0.299 + atmosphere.paperBg[1] * 0.587 + atmosphere.paperBg[2] * 0.114)
-      : (hour < 5.0 || hour >= 19.0 ? 50 : 240))
-  const isNight = paperLuminance < 128
+  const initial = useMemo(() => readInitialState(), [])
+  const [mode, setModeState] = useState(initial.mode)
+  const [isManual, setIsManual] = useState(initial.isManual)
 
-  // Dynamically set CSS custom properties on document.documentElement
-  // so all existing CSS variables, text, borders, and cards automatically
-  // adapt to the user's local time of day watercolor theme with WCAG AAA/AA contrast!
+  // Re-evaluate local time every 30s when in automatic mode
+  useEffect(() => {
+    if (typeof window === 'undefined' || isManual) return
+    const check = () => {
+      const next = getModeForHour(getCurrentLocalHour())
+      setModeState((prev) => (prev === next ? prev : next))
+    }
+    check()
+    const timer = setInterval(check, 30000)
+    return () => clearInterval(timer)
+  }, [isManual])
+
+  // Apply data-theme attribute, <meta name="theme-color">, and color-scheme
   useEffect(() => {
     if (typeof document === 'undefined') return
     const root = document.documentElement
-    const themeName = atmosphere?.phaseName ? atmosphere.phaseName.toLowerCase() : (isNight ? 'night' : 'noon')
+    const meta = MODE_META[mode] || MODE_META.night
+    root.setAttribute('data-theme', meta.id)
+    root.style.colorScheme = 'dark'
 
-    // 1. Core theme tokens
-    const bgPaper = atmosphere.paperBg || (isNight ? '#1A2140' : '#EFECE5')
-    const activeSunMoon = isNight
-      ? (hour >= 19 && hour < 21 && atmosphere.sunOpacity > 0.05 ? atmosphere.sunColor : atmosphere.moonColor)
-      : atmosphere.sunColor
-
-    root.style.setProperty('--paper', bgPaper)
-    root.style.setProperty('--sun', activeSunMoon)
-    root.style.setProperty('--ink', atmosphere.wireColor)
-    root.style.setProperty('--wire', atmosphere.wireColor)
-    root.style.setProperty('--bird', atmosphere.birdSilhouette)
-    root.style.setProperty('--text', atmosphere.textColor)
-    root.style.setProperty('--bg-0', bgPaper)
-    root.style.setProperty('--rd-bg', bgPaper)
-    root.style.background = 'var(--paper)'
-    document.body.style.backgroundColor = bgPaper
-
-    root.setAttribute('data-theme', themeName)
-
-    if (isNight) {
-      // ── DUSK & NIGHT THEME ──
-      // Text contrast: >= 7:1 against paper
-      root.style.setProperty('--text-1', atmosphere.textColor)
-      root.style.setProperty('--text-2', atmosphere.subtextColor)
-      root.style.setProperty('--text-3', atmosphere.subtextColor)
-      root.style.setProperty('--text-4', '#8E9AA8')
-      root.style.setProperty('--rd-text-1', atmosphere.textColor)
-      root.style.setProperty('--rd-text-2', atmosphere.subtextColor)
-      root.style.setProperty('--rd-text-3', atmosphere.subtextColor)
-
-      // Paper wash surfaces
-      root.style.setProperty('--surface-1', 'rgba(38, 48, 74, 0.72)')
-      root.style.setProperty('--surface-2', 'rgba(48, 60, 90, 0.82)')
-      root.style.setProperty('--surface-3', '#242C48')
-      root.style.setProperty('--rd-surface', 'rgba(38, 48, 74, 0.85)')
-      root.style.setProperty('--rd-surface-hover', 'rgba(48, 60, 90, 0.95)')
-
-      // Soft silver-grey ink rules
-      root.style.setProperty('--border-1', 'rgba(220, 225, 236, 0.16)')
-      root.style.setProperty('--border-2', 'rgba(220, 225, 236, 0.28)')
-
-      // Warm coral ink dot
-      root.style.setProperty('--accent', '#F28B74')
-      root.style.setProperty('--accent-dim', 'rgba(242, 139, 116, 0.18)')
-      root.style.setProperty('--accent-text', '#111625')
-      root.style.setProperty('--rd-accent', '#F28B74')
-      root.style.setProperty('--rd-accent-muted', 'rgba(242, 139, 116, 0.18)')
-
-      root.style.colorScheme = 'dark'
-    } else {
-      // ── DAY & SUNSET THEME ──
-      root.style.setProperty('--text-1', atmosphere.textColor)
-      root.style.setProperty('--text-2', atmosphere.subtextColor)
-      root.style.setProperty('--text-3', '#5A544C')
-      root.style.setProperty('--text-4', '#7A736A')
-      root.style.setProperty('--rd-text-1', atmosphere.textColor)
-      root.style.setProperty('--rd-text-2', atmosphere.subtextColor)
-      root.style.setProperty('--rd-text-3', '#5A544C')
-
-      // Paper wash surfaces
-      root.style.setProperty('--surface-1', 'rgba(255, 255, 255, 0.65)')
-      root.style.setProperty('--surface-2', 'rgba(255, 255, 255, 0.90)')
-      root.style.setProperty('--surface-3', '#E8E3D7')
-      root.style.setProperty('--rd-surface', 'rgba(255, 255, 255, 0.85)')
-      root.style.setProperty('--rd-surface-hover', 'rgba(255, 255, 255, 0.98)')
-
-      // Fine ink rules
-      root.style.setProperty('--border-1', 'rgba(26, 26, 26, 0.14)')
-      root.style.setProperty('--border-2', 'rgba(26, 26, 26, 0.26)')
-
-      // Authentic watercolor burnt terracotta
-      root.style.setProperty('--accent', '#B83A1B')
-      root.style.setProperty('--accent-dim', 'rgba(184, 58, 27, 0.12)')
-      root.style.setProperty('--accent-text', '#ffffff')
-      root.style.setProperty('--rd-accent', '#B83A1B')
-      root.style.setProperty('--rd-accent-muted', 'rgba(184, 58, 27, 0.12)')
-
-      root.style.colorScheme = 'light'
+    let metaTheme = document.querySelector("meta[name='theme-color']")
+    if (!metaTheme) {
+      metaTheme = document.createElement('meta')
+      metaTheme.name = 'theme-color'
+      document.head.appendChild(metaTheme)
     }
+    metaTheme.setAttribute('content', meta.themeColor)
+  }, [mode])
 
-    // Common watercolor scene tokens
-    root.style.setProperty('--wire-color', atmosphere.wireColor)
-    root.style.setProperty('--bird-color', atmosphere.birdSilhouette)
-    root.style.setProperty('--sun-moon-wash', activeSunMoon)
-    root.style.setProperty('--paper-bg-raw', Array.isArray(atmosphere.paperBgRgb) ? atmosphere.paperBgRgb.join(', ') : (atmosphere.paperBg || ''))
-  }, [atmosphere, isNight, hour])
-
-  // Dynamic 5-minute theme favicon, theme-color, and hidden tab title
+  // Tab visibility title change (preserved exactly as required)
   useEffect(() => {
-    return initDynamicFaviconAndTitle(() => hour)
-  }, [hour])
+    if (typeof document === 'undefined') return undefined
+    const activeTitle = document.title || 'miloo · Meet a real stranger'
+    const handleVisibility = () => {
+      document.documentElement.dataset.tabHidden = document.hidden ? 'true' : 'false'
+      if (document.hidden) {
+        document.title = 'come back, a bird is waiting'
+      } else {
+        document.title = 'miloo · Meet a real stranger'
+      }
+    }
+    document.documentElement.dataset.tabHidden = document.hidden ? 'true' : 'false'
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility)
+      delete document.documentElement.dataset.tabHidden
+      if (document.hidden && activeTitle) {
+        document.title = activeTitle
+      }
+    }
+  }, [])
 
-  const contextValue = useMemo(() => ({
-    timeEngine,
-    atmosphere,
-    isNight,
-    isDark: isNight,
-    hour,
-  }), [timeEngine, atmosphere, isNight, hour])
+  const setMode = useCallback((nextMode) => {
+    const valid = migrateSavedTheme(nextMode)
+    if (!valid) return
+    setIsManual(true)
+    setModeState(valid)
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, valid)
+    } catch {
+      // ignore storage errors
+    }
+  }, [])
+
+  const cycleMode = useCallback(() => {
+    setMode(getNextMode(mode))
+  }, [mode, setMode])
+
+  const resetToAuto = useCallback(() => {
+    setIsManual(false)
+    try {
+      window.localStorage.removeItem(THEME_STORAGE_KEY)
+    } catch {
+      // ignore storage errors
+    }
+    setModeState(getModeForHour(getCurrentLocalHour()))
+  }, [])
+
+  const meta = MODE_META[mode] || MODE_META.night
+
+  const value = useMemo(() => ({
+    mode,
+    meta,
+    isManual,
+    setMode,
+    cycleMode,
+    resetToAuto,
+    // Compatibility flags: all three modes use light #FFFDF7 ink over deep scrims
+    isNight: mode !== 'day',
+    isDark: true,
+    atmosphere: {
+      phaseName: meta.label,
+      paperBg: meta.deep,
+      textColor: '#FFFDF7',
+      subtextColor: 'rgba(255, 253, 247, 0.88)',
+      wireColor: 'rgba(255, 253, 247, 0.77)',
+      isNight: mode !== 'day',
+    },
+    timeEngine: {
+      isAuto: !isManual,
+      setManualMode: setMode,
+      resetToAuto,
+    },
+  }), [mode, meta, isManual, setMode, cycleMode, resetToAuto])
 
   return (
-    <AtmosphereContext.Provider value={contextValue}>
+    <AtmosphereContext.Provider value={value}>
       {children}
     </AtmosphereContext.Provider>
   )
@@ -140,25 +236,26 @@ export function AtmosphereProvider({ children }) {
 export function useAtmosphere() {
   const ctx = useContext(AtmosphereContext)
   if (!ctx) {
-    // Graceful fallback for SSR prerendering or test harnesses
     return {
-      hour: 12.0,
-      isNight: false,
-      isDark: false,
+      mode: 'night',
+      meta: MODE_META.night,
+      isManual: false,
+      setMode: () => {},
+      cycleMode: () => {},
+      resetToAuto: () => {},
+      isNight: true,
+      isDark: true,
       atmosphere: {
-        paperBg: '#EFECE5',
-        paperBgCss: 'rgb(239, 236, 229)',
-        textColor: '#1A1A1A',
-        subtextColor: '#5F5C58',
-        wireColor: '#1A1A1A',
-        sunColor: '#F2D98F',
+        phaseName: 'Night',
+        paperBg: '#0B0F1A',
+        textColor: '#FFFDF7',
+        subtextColor: 'rgba(255, 253, 247, 0.88)',
+        wireColor: 'rgba(255, 253, 247, 0.77)',
+        isNight: true,
       },
       timeEngine: {
-        hour: 12.0,
         isAuto: true,
-        isNight: false,
-        formattedTime: '12:00',
-        setManualHour: () => {},
+        setManualMode: () => {},
         resetToAuto: () => {},
       },
     }

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Icon from '../components/Icon'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import SEOHead from '../components/SEOHead'
@@ -27,7 +28,7 @@ export default function CommunityGuidelines({ theme, onToggleTheme }) {
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--accent)',
+              color: 'var(--ink-2)',
               marginBottom: 12,
             }}
           >
@@ -110,14 +111,14 @@ export default function CommunityGuidelines({ theme, onToggleTheme }) {
             For more details on your legal obligations and privacy rights, consult our complete documents:
           </p>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 4 }}>
-            <Link to="/terms" style={{ color: 'var(--accent)', fontWeight: 600, fontSize: '14px' }}>
-              Terms of Service →
+            <Link to="/terms" style={{ color: 'var(--link)', fontWeight: 600, fontSize: '14px' }}>
+              Terms of Service <Icon name="arrow-right" size={14} />
             </Link>
-            <Link to="/privacy" style={{ color: 'var(--accent)', fontWeight: 600, fontSize: '14px' }}>
-              Privacy Policy →
+            <Link to="/privacy" style={{ color: 'var(--link)', fontWeight: 600, fontSize: '14px' }}>
+              Privacy Policy <Icon name="arrow-right" size={14} />
             </Link>
-            <Link to="/safety" style={{ color: 'var(--accent)', fontWeight: 600, fontSize: '14px' }}>
-              Safety Center →
+            <Link to="/safety" style={{ color: 'var(--link)', fontWeight: 600, fontSize: '14px' }}>
+              Safety Center <Icon name="arrow-right" size={14} />
             </Link>
           </div>
         </div>

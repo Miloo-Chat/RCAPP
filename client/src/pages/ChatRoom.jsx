@@ -12,6 +12,7 @@ import { io as socketIO } from 'socket.io-client'
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 import ReportModal from '../components/ReportModal'
+import ChatStarters from '../components/ChatStarters'
 import { setTypingEmitter, notifyTyping, stopTyping } from '../utils/typingBus'
 import SendBirdButton from '../components/SendBirdButton'
 import PWAInstallCard from '../components/PWAInstallCard'
@@ -82,26 +83,44 @@ const ICE_SERVERS = [
 
 const MATCH_KF = `
 @keyframes milooPulseRing {
-  0% { transform: scale(0.2); opacity: 0.8; }
-  50% { opacity: 0.4; }
-  100% { transform: scale(1.8); opacity: 0; }
+  0% { transform: scale(0.97); opacity: 0.45; }
+  50% { transform: scale(1.03); opacity: 0.72; }
+  100% { transform: scale(0.97); opacity: 0.45; }
+}
+@keyframes milooStatusPulse {
+  0%, 100% { opacity: 0.55; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes milooBirdHeadTilt {
+  0%, 76%, 100% { transform: rotate(0deg); }
+  84% { transform: rotate(-6deg); }
+  92% { transform: rotate(4deg); }
 }
 @keyframes milooDot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
 @keyframes milooMsgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-@media (max-width: 480px) {
-  .chat-topbar { flex-wrap: nowrap !important; gap: 6px !important; padding: 8px 10px !important; }
-  .chat-topbar .tb-label { display: none; }
-  .chat-topbar button[aria-label="Report User"], .chat-topbar button[aria-label="Block User"] { width: 40px; height: 40px; padding: 0 !important; justify-content: center; font-size: 16px !important; }
-  .chat-topbar .icon-btn { width: 40px !important; height: 40px !important; flex-shrink: 0; }
-  .chat-safety-banner { padding: 5px 12px !important; font-size: 11.5px !important; line-height: 1.3; }
+.chat-room { height: 100dvh; max-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.chat-topbar { height: 64px; padding: 0 var(--home-pad-x, clamp(20px, 4vw, 48px)); }
+.chat-status-dot { animation: milooStatusPulse 3s ease-in-out infinite; }
+.chat-wait-ring { transform-origin: 140px 60px; animation: milooPulseRing 4s ease-in-out infinite; }
+.chat-wait-head { transform-origin: 141px 55px; animation: milooBirdHeadTilt 6s ease-in-out infinite; }
+.chat-report-ghost:disabled { opacity: 0.75; cursor: not-allowed; }
+.chat-input-pill:focus-within {
+  border-color: rgba(255, 253, 247, 0.70) !important;
+  border-width: 1.5px !important;
+  box-shadow: 0 0 0 3px rgba(255, 253, 247, 0.14) !important;
 }
-@keyframes milooBirdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-
+@media (max-width: 767px) {
+  .chat-topbar { height: 56px; padding: 0 12px !important; gap: 6px !important; flex-wrap: nowrap !important; }
+  .chat-topbar .tb-label { display: none; }
+  .chat-topbar .icon-btn { width: 44px !important; height: 44px !important; flex-shrink: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .pulse-ring {
+  .pulse-ring,
+  .chat-status-dot,
+  .chat-wait-ring,
+  .chat-wait-head {
     animation: none !important;
-    transform: scale(1) !important;
-    opacity: 0.15 !important;
+    transform: none !important;
   }
 }
 
@@ -237,7 +256,7 @@ const MATCH_KF = `
     border-radius: var(--radius-pill);
     color: #fff;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
     padding: 10px 20px;
     cursor: pointer;
     align-items: center;
@@ -887,7 +906,11 @@ export default function ChatRoom({
       const payload = raw && typeof raw === 'object' ? raw : {}
       const pid = typeof payload.partnerId === 'string' ? payload.partnerId : null
       const initiator = !!payload.initiator
-      setMessages([])
+      setMessages(
+        chatModeRef.current === 'text'
+          ? [{ from: 'system', text: 'A bird landed.', time: nowTime() }]
+          : []
+      )
       chatStartTimeRef.current = Date.now()
       sessionIdRef.current = `session_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`
       trackEvent('chat_started', { mode: chatModeRef.current })
@@ -1066,7 +1089,7 @@ export default function ChatRoom({
     if (!pid) {
       setMessages((prev) => [
         ...prev,
-        { from: 'system', text: 'Still searching for a match — hang tight ✨', time: nowTime() },
+        { from: 'system', text: 'Still looking for someone.', time: nowTime() },
       ])
       return
     }
@@ -1079,8 +1102,8 @@ export default function ChatRoom({
   }, [])
 
   const waitingHint = useMemo(() => {
-    if (matchSeconds < 8) return "Looking for someone who's up for a chat..."
-    if (matchSeconds < 20) return 'Hang tight — most matches happen in under 30s.'
+    if (matchSeconds < 8) return "Waiting for someone"
+    if (matchSeconds < 20) return "We'll let you know when someone lands."
     return 'Still searching. Want to try text-only? It usually pairs faster.'
   }, [matchSeconds])
 
@@ -1207,8 +1230,8 @@ export default function ChatRoom({
       <div
         className="chat-room"
         style={{
-          background: 'var(--bg-0)',
-          color: 'var(--text-1)',
+          background: 'var(--bg)',
+          color: 'var(--text)',
         }}
       >
         {/* ── Top bar ── */}
@@ -1218,12 +1241,13 @@ export default function ChatRoom({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 6,
-            padding: '10px clamp(10px, 3vw, 20px)',
-            borderBottom: '1px solid var(--border-1)',
-            background: 'var(--bg-0)',
+            flexWrap: 'nowrap',
+            gap: 8,
+            borderBottom: '1px solid var(--border)',
+            background: 'var(--bg)',
             flexShrink: 0,
+            width: '100%',
+            boxSizing: 'border-box',
           }}
         >
           <button
@@ -1234,28 +1258,35 @@ export default function ChatRoom({
               display: 'inline-flex',
               alignItems: 'center',
               gap: 6,
-              padding: '8px 12px',
+              minHeight: 48,
+              padding: '0 10px',
               borderRadius: 'var(--radius-pill)',
-              background: 'var(--surface-1)',
-              border: '1px solid var(--border-1)',
+              background: 'transparent',
+              border: 'none',
               color: 'var(--text-2)',
-              fontSize: 13,
-              fontWeight: 600,
+              fontFamily: 'var(--font-body)',
+              fontSize: 15,
+              fontWeight: 500,
+              cursor: 'pointer',
             }}
           >
-            <span aria-hidden="true">←</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
             <span>Exit</span>
           </button>
 
           <div
+            role="status"
+            aria-live="polite"
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              fontSize: 13,
+              fontSize: 14,
               fontFamily: 'var(--font-body)',
               fontWeight: 500,
-              color: 'var(--rd-text-3)',
+              color: 'var(--text-2)',
               whiteSpace: 'nowrap',
               flexShrink: 1,
               minWidth: 0,
@@ -1264,12 +1295,12 @@ export default function ChatRoom({
             }}
           >
             <span
+              className={PRE_CONNECT.includes(status) ? 'chat-status-dot' : undefined}
               style={{
-                width: 6,
-                height: 6,
+                width: 7,
+                height: 7,
                 borderRadius: '50%',
-                background: statusDotColor(status, iceState),
-                opacity: 0.85,
+                background: status === 'waiting' || status === 'text_connecting' ? 'var(--accent)' : statusDotColor(status, iceState),
                 flexShrink: 0,
               }}
               aria-hidden="true"
@@ -1278,100 +1309,80 @@ export default function ChatRoom({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            {status !== 'banned' && !isVoice && (
+            {status !== 'banned' && (
               <button
                 type="button"
+                className="chat-report-ghost"
                 onClick={() => { if (!PRE_CONNECT.includes(status)) setReportModalOpen(true) }}
                 disabled={PRE_CONNECT.includes(status)}
-                title={PRE_CONNECT.includes(status) ? 'Available once connected' : 'Report abusive behavior'}
-                aria-label="Report User"
+                title={PRE_CONNECT.includes(status) ? 'Available once someone lands' : 'Report this person'}
+                aria-label="Report"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 4,
-                  padding: '6px 10px',
+                  justifyContent: 'center',
+                  minHeight: 48,
+                  padding: '0 10px',
                   borderRadius: 'var(--radius-pill)',
-                  background: 'var(--surface-1)',
-                  border: '1px solid var(--border-1)',
+                  background: 'transparent',
+                  border: 'none',
                   color: 'var(--text-2)',
-                  fontSize: 12,
+                  fontFamily: 'var(--font-body)',
+                  fontSize: 14,
                   fontWeight: 500,
                   cursor: PRE_CONNECT.includes(status) ? 'not-allowed' : 'pointer',
-                  opacity: PRE_CONNECT.includes(status) ? 0.45 : 1,
-                  transition: 'all 160ms ease',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = 'var(--text-1)'
-                  e.currentTarget.style.borderColor = 'var(--danger)'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = 'var(--text-2)'
-                  e.currentTarget.style.borderColor = 'var(--border-1)'
                 }}
               >
-                <span aria-hidden="true">🚩</span>
-                <span className="tb-label">Report</span>
+                <span>Report</span>
               </button>
             )}
             {(status === 'connected' || status === 'text_chat') && (
-              <>
-                <button
-                  type="button"
-                  onClick={handleBlockUser}
-                  title="Block this partner and skip"
-                  aria-label="Block User"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    padding: '6px 10px',
-                    borderRadius: 'var(--radius-pill)',
-                    background: 'var(--surface-1)',
-                    border: '1px solid var(--border-1)',
-                    color: 'var(--text-2)',
-                    fontSize: 12,
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                    transition: 'all 160ms ease',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.color = 'var(--text-1)'
-                    e.currentTarget.style.borderColor = 'var(--border-2)'
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.color = 'var(--text-2)'
-                    e.currentTarget.style.borderColor = 'var(--border-1)'
-                  }}
-                >
-                  <span aria-hidden="true">🚫</span>
-                  <span className="tb-label">Block</span>
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={handleBlockUser}
+                title="Block and find someone new"
+                aria-label="Block"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  minHeight: 48,
+                  padding: '0 10px',
+                  borderRadius: 'var(--radius-pill)',
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--text-2)',
+                  fontFamily: 'var(--font-body)',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                }}
+              >
+                <span>Block</span>
+              </button>
             )}
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </div>
         </header>
 
-        {/* Safety reminder */}
-        <div
+        {/* Quiet single-line safety reminder (no bar fill, no icon) */}
+        <p
           className="chat-safety-banner"
           style={{
-            background: 'var(--surface-1)',
-            borderBottom: '1px solid var(--border-1)',
-            padding: '7px 16px',
+            margin: 0,
+            padding: '10px 16px 4px',
             textAlign: 'center',
-            fontSize: '12.5px',
+            fontFamily: 'var(--font-body)',
+            fontSize: '0.875rem',
+            lineHeight: 1.45,
             color: 'var(--text-2)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6,
+            background: 'transparent',
+            border: 'none',
             flexShrink: 0,
           }}
         >
-          <span>🛡️</span>
-          <span>Never share personal details, passwords, or financial information.</span>
-        </div>
+          Stay anonymous. Don't share your name, passwords or money details.
+        </p>
 
         {/* ── Main body ── */}
         <main
@@ -1423,8 +1434,8 @@ export default function ChatRoom({
             />
           )}
           {!isVoice && !isVideo && (status === 'waiting' || status === 'text_connecting') && (
-            <div data-clarity-mask="true" style={{ width: '100%', maxWidth: 720, margin: '0 auto', padding: '0 12px 12px' }}>
-              <ChatInput sendDisabled onSend={() => {}} placeholder="Type now, send once connected" />
+            <div data-clarity-mask="true" style={{ width: '100%', maxWidth: 720, margin: '0 auto', padding: '0 16px max(12px, env(safe-area-inset-bottom))', boxSizing: 'border-box', flexShrink: 0 }}>
+              <ChatInput sendDisabled onSend={() => {}} placeholder="Say hi. It sends when someone lands." />
             </div>
           )}
           {!isVoice && (status === 'text_chat' || status === 'connected') && (
@@ -1457,8 +1468,8 @@ export default function ChatRoom({
               onReport={() => setReportModalOpen(true)}
             />
           )}
-          {status === 'busy' && <SimpleStatusView title="Server is busy" desc="Too many open sockets from your network." />}
-          {status === 'slow_down' && <SimpleStatusView title="Slowing down…" desc="Hang on, we'll re-queue you in a sec." />}
+          {status === 'busy' && <SimpleStatusView title="Too many connections" desc="Close extra tabs and try again." />}
+          {status === 'slow_down' && <SimpleStatusView title="Slowing down" desc="We'll put you back in line in a second." />}
           {status === 'server_unreachable' && (
             <div
               style={{
@@ -1466,41 +1477,41 @@ export default function ChatRoom({
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: '40px 24px',
+                padding: '32px 24px',
                 textAlign: 'center',
-                gap: 16,
-                maxWidth: 480,
+                gap: 14,
+                maxWidth: 440,
+                width: 'calc(100% - 32px)',
                 margin: 'auto',
-                background: 'var(--surface-1)',
-                border: '1px solid var(--border-1)',
+                background: 'var(--bg-raised)',
+                border: '1px solid var(--border)',
                 borderRadius: 'var(--radius-lg)',
-                boxShadow: 'var(--shadow)',
               }}
             >
-              <div style={{ fontSize: '40px' }}>☕</div>
-              <h2 style={{ margin: 0, fontSize: '20px', fontFamily: 'var(--font-display)', color: 'var(--text-1)' }}>
-                Taking a Short Break
+              <h2 style={{ margin: 0, fontSize: '24px', fontFamily: 'var(--font-sans)', fontWeight: 500, color: 'var(--text)' }}>
+                Can't reach the server.
               </h2>
-              <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: 'var(--text-2)' }}>
-                Chat is taking a short break, please try again.
+              <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.55, color: 'var(--text-2)' }}>
+                Lost the connection. Try again.
               </p>
-              <div style={{ display: 'flex', gap: 12, marginTop: 8 }}>
+              <div style={{ display: 'flex', gap: 12, marginTop: 6 }}>
                 <button
                   type="button"
                   onClick={() => window.location.reload()}
                   style={{
-                    padding: '10px 24px',
+                    minHeight: 48,
+                    padding: '0 24px',
                     borderRadius: 'var(--radius-pill)',
                     border: 'none',
-                    background: 'var(--accent)',
-                    color: '#fff',
+                    background: 'var(--btn-primary-bg)',
+                    color: 'var(--btn-primary-text)',
                     fontFamily: 'var(--font-body)',
-                    fontSize: '14px',
-                    fontWeight: 600,
+                    fontSize: 'var(--fs-button)',
+                    fontWeight: 500,
                     cursor: 'pointer',
                   }}
                 >
-                  Try Again
+                  Try again
                 </button>
                 <button
                   type="button"
@@ -1539,29 +1550,29 @@ export default function ChatRoom({
                 boxShadow: 'var(--shadow)',
               }}
             >
-              <div style={{ fontSize: '48px' }}>🚫</div>
-              <h2 style={{ margin: 0, fontSize: '22px', fontFamily: 'var(--font-display)', color: 'var(--danger, #ff5c5c)' }}>
-                Access Suspended
+              <h2 style={{ margin: 0, fontSize: '22px', fontFamily: 'var(--font-sans)', color: 'var(--text)' }}>
+                Access suspended
               </h2>
               <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: 'var(--text-2)' }}>
-                {banReason || 'Your access to Miloo has been suspended due to violations of our Community Guidelines and Safety Policies.'}
+                {banReason || 'Your access to Miloo is suspended for breaking our community guidelines.'}
               </p>
               <div style={{ display: 'flex', gap: 12, marginTop: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
                 <button
                   type="button"
                   onClick={onExit}
                   style={{
-                    padding: '10px 24px',
+                    minHeight: 48,
+                    padding: '0 24px',
                     borderRadius: 'var(--radius-pill)',
                     border: 'none',
-                    background: 'var(--accent)',
-                    color: '#fff',
-                    fontWeight: 600,
-                    fontSize: '14px',
+                    background: 'var(--btn-primary-bg)',
+                    color: 'var(--btn-primary-text)',
+                    fontWeight: 500,
+                    fontSize: 15,
                     cursor: 'pointer',
                   }}
                 >
-                  Return to Home
+                  Go home
                 </button>
                 <a
                   href="/safety"
@@ -1611,12 +1622,12 @@ export default function ChatRoom({
 function voiceStatusLabel(status, iceState) {
   switch (status) {
     case 'pre_permission': return 'Ready to call'
-    case 'connecting': return 'Mic check'
-    case 'cam_error': return 'Microphone blocked'
-    case 'waiting': return 'Finding someone…'
+    case 'connecting': return 'Checking mic'
+    case 'cam_error': return 'Mic blocked'
+    case 'waiting': return 'Waiting for someone'
     case 'connected':
-      return iceState === 'disconnected' || iceState === 'failed' ? 'Connection unstable' : 'Voice connected'
-    case 'partner_left': return 'Stranger left'
+      return iceState === 'disconnected' || iceState === 'failed' ? 'Connection unstable' : 'Connected'
+    case 'partner_left': return 'They flew off'
     default: return null
   }
 }
@@ -1626,12 +1637,12 @@ const PRE_CONNECT = ['pre_permission', 'connecting', 'waiting', 'text_connecting
 function statusLabel(status, iceState, isVideo, mood) {
   if (status === 'pre_permission') return 'Camera check'
   if (status === 'cam_error') return 'Camera blocked'
-  if (status === 'waiting' || status === 'text_connecting') return 'Looking for someone…'
+  if (status === 'waiting' || status === 'text_connecting') return 'Waiting for someone'
   if (status === 'text_chat' || status === 'connected') return 'Connected'
-  if (status === 'partner_left') return 'Disconnected'
-  if (status === 'busy') return 'Server busy'
+  if (status === 'partner_left') return 'They flew off'
+  if (status === 'busy') return 'Too many connections'
   if (status === 'slow_down') return 'Slowing down'
-  if (status === 'server_unreachable') return 'Taking a short break'
+  if (status === 'server_unreachable') return "Can't reach the server"
   return 'Connecting'
 }
 
@@ -1676,7 +1687,7 @@ function PrePermissionView({ onAllow, onExit, disabled }) {
       </p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: 'min(100%, 320px)' }}>
         <PrimaryButton onClick={onAllow} disabled={disabled}>
-          {disabled ? 'Requesting access…' : 'Allow Camera & Start'}
+          {disabled ? 'Asking for access' : 'Allow camera and start'}
         </PrimaryButton>
         <GhostButton onClick={onExit} disabled={disabled}>Go back</GhostButton>
       </div>
@@ -1687,22 +1698,7 @@ function PrePermissionView({ onAllow, onExit, disabled }) {
 function ErrorView({ title = 'Camera permission needed', onRetry, onExit }) {
   return (
     <Center>
-      <div
-        style={{
-          width: 64,
-          height: 64,
-          borderRadius: '50%',
-          background: 'var(--accent-dim)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 28,
-          marginBottom: 16,
-        }}
-      >
-        📷
-      </div>
-      <h2 style={{ fontSize: 20, fontWeight: 800, marginBottom: 12 }}>Camera permission needed</h2>
+      <h2 style={{ fontSize: 22, fontFamily: 'var(--font-sans)', fontWeight: 500, marginBottom: 12, color: 'var(--text)' }}>Camera permission needed</h2>
       <div
         style={{
           color: 'var(--text-2)',
@@ -1711,20 +1707,20 @@ function ErrorView({ title = 'Camera permission needed', onRetry, onExit }) {
           maxWidth: 380,
           lineHeight: 1.6,
           textAlign: 'left',
-          background: 'var(--surface-1)',
+          background: 'var(--bg-raised)',
           padding: '16px 20px',
           borderRadius: '12px',
-          border: '1px solid var(--border-1)',
+          border: '1px solid var(--border)',
         }}
       >
         <ol style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <li>Click the <strong>lock icon 🔒</strong> in your browser's address bar.</li>
-          <li>Set <strong>Camera</strong> and <strong>Microphone</strong> permissions to <em>Allow</em>.</li>
-          <li>Click <strong>Try Again</strong> below to start connecting.</li>
+          <li>Open site settings in your browser address bar.</li>
+          <li>Set <strong>Camera</strong> and <strong>Microphone</strong> to <em>Allow</em>.</li>
+          <li>Tap <strong>Try again</strong> below.</li>
         </ol>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: 'min(100%, 320px)' }}>
-        {onRetry && <PrimaryButton onClick={onRetry}>Try Again</PrimaryButton>}
+        {onRetry && <PrimaryButton onClick={onRetry}>Try again</PrimaryButton>}
         <GhostButton onClick={onExit}>Go back</GhostButton>
       </div>
     </Center>
@@ -1736,49 +1732,10 @@ function MatchingView({
   matchSeconds = 0,
   waitingTimedOut = false,
   onKeepWaiting,
-  chatMode = 'text'
 }) {
-  const [copyIdx, setCopyIdx] = useState(0)
-  const [onlineCount, setOnlineCount] = useState(null)
-
-  useEffect(() => {
-    let active = true
-    const fetchOnlineCount = async () => {
-      try {
-        const res = await fetch(`${SERVER}/api/health`)
-        if (res.ok) {
-          const data = await res.json()
-          if (active && typeof data.onlineUsers === 'number') {
-            setOnlineCount(data.onlineUsers)
-          }
-        }
-      } catch {
-        /* no-op */
-      }
-    }
-    fetchOnlineCount()
-    const timer = setInterval(fetchOnlineCount, 8000)
-    return () => {
-      active = false
-      clearInterval(timer)
-    }
-  }, [])
-
-  const MICROCOPY = [
-    "Looking for someone out there...",
-    "Still looking. No rush.",
-    "Holding your wire...",
-    "Taking a little longer than usual.",
-  ]
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCopyIdx((prev) => (prev + 1) % MICROCOPY.length)
-    }, 3500)
-    return () => clearInterval(timer)
-  }, [MICROCOPY.length])
-
-  const isEmptyRoom = onlineCount !== null && onlineCount <= 1
+  const mins = Math.floor(matchSeconds / 60)
+  const secs = String(matchSeconds % 60).padStart(2, '0')
+  const timerText = `Waiting ${mins}:${secs}`
 
   return (
     <div
@@ -1788,19 +1745,20 @@ function MatchingView({
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: 'clamp(20px, 4vw, 32px)',
+        padding: 'clamp(16px, 3vw, 32px)',
         position: 'relative',
         width: '100%',
         minHeight: 0,
+        textAlign: 'center',
       }}
     >
-      {/* Watercolor waiting animation: Bird waiting on a wire */}
+      {/* Bird on wire with soft breathing ring and gentle idle head tilt */}
       <div
         aria-hidden="true"
         style={{
           position: 'relative',
-          width: 280,
-          height: 120,
+          width: 240,
+          height: 112,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -1811,86 +1769,79 @@ function MatchingView({
           viewBox="0 0 280 120"
           style={{ width: '100%', height: '100%', overflow: 'visible' }}
         >
-          {/* Watercolor sun aura */}
-          <circle cx="140" cy="60" r="42" fill="var(--accent, #e06345)" opacity="0.14" />
-          <circle cx="140" cy="60" r="26" fill="var(--accent, #e06345)" opacity="0.22" />
-          {/* Telephone wire with natural sag */}
+          <circle
+            className="chat-wait-ring"
+            cx="140"
+            cy="60"
+            r="44"
+            fill="none"
+            stroke="rgba(255, 253, 247, 0.45)"
+            strokeWidth="1"
+            opacity="0.45"
+          />
           <path
             d="M 10 65 Q 140 76 270 65"
             fill="none"
-            stroke="var(--text-3)"
-            strokeWidth="1.75"
+            stroke="var(--text-2)"
+            strokeWidth="1.5"
             strokeLinecap="round"
-            opacity="0.6"
+            opacity="0.55"
           />
-          {/* Bird perched on wire */}
-          <g
-            style={{
-              transformOrigin: '140px 71px',
-              animation: 'milooBirdBob 3s ease-in-out infinite',
-            }}
-          >
-            {/* Claws */}
+          <g>
             <line x1="138" y1="70" x2="138" y2="73" stroke="var(--text-2)" strokeWidth="1.5" />
             <line x1="142" y1="70" x2="142" y2="73" stroke="var(--text-2)" strokeWidth="1.5" />
-            {/* Body */}
-            <ellipse cx="140" cy="61" rx="9" ry="11" fill="var(--text-1)" />
-            {/* Head */}
-            <circle cx="143" cy="50" r="5.5" fill="var(--text-1)" />
-            {/* Beak */}
-            <polygon points="148,49 154,51 148,53" fill="var(--accent, #e06345)" />
-            {/* Eye */}
-            <circle cx="145" cy="49" r="1" fill="#fff" />
-            {/* Wing fold */}
-            <path d="M 136 57 Q 131 64 138 67" fill="none" stroke="var(--accent, #e06345)" strokeWidth="1.5" opacity="0.8" />
-            {/* Tail */}
-            <path d="M 133 65 L 125 76 L 135 69 Z" fill="var(--text-1)" opacity="0.9" />
+            <ellipse cx="140" cy="61" rx="9" ry="11" fill="var(--text)" />
+            <g className="chat-wait-head">
+              <circle cx="143" cy="50" r="5.5" fill="var(--text)" />
+              <polygon points="148,49 154,51 148,53" fill="var(--ink)" />
+              <circle cx="145" cy="49" r="1" fill="var(--bg)" />
+            </g>
+            <path d="M 136 57 Q 131 64 138 67" fill="none" stroke="rgba(255, 253, 247, 0.45)" strokeWidth="1.5" opacity="0.85" />
+            <path d="M 133 65 L 125 76 L 135 69 Z" fill="var(--text)" opacity="0.9" />
           </g>
         </svg>
       </div>
 
-      {/* Honest Waiting Timeout Card */}
+      {/* Waiting Timeout Card */}
       {waitingTimedOut ? (
         <div
           role="dialog"
           aria-label="Wait status"
           style={{
-            maxWidth: 440,
+            maxWidth: 420,
             width: '100%',
-            background: 'var(--surface-1)',
-            border: '1.5px solid var(--border-2)',
+            background: 'var(--bg-raised)',
+            border: '1px solid var(--border)',
             borderRadius: 'var(--radius-lg)',
             padding: 'clamp(20px, 3.5vw, 28px)',
-            margin: '0 auto 20px',
+            margin: '0 auto',
             textAlign: 'center',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.14)',
-            animation: 'milooMsgIn 220ms ease-out both',
-            zIndex: 10,
           }}
         >
-          <div style={{ fontSize: 26, marginBottom: 8 }} aria-hidden="true">🕊️</div>
           <h2
             style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(18px, 2.5vw, 22px)',
-              fontWeight: 600,
-              color: 'var(--text-1)',
+              fontFamily: 'var(--font-sans)',
+              fontSize: 'clamp(1.5rem, 3vw, 2rem)',
+              fontWeight: 500,
+              color: 'var(--text)',
               margin: '0 0 10px',
-              lineHeight: 1.3,
+              lineHeight: 1.2,
+              textWrap: 'balance',
             }}
           >
-            No one is here right now. Keep waiting or try again later.
+            It's quiet right now.
           </h2>
           <p
             style={{
               fontFamily: 'var(--font-body)',
-              fontSize: 13.5,
+              fontSize: 15,
               color: 'var(--text-2)',
-              margin: '0 0 20px',
+              margin: '0 0 24px',
               lineHeight: 1.55,
+              textWrap: 'pretty',
             }}
           >
-            The wire is quiet right now. You can keep waiting, or try again later.
+            No one else is here yet. You can keep waiting or try again later.
           </p>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -1898,14 +1849,15 @@ function MatchingView({
               type="button"
               onClick={onKeepWaiting}
               style={{
-                padding: '10px 18px',
+                minHeight: 48,
+                padding: '0 24px',
                 borderRadius: 'var(--radius-pill)',
-                background: 'var(--accent)',
+                background: 'var(--btn-primary-bg)',
                 border: 'none',
-                color: '#ffffff',
+                color: 'var(--btn-primary-text)',
                 fontFamily: 'var(--font-body)',
-                fontSize: 14,
-                fontWeight: 600,
+                fontSize: 'var(--fs-button)',
+                fontWeight: 500,
                 cursor: 'pointer',
               }}
             >
@@ -1915,13 +1867,15 @@ function MatchingView({
               type="button"
               onClick={onExit}
               style={{
-                padding: '8px 18px',
+                minHeight: 48,
+                padding: '0 20px',
                 borderRadius: 'var(--radius-pill)',
                 background: 'transparent',
-                border: 'none',
-                color: 'var(--text-3)',
+                border: '1px solid var(--border)',
+                color: 'var(--text-2)',
                 fontFamily: 'var(--font-body)',
-                fontSize: 13,
+                fontSize: 15,
+                fontWeight: 500,
                 cursor: 'pointer',
               }}
             >
@@ -1931,122 +1885,88 @@ function MatchingView({
         </div>
       ) : (
         <>
-          {/* Primary Status Title */}
-          <div
+          <h2
             style={{
-              width: '100%',
-              maxWidth: 480,
-              textAlign: 'center',
-              marginBottom: 10,
+              fontFamily: 'var(--font-sans)',
+              fontSize: 'clamp(2rem, 4vw, 2.75rem)',
+              fontWeight: 500,
+              color: 'var(--text)',
+              letterSpacing: '-0.015em',
+              margin: '0 0 12px',
+              lineHeight: 1.15,
+              maxWidth: '22ch',
+              textWrap: 'balance',
             }}
           >
-            <h2
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(20px, 3.2vw, 26px)',
-                fontWeight: 500,
-                color: 'var(--text-1)',
-                letterSpacing: '-0.01em',
-                margin: '0 0 8px',
-                lineHeight: 1.3,
-              }}
-            >
-              {isEmptyRoom
-                ? 'No one is here yet, your bird will wait on the wire'
-                : matchSeconds >= 30
-                ? 'Still searching on the wire... taking a moment'
-                : MICROCOPY[copyIdx]}
-            </h2>
+            Your bird is on the wire.
+          </h2>
+          <p
+            style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: '1rem',
+              color: 'var(--text-2)',
+              margin: '0 0 16px',
+              lineHeight: 1.55,
+              maxWidth: '34ch',
+              textWrap: 'pretty',
+            }}
+          >
+            We'll let you know when someone lands. You can start typing.
+          </p>
+
+          <p
+            aria-live="off"
+            style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: '0.875rem',
+              fontVariantNumeric: 'tabular-nums',
+              color: 'var(--text-2)',
+              margin: 0,
+            }}
+          >
+            {timerText}
+          </p>
+
+          {matchSeconds >= 20 && (
             <p
               style={{
                 fontFamily: 'var(--font-body)',
-                fontSize: 13.5,
+                fontSize: '0.875rem',
                 color: 'var(--text-2)',
-                margin: 0,
+                maxWidth: '38ch',
                 lineHeight: 1.5,
+                margin: '12px 0 0',
+                animation: 'milooMsgIn 280ms ease-out both',
               }}
             >
-              {matchSeconds < 60
-                ? `Matching in the background (${Math.max(0, 60 - matchSeconds)}s)...`
-                : 'Still listening on the wire. No rush — or return during Golden Hours (8–11 PM).'}
+              Taking a while? Golden hours are 8:00 PM to 11:00 PM, your local time.
             </p>
-          </div>
-
-          {/* Real Online Count Badge (Strictly Real — Never Fake; hidden when 0 or 1) */}
-          {onlineCount !== null && onlineCount > 1 && (
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '4px 12px',
-                borderRadius: 'var(--radius-pill)',
-                background: 'var(--surface-1)',
-                border: '1px solid var(--border-1)',
-                fontSize: 12.5,
-                color: 'var(--text-2)',
-                marginTop: 10,
-                marginBottom: 20,
-              }}
-            >
-              <span
-                style={{
-                  width: 7,
-                  height: 7,
-                  borderRadius: '50%',
-                  background: '#10b981',
-                  display: 'inline-block',
-                }}
-              />
-              <span>{`${onlineCount} birds here now`}</span>
-            </div>
           )}
 
-          {/* Thumb-friendly Cancel Button */}
-          <div
+          <button
+            type="button"
+            onClick={onExit}
+            aria-label="Cancel"
             style={{
-              position: 'absolute',
-              bottom: 'clamp(28px, 6vh, 48px)',
-              left: 0,
-              right: 0,
-              display: 'flex',
+              marginTop: 32,
+              background: 'transparent',
+              color: 'var(--text-2)',
+              fontFamily: 'var(--font-body)',
+              fontSize: '1rem',
+              fontWeight: 500,
+              padding: '0 26px',
+              border: '1px solid var(--border)',
+              borderRadius: 'var(--radius-pill)',
+              cursor: 'pointer',
+              minHeight: 48,
+              minWidth: 120,
+              display: 'inline-flex',
+              alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <button
-              onClick={onExit}
-              aria-label="Cancel searching"
-              style={{
-                background: 'transparent',
-                color: 'var(--text-2)',
-                fontFamily: 'var(--font-body)',
-                fontSize: 14,
-                fontWeight: 500,
-                padding: '10px 22px',
-                border: '1px solid var(--border-1)',
-                borderRadius: 'var(--radius-pill)',
-                cursor: 'pointer',
-                minHeight: 42,
-                minWidth: 110,
-                transition: 'all 200ms ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = 'var(--text-1)'
-                e.currentTarget.style.background = 'var(--surface-1)'
-                e.currentTarget.style.borderColor = 'var(--border-2)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = 'var(--text-2)'
-                e.currentTarget.style.background = 'transparent'
-                e.currentTarget.style.borderColor = 'var(--border-1)'
-              }}
-            >
-              Cancel
-            </button>
-          </div>
+            Cancel
+          </button>
         </>
       )}
     </div>
@@ -2056,26 +1976,11 @@ function MatchingView({
 function PartnerLeftView({ onNext, onExit, onReport }) {
   return (
     <Center>
-      <div
-        style={{
-          width: 56,
-          height: 56,
-          borderRadius: '50%',
-          background: 'var(--accent-dim, rgba(224, 99, 69, 0.12))',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 26,
-          marginBottom: 14,
-        }}
-      >
-        🕊️
-      </div>
-      <h2 style={{ fontSize: 22, fontWeight: 700, fontFamily: 'var(--font-display)', marginBottom: 6 }}>
-        Stranger left the chat
+      <h2 style={{ fontSize: 28, fontWeight: 500, fontFamily: 'var(--font-sans)', marginBottom: 8, color: 'var(--text)' }}>
+        They flew off.
       </h2>
-      <p style={{ color: 'var(--text-2)', fontSize: 13.5, marginBottom: 20 }}>
-        They flew away. Ready for the next conversation?
+      <p style={{ color: 'var(--text-2)', fontSize: 15, marginBottom: 24 }}>
+        Ready to meet someone new?
       </p>
 
       {/* "That was a good one? Send a bird to a friend" card */}
@@ -2094,7 +1999,7 @@ function PartnerLeftView({ onNext, onExit, onReport }) {
           gap: 12,
         }}
       >
-        <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-1)' }}>
+        <div style={{ fontSize: 13.5, fontWeight: 500, color: 'var(--text-1)' }}>
           That was a good one? Send a bird to a friend
         </div>
         <SendBirdButton />
@@ -2106,7 +2011,7 @@ function PartnerLeftView({ onNext, onExit, onReport }) {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: 'min(100%, 360px)' }}>
-        <PrimaryButton onClick={onNext}>Find next person</PrimaryButton>
+        <PrimaryButton onClick={onNext}>Find someone new</PrimaryButton>
         <GhostButton onClick={onExit}>Return home</GhostButton>
 
         {/* Subtle, accessible Report link */}
@@ -2116,15 +2021,17 @@ function PartnerLeftView({ onNext, onExit, onReport }) {
           style={{
             background: 'none',
             border: 'none',
-            color: 'var(--text-3)',
-            fontSize: 12.5,
+            color: 'var(--text-2)',
+            fontSize: 14,
             textDecoration: 'underline',
+            textUnderlineOffset: 3,
             cursor: 'pointer',
+            minHeight: 44,
             padding: '6px 12px',
             marginTop: 4,
           }}
         >
-          🚩 Report previous conversation
+          Report last chat
         </button>
       </div>
     </Center>
@@ -2167,7 +2074,7 @@ function PrimaryButton({ children, onClick, disabled }) {
         width: '100%',
         padding: '14px 22px',
         fontSize: 15,
-        fontWeight: 700,
+        fontWeight: 500,
         letterSpacing: '-0.01em',
         color: 'var(--accent-text)',
         background: 'var(--gradient-cta)',
@@ -2205,7 +2112,7 @@ function GhostButton({ children, onClick, disabled }) {
         width: '100%',
         padding: '12px 22px',
         fontSize: 14,
-        fontWeight: 600,
+        fontWeight: 500,
         color: 'var(--text-2)',
         background: 'transparent',
         border: '1px solid var(--border-1)',
@@ -2243,6 +2150,30 @@ function ChatView({
   onReportViolation,
 }) {
   const [showChat, setShowChat] = React.useState(false)
+  const [draft, setDraft] = React.useState('')
+  const inputRef = React.useRef(null)
+  const hasRealMessages = messages.some((m) => m.from === 'me' || m.from === 'stranger')
+  const [startersDismissed, setStartersDismissed] = React.useState(false)
+
+  React.useEffect(() => {
+    if (hasRealMessages && !startersDismissed) {
+      const t = setTimeout(() => setStartersDismissed(true), 220)
+      return () => clearTimeout(t)
+    }
+    return undefined
+  }, [hasRealMessages, startersDismissed])
+
+  const handleSelectStarter = React.useCallback((text) => {
+    setDraft(text)
+    requestAnimationFrame(() => {
+      const el = inputRef.current
+      if (el) {
+        el.focus()
+        const len = text.length
+        try { el.setSelectionRange(len, len) } catch {}
+      }
+    })
+  }, [])
 
   return (
     <section
@@ -2304,18 +2235,8 @@ function ChatView({
               gap: 8,
             }}
           >
-            {messages.length === 0 && (
-              <div
-                style={{
-                  margin: 'auto',
-                  textAlign: 'center',
-                  color: 'var(--rd-text-3)',
-                  fontSize: 14,
-                  fontFamily: 'var(--font-body)',
-                }}
-              >
-                Say hello.
-              </div>
+            {!startersDismissed && (
+              <ChatStarters visible={!hasRealMessages} onSelect={handleSelectStarter} />
             )}
             {messages.map((m, i) => {
               if (m.from === 'system') {
@@ -2357,7 +2278,14 @@ function ChatView({
           </div>
 
           <div style={{ flexShrink: 0, paddingTop: 8, paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
-            <ChatInput onSend={sendText} placeholder="Say something…" onNext={onFindNext} />
+            <ChatInput
+              value={draft}
+              onChange={setDraft}
+              inputRef={inputRef}
+              onSend={(txt) => { sendText(txt); setDraft('') }}
+              placeholder="Say hi"
+              onNext={onFindNext}
+            />
           </div>
         </div>
       )}
@@ -2398,17 +2326,13 @@ const MV_CSS = `
 .mv-msgs{flex:1;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
 .mv-input{flex-shrink:0;padding:8px 12px 12px;border-top:1px solid var(--border-1)}
 .mv-controls{grid-area:controls;display:flex;align-items:center;gap:10px;min-width:0}
-.mv-btn{height:52px;min-width:0;padding:0 18px;border-radius:16px;border:1px solid var(--border-1);font:600 16px var(--font-body);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .12s ease,filter .2s ease,background-color .6s ease,color .6s ease}
-.mv-btn:hover{filter:brightness(1.05)}
-.mv-btn:active{transform:translateY(3px)}
-.mv-btn-next{flex:1.5;color:#fff;background:var(--rd-accent);border-color:transparent;box-shadow:0 4px 0 rgba(0,0,0,.25)}
-.mv-btn-stop{flex:1;color:var(--rd-text-1);background:var(--rd-surface);box-shadow:0 4px 0 rgba(0,0,0,.1)}
-@supports (background:color-mix(in srgb,red,blue)){.mv-btn-next{box-shadow:0 4px 0 color-mix(in srgb,var(--rd-accent) 66%,#000)}.mv-btn-next:active{box-shadow:0 1px 0 color-mix(in srgb,var(--rd-accent) 66%,#000)}}
+.mv-btn{height:52px;min-width:0;padding:0 18px;border-radius:999px;border:1px solid var(--border);font:500 16px var(--font-sans);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent}
+.mv-btn-next{flex:1.5;color:var(--btn-primary-text);background:var(--btn-primary-bg);border-color:var(--ink)}
+.mv-btn-stop{flex:1;color:var(--ink);background:transparent;border-color:var(--border-strong)}
 .mv-tools{display:flex;gap:10px;flex-shrink:0}
-.mv-icon-btn{position:relative;width:52px;height:52px;border-radius:16px;border:1px solid var(--border-1);background:var(--rd-surface);color:var(--rd-text-1);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.1);-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background-color .6s ease,color .6s ease}
-.mv-icon-btn:active{transform:translateY(3px)}
-.mv-icon-btn.is-off{background:var(--rd-accent);color:#fff;border-color:transparent}
-.mv-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--rd-accent);color:#fff;font:700 10px var(--font-body);display:flex;align-items:center;justify-content:center}
+.mv-icon-btn{position:relative;width:48px;height:48px;border-radius:999px;border:1px solid var(--border);background:rgba(255,253,247,0.06);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mv-icon-btn.is-off{background:var(--btn-primary-bg);color:var(--btn-primary-text);border-color:var(--ink)}
+.mv-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--ink);color:var(--deep);font:500 10px var(--font-sans);display:flex;align-items:center;justify-content:center}
 @keyframes mvIn{from{opacity:.4}to{opacity:1}}
 @media (min-width:900px){
   .mv-root{grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr) auto;grid-template-areas:"remote local" "remote chat" "controls chat";padding:14px 16px 16px}
@@ -2465,7 +2389,11 @@ function VideoLayout({
       <div className={`mv-card mv-chat${showChat ? ' is-open' : ''}`}>
         <div className="mv-chat-head">
           <span>Chat</span>
-          <button type="button" className="mv-chat-close" onClick={() => setShowChat(false)} aria-label="Close chat">✕</button>
+          <button type="button" className="mv-chat-close" onClick={() => setShowChat(false)} aria-label="Close chat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
         </div>
         <div ref={scrollRef} className="mv-msgs no-scrollbar">
           {messages.length === 0 ? (
@@ -2513,12 +2441,12 @@ function VideoLayout({
           {isStrangerTyping && <TypingBubble />}
         </div>
         <div className="mv-input">
-          <ChatInput onSend={sendText} placeholder="Say something…" />
+          <ChatInput onSend={sendText} placeholder="Say hi" />
         </div>
       </div>
 
       <div className="mv-controls">
-        <button type="button" className="mv-btn mv-btn-next" onClick={onFindNext} aria-label="Next partner">Next →</button>
+        <button type="button" className="mv-btn mv-btn-next" onClick={onFindNext} aria-label="Next partner"><span>Next</span></button>
         <button type="button" className="mv-btn mv-btn-stop" onClick={onStop} aria-label="Leave chat">Stop</button>
         <div className="mv-tools">
           <button
@@ -2612,7 +2540,7 @@ function OmeControlBar({ onNext, onStop }) {
           color: '#ffffff',
           fontFamily: 'var(--font-body)',
           fontSize: 14,
-          fontWeight: 600,
+          fontWeight: 500,
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
@@ -2740,8 +2668,8 @@ function DroppedOverlay({ onFindNext }) {
           }}
         />
       </div>
-      <h3 style={{ margin: 0, color: 'var(--rd-text-1)', fontSize: 16, fontWeight: 600, marginBottom: 6 }}>
-        {dropSeconds >= 8 ? 'Having trouble reconnecting…' : 'Reconnecting…'}
+      <h3 style={{ margin: 0, color: 'var(--rd-text-1)', fontSize: 16, fontWeight: 500, marginBottom: 6 }}>
+        {dropSeconds >= 8 ? 'Having trouble reconnecting' : 'Reconnecting'}
       </h3>
       <p style={{ margin: 0, color: 'var(--rd-text-3)', fontSize: 13, marginBottom: dropSeconds >= 8 ? 20 : 0, maxWidth: 260 }}>
         {dropSeconds >= 8 ? 'Their network might have dropped.' : 'Waiting for connection to resume.'}
@@ -2879,7 +2807,7 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
               onClick={() => { remoteRef.current?.play().then(() => setSoundBlocked(false)).catch(() => {}) }}
               style={{
                 position: 'absolute', inset: 0, zIndex: 6, border: 'none', cursor: 'pointer',
-                background: 'rgba(0,0,0,0.45)', color: '#fff', fontSize: 15, fontWeight: 600,
+                background: 'rgba(0,0,0,0.45)', color: '#fff', fontSize: 15, fontWeight: 500,
               }}
             >
               Tap to turn on sound
@@ -2900,52 +2828,53 @@ function VideoStage({ iceState, localStream, remoteStream, onFindNext, onNSFWTri
                 zIndex: 25,
               }}
             >
-              <div style={{ fontSize: 36, marginBottom: 12 }}>🛡️</div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: '#fff', marginBottom: 8 }}>
-                This stream was blurred for safety
+              <div style={{ fontSize: 20, fontWeight: 500, fontFamily: 'var(--font-sans)', color: '#fff', marginBottom: 8 }}>
+                Video hidden for safety
               </div>
-              <p style={{ fontSize: 13.5, color: 'rgba(255, 255, 255, 0.85)', maxWidth: 360, margin: '0 0 20px', lineHeight: 1.5 }}>
-                Automated on-device safety detection identified explicit content. The video feed was blurred immediately and disconnected. Frames never leave your browser.
+              <p style={{ fontSize: 14, color: 'rgba(255, 255, 255, 0.85)', maxWidth: 360, margin: '0 0 20px', lineHeight: 1.5 }}>
+                We blurred and ended this video after spotting explicit content on your device. Video frames stay in your browser.
               </p>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
                 <button
                   type="button"
                   onClick={() => onReportViolation?.(reportableId)}
                   style={{
-                    padding: '10px 20px',
+                    minHeight: 48,
+                    padding: '0 20px',
                     borderRadius: 'var(--radius-pill)',
-                    background: 'var(--danger)',
-                    color: '#fff',
+                    background: 'var(--btn-primary-bg)',
+                    color: 'var(--btn-primary-text)',
                     border: 'none',
-                    fontSize: 13.5,
-                    fontWeight: 600,
+                    fontSize: 14,
+                    fontWeight: 500,
                     cursor: 'pointer',
                   }}
                 >
-                  🚩 Report User
+                  Report
                 </button>
                 <button
                   type="button"
                   onClick={onFindNext}
                   style={{
-                    padding: '10px 20px',
+                    minHeight: 48,
+                    padding: '0 20px',
                     borderRadius: 'var(--radius-pill)',
                     background: 'rgba(255, 255, 255, 0.15)',
                     color: '#fff',
                     border: '1px solid rgba(255, 255, 255, 0.3)',
-                    fontSize: 13.5,
-                    fontWeight: 600,
+                    fontSize: 14,
+                    fontWeight: 500,
                     cursor: 'pointer',
                   }}
                 >
-                  Find Next Person →
+                  Find someone new
                 </button>
               </div>
             </div>
           )}
           {!remoteStream && (
             <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255, 255, 255, 0.4)', fontSize: 14 }}>
-              Waiting for partner's video…
+              Waiting for their video
             </div>
           )}
           {isDropped && <DroppedOverlay onFindNext={onFindNext} />}
@@ -3035,7 +2964,7 @@ function TypingBubble({ video }) {
           fontFamily: 'var(--font-body)',
         }}
       >
-        Stranger is typing…
+        Typing
       </span>
     </div>
   )
@@ -3111,20 +3040,26 @@ function ChatInput({ value, onChange, onSend, placeholder, inputRef, onNext, sen
     return () => window.removeEventListener('keydown', h, true)
   }, [onNext])
 
+  const resolvedPlaceholder = placeholder || 'Say hi'
+  const canSend = !sendDisabled && !!(displayValue || '').trim()
+
   const pill = (
     <div
+      className="chat-input-pill"
       style={{
         display: 'flex',
-        alignItems: 'flex-end',
+        alignItems: 'center',
         gap: 8,
-        padding: '6px 12px',
-        borderRadius: '16px',
-        background: 'var(--rd-surface)',
-        border: '1px solid',
-        borderColor: isFocused ? 'var(--rd-accent)' : 'var(--border-1)',
-        boxShadow: isFocused ? '0 0 0 1px var(--rd-accent)' : 'none',
+        minHeight: 56,
+        padding: '6px 8px 6px 20px',
+        borderRadius: '9999px',
+        background: 'var(--bg-raised)',
+        border: '1px solid var(--border)',
         transition: 'border-color 180ms ease-out, box-shadow 180ms ease-out',
         width: '100%',
+        maxWidth: 720,
+        margin: '0 auto',
+        boxSizing: 'border-box',
       }}
     >
       <textarea
@@ -3135,18 +3070,18 @@ function ChatInput({ value, onChange, onSend, placeholder, inputRef, onNext, sen
         onKeyDown={handleKeyDown}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-        placeholder={placeholder || 'Say something…'}
-        aria-label="Message input"
+        placeholder={resolvedPlaceholder}
+        aria-label={resolvedPlaceholder}
         style={{
           flex: 1,
           minWidth: 0,
           background: 'transparent',
           border: 'none',
-          color: 'var(--rd-text-1)',
+          color: 'var(--text)',
           fontFamily: 'var(--font-body)',
           fontSize: 16,
-          lineHeight: 1.5,
-          padding: '6px 0',
+          lineHeight: 1.4,
+          padding: '8px 0',
           resize: 'none',
           outline: 'none',
           maxHeight: 120,
@@ -3155,27 +3090,28 @@ function ChatInput({ value, onChange, onSend, placeholder, inputRef, onNext, sen
       />
       <button
         onClick={handleSend}
-        disabled={sendDisabled || !(displayValue || '').trim()}
+        disabled={!canSend}
         aria-label="Send message"
-        className="compact scale-in"
+        className={`vs-send${canSend ? ' ready' : ''}`}
         style={{
           width: 44,
           height: 44,
-          borderRadius: '10px',
+          minWidth: 44,
+          minHeight: 44,
+          borderRadius: '50%',
           border: 'none',
-          background: (!sendDisabled && (displayValue || '').trim()) ? 'var(--rd-accent)' : 'var(--rd-surface-hover)',
-          color: (!sendDisabled && (displayValue || '').trim()) ? '#ffffff' : 'var(--rd-text-3)',
-          cursor: (!sendDisabled && (displayValue || '').trim()) ? 'pointer' : 'not-allowed',
+          background: canSend ? 'var(--btn-primary-bg)' : 'rgba(255, 253, 247, 0.14)',
+          color: canSend ? 'var(--btn-primary-text)' : 'var(--ink-muted)',
+          cursor: canSend ? 'pointer' : 'not-allowed',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontSize: 16,
           flexShrink: 0,
-          marginBottom: 2,
-          transition: 'all 180ms ease-out',
         }}
       >
-        ↑
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 19V5M5 12l7-7 7 7" />
+        </svg>
       </button>
     </div>
   )
@@ -3192,23 +3128,12 @@ function ChatInput({ value, onChange, onSend, placeholder, inputRef, onNext, sen
       <button
         onClick={onNext}
         aria-label="Next partner"
-        className="compact tactile-btn"
+        className="miloo-btn miloo-btn-primary miloo-btn-md"
         style={{
           flexShrink: 0,
-          minHeight: 48,
-          padding: '10px 16px',
-          borderRadius: 'var(--radius-md)',
-          background: 'var(--rd-accent)',
-          border: '1px solid var(--rd-accent)',
-          color: '#ffffff',
-          fontFamily: 'var(--font-body)',
+          minHeight: 52,
+          padding: '0 20px',
           fontSize: 14,
-          fontWeight: 600,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          cursor: 'pointer',
-          transition: 'all 180ms ease-out',
         }}
       >
         Next
@@ -3217,7 +3142,7 @@ function ChatInput({ value, onChange, onSend, placeholder, inputRef, onNext, sen
             aria-hidden="true"
             style={{
               fontSize: 11,
-              fontWeight: 600,
+              fontWeight: 500,
               padding: '2px 6px',
               borderRadius: 6,
               background: 'rgba(255,255,255,0.22)',

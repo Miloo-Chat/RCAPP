@@ -1,3 +1,4 @@
+import Icon from '../../components/Icon'
 import { useState, useEffect } from 'react'
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL || ''
@@ -88,8 +89,8 @@ export default function AdminModerationPortal({ onLogout }) {
             padding: '8px 18px',
             borderRadius: 'var(--radius-pill)',
             border: 'none',
-            background: activeView === 'reports' ? 'var(--accent)' : 'transparent',
-            color: activeView === 'reports' ? '#ffffff' : 'var(--text-2)',
+            background: activeView === 'reports' ? 'var(--btn-primary-bg)' : 'transparent',
+            color: activeView === 'reports' ? 'var(--btn-primary-text)' : 'var(--ink-2)',
             fontFamily: 'var(--font-body)',
             fontSize: 14,
             fontWeight: 600,
@@ -105,8 +106,8 @@ export default function AdminModerationPortal({ onLogout }) {
             padding: '8px 18px',
             borderRadius: 'var(--radius-pill)',
             border: 'none',
-            background: activeView === 'metrics' ? 'var(--accent)' : 'transparent',
-            color: activeView === 'metrics' ? '#ffffff' : 'var(--text-2)',
+            background: activeView === 'metrics' ? 'var(--btn-primary-bg)' : 'transparent',
+            color: activeView === 'metrics' ? 'var(--btn-primary-text)' : 'var(--ink-2)',
             fontFamily: 'var(--font-body)',
             fontSize: 14,
             fontWeight: 600,
@@ -137,7 +138,7 @@ export default function AdminModerationPortal({ onLogout }) {
                   cursor: 'pointer',
                 }}
               >
-                ↻ Refresh
+                <Icon name="refresh" size={14} /> Refresh
               </button>
               <a
                 href={`${SERVER_URL}/api/admin/metrics/export.csv`}
@@ -145,8 +146,8 @@ export default function AdminModerationPortal({ onLogout }) {
                 style={{
                   padding: '8px 16px',
                   borderRadius: 'var(--radius-pill)',
-                  background: 'var(--accent)',
-                  color: '#ffffff',
+                  background: 'var(--btn-primary-bg)',
+                  color: 'var(--btn-primary-text)',
                   textDecoration: 'none',
                   fontSize: 13,
                   fontWeight: 600,
@@ -155,7 +156,7 @@ export default function AdminModerationPortal({ onLogout }) {
                   gap: 6,
                 }}
               >
-                <span>↓</span>
+                <Icon name="arrow-down" size={14} />
                 <span>Export CSV</span>
               </a>
             </div>
@@ -184,7 +185,7 @@ export default function AdminModerationPortal({ onLogout }) {
                 </div>
                 <div className="content-card" style={{ padding: '16px 18px' }}>
                   <div style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 4 }}>Concurrent Users</div>
-                  <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--accent)' }}>{metrics.concurrentUsers.current}</div>
+                  <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)' }}>{metrics.concurrentUsers.current}</div>
                   <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 4 }}>Peak all-time: {metrics.concurrentUsers.peak}</div>
                 </div>
               </div>
@@ -262,9 +263,9 @@ export default function AdminModerationPortal({ onLogout }) {
                 padding: '6px 14px',
                 borderRadius: 'var(--radius-pill)',
                 border: '1px solid',
-                borderColor: filter === tab ? 'var(--accent)' : 'var(--border-1)',
-                background: filter === tab ? 'var(--accent)' : 'transparent',
-                color: filter === tab ? '#fff' : 'var(--text-2)',
+                borderColor: filter === tab ? 'var(--ink)' : 'var(--border)',
+                background: filter === tab ? 'var(--btn-primary-bg)' : 'transparent',
+                color: filter === tab ? 'var(--btn-primary-text)' : 'var(--ink-2)',
                 fontSize: 13,
                 fontWeight: filter === tab ? 600 : 400,
                 textTransform: 'capitalize',
@@ -338,7 +339,7 @@ export default function AdminModerationPortal({ onLogout }) {
               </div>
 
               <div style={{ fontSize: 14, color: 'var(--text-2)' }}>
-                <strong>Reported Target:</strong> <code style={{ color: 'var(--accent)' }}>{rep.reportedUser}</code>
+                <strong>Reported Target:</strong> <code style={{ color: 'var(--ink)' }}>{rep.reportedUser}</code>
                 {rep.sessionId && (
                   <span style={{ marginLeft: 12, fontSize: 13, color: 'var(--text-3)' }}>
                     Session ID: <code>{rep.sessionId}</code>
@@ -362,7 +363,7 @@ export default function AdminModerationPortal({ onLogout }) {
 
               {Array.isArray(rep.recentMessages) && rep.recentMessages.length > 0 && (
                 <details style={{ fontSize: 12, color: 'var(--text-2)' }}>
-                  <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--accent)', marginBottom: 6 }}>
+                  <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>
                     View Last {rep.recentMessages.length} Messages in Session
                   </summary>
                   <div style={{ maxHeight: 180, overflowY: 'auto', background: 'var(--bg-0)', padding: 10, borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-1)', display: 'flex', flexDirection: 'column', gap: 4 }}>
