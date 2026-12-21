@@ -13,10 +13,10 @@ import { useState, useEffect, useMemo, useCallback } from 'react'
  */
 export const TIME_KEYFRAMES = [
   {
-    hour: 0.0, // Night (21-05: paper #1A2140, moon #E4E8F3 at 90%, wires #DCE1EC at 85%, birds #090D1B rim rgba(228,232,243,0.5), text #F3EFE6)
+    hour: 0.0, // Night (21-05: paper #0E1128, moon #E4E8F3 at 92%, wires #E4E8F3 at 85%, birds #080B18 rim, text #F3EEE3)
     name: 'Night',
-    paperBg: [26, 33, 64], // #1A2140
-    paperVignette: [14, 18, 38, 0.35],
+    paperBg: [10, 13, 32], // #0A0D20
+    paperVignette: [6, 8, 22, 0.45],
     sunOpacity: 0.0,
     sunX: 50,
     sunY: 80,
@@ -282,10 +282,10 @@ export const TIME_KEYFRAMES = [
     activeBirdRatio: 0.45,
   },
   {
-    hour: 21.0, // Night (21-05: paper #1A2140, moon #E4E8F3 at 90%, wires #DCE1EC at 85%, birds #090D1B rim rgba(228,232,243,0.5), text #F3EFE6)
+    hour: 21.0, // Night (21-05: paper #0E1128, moon #E4E8F3 at 92%, wires #E4E8F3 at 85%, birds #080B18 rim, text #F3EEE3)
     name: 'Night',
-    paperBg: [26, 33, 64], // #1A2140
-    paperVignette: [14, 18, 38, 0.35],
+    paperBg: [10, 13, 32], // #0A0D20
+    paperVignette: [6, 8, 22, 0.45],
     sunOpacity: 0.0,
     sunX: 50,
     sunY: 80,
@@ -313,8 +313,8 @@ export const TIME_KEYFRAMES = [
   {
     hour: 24.0, // Midnight wrap
     name: 'Night',
-    paperBg: [26, 33, 64], // #1A2140
-    paperVignette: [14, 18, 38, 0.35],
+    paperBg: [10, 13, 32], // #0A0D20
+    paperVignette: [6, 8, 22, 0.45],
     sunOpacity: 0.0,
     sunX: 50,
     sunY: 80,

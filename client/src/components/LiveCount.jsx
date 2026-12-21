@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react'
+import { isStillSupported } from '../utils/stillFont'
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL || ''
 
-export default function LiveCount({ color }) {
+export default function LiveCount() {
   const [count, setCount] = useState(null)
 
   useEffect(() => {
     let active = true
+    let intervalId = null
+    let idleId = null
+    let timerId = null
+
     const load = async () => {
       if (typeof document !== 'undefined' && document.hidden) return
       try {
@@ -18,45 +23,49 @@ export default function LiveCount({ color }) {
         if (active) setCount(null)
       }
     }
-    load()
-    const id = setInterval(load, 30000)
+
+    const start = () => {
+      if (!active) return
+      load()
+      intervalId = setInterval(load, 30000)
+    }
+
+    // Defer fetch until after first paint / idle
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(start, { timeout: 1200 })
+    } else {
+      timerId = setTimeout(start, 800)
+    }
+
     return () => {
       active = false
-      clearInterval(id)
+      if (idleId && typeof window !== 'undefined' && 'cancelIdleCallback' in window) {
+        window.cancelIdleCallback(idleId)
+      }
+      if (timerId) clearTimeout(timerId)
+      if (intervalId) clearInterval(intervalId)
     }
   }, [])
 
-  if (count === null || count <= 0) return null
-
-  const label = String(count).padStart(4, '0')
+  const formatted = count !== null && count > 0 ? count.toLocaleString() : ''
+  const noun = count === 1 ? 'bird here now' : 'birds here now'
+  const fullText = formatted ? `${formatted} ${noun}` : ''
+  // Use Miloo Still ONLY when every character in the whole label is supported (e.g. "1 bird here now")
+  const useStill = fullText ? isStillSupported(fullText) : false
 
   return (
-    <div
-      aria-label={`${count} people online now`}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 8,
-        marginTop: 8,
-        fontFamily: 'var(--font-body)',
-        fontSize: 13,
-        letterSpacing: '0.04em',
-        color: color || 'inherit',
-        opacity: 0.9,
-      }}
-    >
-      <span
-        aria-hidden="true"
-        style={{
-          width: 7,
-          height: 7,
-          borderRadius: '50%',
-          background: '#3fae6a',
-          boxShadow: '0 0 0 3px rgba(63,174,106,0.18)',
-        }}
-      />
-      <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{label}</span>
-      <span>birds here now</span>
+    <div className="home-live-count-slot" aria-live="polite">
+      {count !== null && count > 0 && (
+        <div
+          className="hero-live-pill home-live-count"
+          aria-label={`${formatted} ${count === 1 ? 'person' : 'people'} online now`}
+        >
+          <span className="home-live-count-dot" aria-hidden="true" />
+          <span className={useStill ? 'still live-count-text' : 'live-count-text is-fallback'}>
+            {fullText}
+          </span>
+        </div>
+      )}
     </div>
   )
 }

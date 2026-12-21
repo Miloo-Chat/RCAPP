@@ -116,43 +116,24 @@ export default function AgeGateModal({ isOpen, onConfirm, onCancel, targetMode =
           animation: 'scaleIn 200ms ease-out both',
         }}
       >
-        {/* Header icon and title */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div
+        {/* Header title */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <h2
+            id="age-gate-title"
             style={{
-              width: 44,
-              height: 44,
-              borderRadius: '50%',
-              background: 'var(--accent-dim)',
-              border: '1px solid var(--accent)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              margin: 0,
               fontSize: '22px',
-              flexShrink: 0,
+              fontFamily: 'var(--font-sans)',
+              fontWeight: 500,
+              color: 'var(--text)',
+              lineHeight: 1.2,
             }}
-            aria-hidden="true"
           >
-            🔞
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <h2
-              id="age-gate-title"
-              style={{
-                margin: 0,
-                fontSize: '20px',
-                fontFamily: 'var(--font-display)',
-                fontWeight: 600,
-                color: 'var(--text-1)',
-                lineHeight: 1.25,
-              }}
-            >
-              Are you 18 or older?
-            </h2>
-            <span style={{ fontSize: '13px', color: 'var(--text-3)' }}>
-              Entering {targetMode === 'text' ? 'Text Chat' : targetMode === 'voice' ? 'Voice Chat' : 'Video Chat'}
-            </span>
-          </div>
+            Are you 18 or older?
+          </h2>
+          <span style={{ fontSize: '14px', color: 'var(--text-2)' }}>
+            Before entering {targetMode === 'text' ? 'text chat' : targetMode === 'voice' ? 'voice chat' : 'video chat'}
+          </span>
         </div>
 
         {/* Short one-line explanation */}
@@ -165,7 +146,7 @@ export default function AgeGateModal({ isOpen, onConfirm, onCancel, targetMode =
             color: 'var(--text-2)',
           }}
         >
-          Miloo is strictly for adults aged 18 and older. By continuing, you confirm your age and agree to our safety rules.
+          Miloo is only for adults 18 and older. By continuing, you confirm your age and agree to our guidelines.
         </p>
 
         {/* Two action buttons */}
@@ -180,6 +161,7 @@ export default function AgeGateModal({ isOpen, onConfirm, onCancel, targetMode =
           <button
             ref={cancelBtnRef}
             type="button"
+            className="miloo-btn miloo-btn-secondary miloo-btn-md"
             onClick={() => {
               try {
                 trackEvent('age_gate_result', { status: 'exited', mode: targetMode })
@@ -192,25 +174,13 @@ export default function AgeGateModal({ isOpen, onConfirm, onCancel, targetMode =
             style={{
               minHeight: '48px',
               padding: '12px 20px',
-              borderRadius: 'var(--radius-pill)',
-              border: '1.5px solid var(--border-2)',
-              background: 'transparent',
-              color: 'var(--text-2)',
-              fontSize: '14.5px',
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--fs-button)',
               fontWeight: 500,
               cursor: 'pointer',
-              transition: 'background var(--ease), color var(--ease)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.color = 'var(--text-1)'
-              e.currentTarget.style.background = 'var(--surface-2)'
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.color = 'var(--text-2)'
-              e.currentTarget.style.background = 'transparent'
             }}
           >
             No, take me out
@@ -219,6 +189,7 @@ export default function AgeGateModal({ isOpen, onConfirm, onCancel, targetMode =
           <button
             ref={confirmBtnRef}
             type="button"
+            className="miloo-btn miloo-btn-primary miloo-btn-md"
             onClick={() => {
               try {
                 trackEvent('age_gate_result', { status: 'passed', mode: targetMode })
@@ -227,24 +198,21 @@ export default function AgeGateModal({ isOpen, onConfirm, onCancel, targetMode =
             }}
             style={{
               minHeight: '48px',
-              padding: '12px 24px',
+              padding: '0 24px',
               borderRadius: 'var(--radius-pill)',
               border: 'none',
-              background: 'var(--accent)',
-              color: '#ffffff',
-              fontSize: '15.5px',
-              fontWeight: 600,
+              background: 'var(--btn-primary-bg)',
+              color: 'var(--btn-primary-text)',
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--fs-button)',
+              fontWeight: 500,
               cursor: 'pointer',
-              boxShadow: '0 4px 16px rgba(230, 99, 69, 0.35)',
-              transition: 'opacity var(--ease), transform var(--ease)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.92')}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
           >
-            Yes, I'm 18+
+            Yes, I'm 18 or older
           </button>
         </div>
       </div>

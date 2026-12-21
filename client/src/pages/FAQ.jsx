@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import Icon from '../components/Icon'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import SEOHead from '../components/SEOHead'
@@ -141,7 +142,7 @@ export default function FAQ({ theme, onToggleTheme }) {
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--accent)',
+              color: 'var(--ink-2)',
               marginBottom: 12,
             }}
           >
@@ -202,7 +203,7 @@ export default function FAQ({ theme, onToggleTheme }) {
                       fontFamily: 'var(--font-display)',
                       fontSize: 'clamp(18px, 2vw, 21px)',
                       fontWeight: 500,
-                      color: isOpen ? 'var(--accent)' : 'var(--text-1)',
+                      color: isOpen ? 'var(--ink)' : 'var(--text-1)',
                       lineHeight: 1.35,
                       transition: 'color 180ms ease',
                     }}
@@ -254,34 +255,16 @@ export default function FAQ({ theme, onToggleTheme }) {
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link
               to="/contact"
-              style={{
-                display: 'inline-block',
-                padding: '12px 26px',
-                borderRadius: 'var(--radius-pill)',
-                background: 'var(--accent)',
-                color: 'var(--accent-text, #ffffff)',
-                fontSize: '14px',
-                fontWeight: 600,
-                textDecoration: 'none',
-              }}
+              className="miloo-btn miloo-btn-primary miloo-btn-md"
             >
-              Contact Support Desk →
+              <span>Contact Support Desk</span>
+              <Icon name="arrow-right" size={17} />
             </Link>
             <Link
               to="/safety"
-              style={{
-                display: 'inline-block',
-                padding: '12px 24px',
-                borderRadius: 'var(--radius-pill)',
-                background: 'var(--surface-2)',
-                border: '1px solid var(--border-2)',
-                color: 'var(--text-1)',
-                fontSize: '14px',
-                fontWeight: 600,
-                textDecoration: 'none',
-              }}
+              className="miloo-btn miloo-btn-secondary miloo-btn-md"
             >
-              Safety Center
+              <span>Safety Center</span>
             </Link>
           </div>
         </div>

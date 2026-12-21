@@ -52,14 +52,14 @@ export default function TurnstileModal({ isOpen, onSuccess, onCancel }) {
                 }
               } else {
                 if (isMounted) {
-                  setErrorMessage(data.error || 'Verification check failed. Please try again.')
+                  setErrorMessage(data.error || "Check didn't go through. Try again.")
                   setVerifying(false)
                 }
               }
             } catch (err) {
               if (isMounted) {
                 console.error('[Turnstile] Server verification failed:', err.message)
-                setErrorMessage('Verification service unreachable. Please check network connection.')
+                setErrorMessage("Can't reach the verification server. Check your connection.")
                 setVerifying(false)
               }
             }
@@ -67,7 +67,7 @@ export default function TurnstileModal({ isOpen, onSuccess, onCancel }) {
           'error-callback': () => {
             if (isMounted) {
               console.warn('[Turnstile] Challenge encountered an error or network block.')
-              setErrorMessage('Security challenge failed. Please verify your connection or disable blockers.')
+              setErrorMessage("Couldn't run the check. Check your connection or ad blocker.")
               setVerifying(false)
             }
           },
@@ -75,7 +75,7 @@ export default function TurnstileModal({ isOpen, onSuccess, onCancel }) {
       } catch (err) {
         if (isMounted) {
           console.warn('[Turnstile] Error rendering widget:', err.message)
-          setErrorMessage('Failed to initialize security verification.')
+          setErrorMessage("Couldn't start the check. Try again.")
         }
       }
     }
@@ -96,7 +96,7 @@ export default function TurnstileModal({ isOpen, onSuccess, onCancel }) {
         script.onerror = () => {
           if (isMounted) {
             console.warn('[Turnstile] Script failed to load.')
-            setErrorMessage('Could not load security challenge service. Please check connection.')
+            setErrorMessage("Couldn't load the check. Check your connection.")
             setVerifying(false)
           }
         }
@@ -169,28 +169,28 @@ export default function TurnstileModal({ isOpen, onSuccess, onCancel }) {
           gap: 16,
         }}
       >
-        <div style={{ fontSize: 32 }}>🕊️</div>
         <div>
           <h3
             id="turnstile-modal-title"
             style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: 20,
-              color: 'var(--text-1)',
+              fontFamily: 'var(--font-sans)',
+              fontSize: 22,
+              fontWeight: 500,
+              color: 'var(--text)',
               margin: '0 0 6px',
             }}
           >
-            Quick Security Check
+            Quick check
           </h3>
           <p
             style={{
-              fontSize: 13,
+              fontSize: 14,
               color: 'var(--text-2)',
               margin: 0,
               lineHeight: 1.5,
             }}
           >
-            One quick tap to confirm you're human, then you're in.
+            One quick tap to confirm you're a real person.
           </p>
         </div>
 
@@ -206,8 +206,8 @@ export default function TurnstileModal({ isOpen, onSuccess, onCancel }) {
           }}
         >
           {verifying && (
-            <div style={{ fontSize: 13, color: 'var(--accent)', fontWeight: 600 }}>
-              Verifying security check on server…
+            <div style={{ fontSize: 14, color: 'var(--text-2)', fontWeight: 500 }} role="status" aria-live="polite">
+              Checking
             </div>
           )}
         </div>
@@ -220,6 +220,7 @@ export default function TurnstileModal({ isOpen, onSuccess, onCancel }) {
 
         <button
           type="button"
+          className="miloo-btn miloo-btn-ghost miloo-btn-sm"
           onClick={onCancel}
           style={{
             background: 'transparent',

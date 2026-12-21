@@ -6,16 +6,17 @@ import { AVAILABLE_CHAT_MODES } from '../config/features'
 import { useState } from 'react'
 import Navbar from '../components/Navbar'
 import useCanonical from '../hooks/useCanonical'
+import Icon from '../components/Icon'
 import { trackEvent } from '../utils/analytics'
 
 const moods = [
-  { id: 'deep', emoji: '🧠', label: 'Deep Talk', desc: 'Meaningful, thoughtful conversation' },
-  { id: 'laugh', emoji: '😂', label: 'Just Laugh', desc: 'Light, fun, no pressure' },
-  { id: 'vent', emoji: '😤', label: 'Vent', desc: 'Get it off your chest' },
-  { id: 'gaming', emoji: '🎮', label: 'Gaming', desc: 'Gaming talk' },
-  { id: 'music', emoji: '🎵', label: 'Music', desc: 'Share what you love' },
-  { id: 'culture', emoji: '🌍', label: 'Culture', desc: 'Explore the world' },
-  { id: 'any', emoji: '✨', label: 'Surprise me', desc: 'Open to anything' },
+  { id: 'deep', icon: 'compass', label: 'Deep Talk', desc: 'Meaningful, thoughtful conversation' },
+  { id: 'laugh', icon: 'smile', label: 'Just Laugh', desc: 'Light, fun, no pressure' },
+  { id: 'vent', icon: 'wave', label: 'Vent', desc: 'Get it off your chest' },
+  { id: 'gaming', icon: 'layers', label: 'Gaming', desc: 'Gaming talk' },
+  { id: 'music', icon: 'music', label: 'Music', desc: 'Share what you love' },
+  { id: 'culture', icon: 'globe', label: 'Culture', desc: 'Explore the world' },
+  { id: 'any', icon: 'sparkles', label: 'Surprise me', desc: 'Open to anything' },
 ]
 
 const ALL_CHAT_MODES = [
@@ -118,9 +119,9 @@ export default function MoodSelect({ onContinue, theme, onToggleTheme }) {
                     padding: '16px 20px',
                     borderRadius: active ? '28px 28px 12px 12px' : '12px',
                     cursor: 'pointer',
-                    background: active ? 'var(--rd-accent)' : 'var(--rd-surface)',
+                    background: active ? 'var(--ink)' : 'var(--rd-surface)',
                     color: active ? '#121110' : 'var(--rd-text-1)',
-                    border: active ? '1px solid var(--rd-accent)' : '1px solid var(--border-1)',
+                    border: active ? '1px solid var(--ink)' : '1px solid var(--border-1)',
                     transition: 'all 200ms ease-out',
                     display: 'flex',
                     flexDirection: 'column',
@@ -182,10 +183,10 @@ export default function MoodSelect({ onContinue, theme, onToggleTheme }) {
                   style={{
                     textAlign: 'left',
                     padding: '14px 18px',
-                    borderRadius: '12px',
-                    cursor: 'pointer',
-                    background: active ? 'var(--rd-surface-hover)' : 'transparent',
-                    border: active ? '1px solid var(--rd-accent)' : '1px solid var(--border-1)',
+                  borderRadius: '999px',
+                  cursor: 'pointer',
+                  background: active ? 'var(--surface-2)' : 'transparent',
+                  border: active ? '1px solid var(--ink)' : '1px solid var(--border)',
                     transition: 'all 180ms ease-out',
                     display: 'flex',
                     alignItems: 'center',
@@ -194,15 +195,15 @@ export default function MoodSelect({ onContinue, theme, onToggleTheme }) {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <span style={{ fontSize: 18, lineHeight: 1 }} aria-hidden="true">
-                      {m.emoji}
+                    <span className="icon-circle" aria-hidden="true">
+                      <Icon name={m.icon} size={18} />
                     </span>
                     <div>
                       <div
                         style={{
                           fontWeight: 500,
                           fontSize: 15,
-                          color: active ? 'var(--rd-accent)' : 'var(--rd-text-1)',
+                          color: active ? 'var(--ink)' : 'var(--ink)',
                           fontFamily: 'var(--font-body)',
                         }}
                       >
@@ -224,7 +225,7 @@ export default function MoodSelect({ onContinue, theme, onToggleTheme }) {
                       width: 18,
                       height: 18,
                       borderRadius: '50%',
-                      border: active ? '5px solid var(--rd-accent)' : '1.5px solid var(--rd-text-3)',
+                      border: active ? '5px solid var(--ink)' : '1.5px solid var(--ink-muted)',
                       background: active ? 'var(--rd-bg)' : 'transparent',
                       flexShrink: 0,
                       transition: 'all 180ms ease-out',
@@ -240,29 +241,11 @@ export default function MoodSelect({ onContinue, theme, onToggleTheme }) {
         <div style={{ marginTop: 'auto' }}>
           <button
             onClick={handleContinue}
-            style={{
-              width: '100%',
-              padding: '16px 24px',
-              fontSize: 16,
-              fontWeight: 600,
-              fontFamily: 'var(--font-body)',
-              color: '#ffffff',
-              background: 'var(--rd-accent)',
-              border: 'none',
-              borderRadius: 'var(--radius-pill)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              minHeight: 48,
-              transition: 'transform 180ms ease-out, opacity 180ms ease-out',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.92')}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
+            className="miloo-btn miloo-btn-primary miloo-btn-md"
+            style={{ width: '100%' }}
           >
-            Start chatting
-            <span aria-hidden="true">→</span>
+            <span>Start chatting</span>
+            <Icon name="arrow-right" size={17} />
           </button>
         </div>
       </main>

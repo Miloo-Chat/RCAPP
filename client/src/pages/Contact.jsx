@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import Icon from '../components/Icon'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import SEOHead from '../components/SEOHead'
@@ -62,7 +63,7 @@ export default function Contact({ theme, onToggleTheme }) {
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--accent)',
+              color: 'var(--ink-2)',
               marginBottom: 12,
             }}
           >
@@ -102,7 +103,7 @@ export default function Contact({ theme, onToggleTheme }) {
           }}
         >
           <div className="content-card">
-            <div style={{ fontSize: '24px', marginBottom: 8 }}>✉️</div>
+            <div className="icon-circle" style={{ marginBottom: 14 }}><Icon name="mail" size={20} /></div>
             <h3 style={{ margin: '0 0 8px', fontFamily: 'var(--font-display)', fontSize: '18px', color: 'var(--text-1)' }}>
               Direct Support Email
             </h3>
@@ -115,19 +116,19 @@ export default function Contact({ theme, onToggleTheme }) {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 6,
-                color: 'var(--accent)',
+                color: 'var(--ink-2)',
                 fontWeight: 600,
                 fontSize: '14px',
                 textDecoration: 'none',
                 wordBreak: 'break-all',
               }}
             >
-              {SUPPORT_EMAIL} →
+              {SUPPORT_EMAIL} <Icon name="arrow-right" size={16} />
             </a>
           </div>
 
           <div className="content-card">
-            <div style={{ fontSize: '24px', marginBottom: 8 }}>⏱️</div>
+            <div className="icon-circle" style={{ marginBottom: 14 }}><Icon name="clock" size={20} /></div>
             <h3 style={{ margin: '0 0 8px', fontFamily: 'var(--font-display)', fontSize: '18px', color: 'var(--text-1)' }}>
               Expected Response Time
             </h3>
@@ -137,7 +138,7 @@ export default function Contact({ theme, onToggleTheme }) {
           </div>
 
           <div className="content-card">
-            <div style={{ fontSize: '24px', marginBottom: 8 }}>💼</div>
+            <div className="icon-circle" style={{ marginBottom: 14 }}><Icon name="briefcase" size={20} /></div>
             <h3 style={{ margin: '0 0 8px', fontFamily: 'var(--font-display)', fontSize: '18px', color: 'var(--text-1)' }}>
               Press & Business Inquiries
             </h3>
@@ -176,7 +177,7 @@ export default function Contact({ theme, onToggleTheme }) {
                   <strong>Details to Include:</strong> Provide the approximate date and time (with your time zone), the violation category, and any screenshots or contextual details you preserved.
                 </li>
               </ul>
-              <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: 'var(--text-3)' }}>
+              <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: 'var(--text-3)' }}>
                 Note: Where the law requires it, or where we judge it necessary, confirmed instances of child exploitation or terrorism may be reported to the National Center for Missing & Exploited Children (NCMEC) and relevant law enforcement.
               </p>
             </div>
@@ -199,7 +200,7 @@ export default function Contact({ theme, onToggleTheme }) {
                   <strong>Explanation:</strong> Provide a clear, respectful summary explaining why you believe the suspension was mistaken or resulted from recycled IP assignments.
                 </li>
               </ul>
-              <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: 'var(--text-3)' }}>
+              <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: 'var(--text-3)' }}>
                 Appeals are reviewed by human administrators. Deliberate or severe violations of our Community Guidelines will not be reinstated.
               </p>
             </div>
@@ -240,8 +241,8 @@ export default function Contact({ theme, onToggleTheme }) {
               {submitted ? (
                 <div
                   style={{
-                    background: 'var(--accent-dim)',
-                    border: '1px solid var(--accent)',
+                    background: 'var(--surface-1)',
+                    border: '1px solid var(--border-2)',
                     borderRadius: 'var(--radius-md)',
                     padding: '28px 24px',
                     textAlign: 'center',
@@ -250,12 +251,12 @@ export default function Contact({ theme, onToggleTheme }) {
                     gap: 14,
                   }}
                 >
-                  <span style={{ fontSize: '36px' }}>✓</span>
+                  <div className="icon-circle" style={{ margin: '0 auto' }}><Icon name="check" size={22} /></div>
                   <h3 style={{ margin: 0, color: 'var(--text-1)', fontSize: '20px' }}>
                     Your email is ready to send
                   </h3>
                   <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: 'var(--text-2)' }}>
-                    Your email app should have opened with your message ready. <strong>Nothing has been sent until you press Send there.</strong> If nothing opened, write to <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--accent)' }}>{SUPPORT_EMAIL}</a> directly and we will reply to <strong>{formData.email}</strong>.
+                    Your email app should have opened with your message ready. <strong>Nothing has been sent until you press Send there.</strong> If nothing opened, write to <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--link)' }}>{SUPPORT_EMAIL}</a> directly and we will reply to <strong>{formData.email}</strong>.
                   </p>
                   <div style={{ marginTop: 8 }}>
                     <button
@@ -271,7 +272,7 @@ export default function Contact({ theme, onToggleTheme }) {
                         padding: '8px 18px',
                         borderRadius: 'var(--radius-pill)',
                         cursor: 'pointer',
-                        fontSize: '13px',
+                        fontSize: '14px',
                         fontWeight: 500,
                       }}
                     >
@@ -289,7 +290,7 @@ export default function Contact({ theme, onToggleTheme }) {
                         borderRadius: 'var(--radius-md)',
                         padding: '10px 14px',
                         color: '#f87171',
-                        fontSize: '13px',
+                        fontSize: '14px',
                       }}
                     >
                       {error}
@@ -299,7 +300,7 @@ export default function Contact({ theme, onToggleTheme }) {
                   <div>
                     <label
                       htmlFor="contact-name"
-                      style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--text-2)', marginBottom: 6 }}
+                      style={{ display: 'block', fontSize: '14px', fontWeight: 600, color: 'var(--text-2)', marginBottom: 6 }}
                     >
                       Your Name or Screen Alias (Optional)
                     </label>
@@ -327,7 +328,7 @@ export default function Contact({ theme, onToggleTheme }) {
                   <div>
                     <label
                       htmlFor="contact-email"
-                      style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--text-2)', marginBottom: 6 }}
+                      style={{ display: 'block', fontSize: '14px', fontWeight: 600, color: 'var(--text-2)', marginBottom: 6 }}
                     >
                       Your Email Address *
                     </label>
@@ -356,7 +357,7 @@ export default function Contact({ theme, onToggleTheme }) {
                   <div>
                     <label
                       htmlFor="contact-subject"
-                      style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--text-2)', marginBottom: 6 }}
+                      style={{ display: 'block', fontSize: '14px', fontWeight: 600, color: 'var(--text-2)', marginBottom: 6 }}
                     >
                       Inquiry Category
                     </label>
@@ -389,7 +390,7 @@ export default function Contact({ theme, onToggleTheme }) {
                   <div>
                     <label
                       htmlFor="contact-message"
-                      style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--text-2)', marginBottom: 6 }}
+                      style={{ display: 'block', fontSize: '14px', fontWeight: 600, color: 'var(--text-2)', marginBottom: 6 }}
                     >
                       Detailed Message *
                     </label>
@@ -403,12 +404,12 @@ export default function Contact({ theme, onToggleTheme }) {
                       placeholder="Please include full details regarding your question, appeal, or safety report..."
                       style={{
                         width: '100%',
-                        padding: '12px 14px',
-                        borderRadius: 'var(--radius-md)',
+                        padding: '14px 18px',
+                        borderRadius: '20px',
                         background: 'var(--bg-0)',
                         border: '1px solid var(--border-1)',
                         color: 'var(--text-1)',
-                        fontFamily: 'var(--font-body)',
+                        fontFamily: 'var(--font-sans)',
                         fontSize: '14px',
                         outline: 'none',
                         resize: 'vertical',
@@ -418,23 +419,11 @@ export default function Contact({ theme, onToggleTheme }) {
 
                   <button
                     type="submit"
-                    style={{
-                      padding: '13px 26px',
-                      borderRadius: 'var(--radius-pill)',
-                      border: 'none',
-                      background: 'var(--accent)',
-                      color: 'var(--accent-text, #ffffff)',
-                      fontSize: '15px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      boxShadow: 'var(--shadow-sm)',
-                      marginTop: 4,
-                      transition: 'opacity 160ms ease',
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.9')}
-                    onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
+                    className="miloo-btn miloo-btn-primary miloo-btn-md"
+                    style={{ marginTop: 4 }}
                   >
-                    Submit Message →
+                    <span>Submit Message</span>
+                    <Icon name="arrow-right" size={17} />
                   </button>
                 </form>
               )}
@@ -445,7 +434,7 @@ export default function Contact({ theme, onToggleTheme }) {
                   borderTop: '1px solid var(--border-1)',
                   paddingTop: 16,
                   marginTop: 4,
-                  fontSize: '13px',
+                  fontSize: '14px',
                   color: 'var(--text-3)',
                   lineHeight: 1.6,
                 }}
@@ -453,7 +442,7 @@ export default function Contact({ theme, onToggleTheme }) {
                 Prefer your own email client? Write to us directly at{' '}
                 <a
                   href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(formData.subject)}`}
-                  style={{ color: 'var(--accent)', textDecoration: 'underline' }}
+                  style={{ color: 'var(--link)', textDecoration: 'underline' }}
                 >
                   {SUPPORT_EMAIL}
                 </a>
@@ -480,7 +469,7 @@ export default function Contact({ theme, onToggleTheme }) {
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--accent)',
+              color: 'var(--ink-2)',
               marginBottom: 10,
             }}
           >
@@ -523,7 +512,7 @@ export default function Contact({ theme, onToggleTheme }) {
               <div>
                 <a
                   href={`mailto:${GRIEVANCE_OFFICER.email}`}
-                  style={{ color: 'var(--accent)', textDecoration: 'underline', fontSize: '15px', fontWeight: 500 }}
+                  style={{ color: 'var(--link)', textDecoration: 'underline', fontSize: '15px', fontWeight: 500 }}
                 >
                   {GRIEVANCE_OFFICER.email}
                 </a>
@@ -567,7 +556,7 @@ export default function Contact({ theme, onToggleTheme }) {
                 background: 'var(--surface-2)',
                 border: '1px solid var(--border-2)',
                 color: 'var(--text-1)',
-                fontSize: '13px',
+                fontSize: '14px',
                 fontWeight: 600,
                 textDecoration: 'none',
               }}
@@ -582,7 +571,7 @@ export default function Contact({ theme, onToggleTheme }) {
                 background: 'var(--surface-2)',
                 border: '1px solid var(--border-2)',
                 color: 'var(--text-1)',
-                fontSize: '13px',
+                fontSize: '14px',
                 fontWeight: 600,
                 textDecoration: 'none',
               }}
@@ -597,7 +586,7 @@ export default function Contact({ theme, onToggleTheme }) {
                 background: 'var(--surface-2)',
                 border: '1px solid var(--border-2)',
                 color: 'var(--text-1)',
-                fontSize: '13px',
+                fontSize: '14px',
                 fontWeight: 600,
                 textDecoration: 'none',
               }}
@@ -612,7 +601,7 @@ export default function Contact({ theme, onToggleTheme }) {
                 background: 'var(--surface-2)',
                 border: '1px solid var(--border-2)',
                 color: 'var(--text-1)',
-                fontSize: '13px',
+                fontSize: '14px',
                 fontWeight: 600,
                 textDecoration: 'none',
               }}
@@ -627,7 +616,7 @@ export default function Contact({ theme, onToggleTheme }) {
                 background: 'var(--surface-2)',
                 border: '1px solid var(--border-2)',
                 color: 'var(--text-1)',
-                fontSize: '13px',
+                fontSize: '14px',
                 fontWeight: 600,
                 textDecoration: 'none',
               }}

@@ -91,9 +91,9 @@ export default function OnlineHarassment({ theme, onToggleTheme }) {
         Certain offenses require immediate law enforcement escalation:
       </p>
       <ul>
-        <li><strong>United States:</strong> File an IC3 complaint with the FBI at <a href="https://www.ic3.gov" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)' }}>ic3.gov</a>. For incidents involving minors, file a report with NCMEC at <a href="https://www.cybertipline.org" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)' }}>cybertipline.org</a>.</li>
+        <li><strong>United States:</strong> File an IC3 complaint with the FBI at <a href="https://www.ic3.gov" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--link)' }}>ic3.gov</a>. For incidents involving minors, file a report with NCMEC at <a href="https://www.cybertipline.org" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--link)' }}>cybertipline.org</a>.</li>
         <li><strong>United Kingdom:</strong> Report to Action Fraud UK or contact the police non-emergency line at 101.</li>
-        <li><strong>India:</strong> File a formal report at the National Cyber Crime Reporting Portal at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)' }}>cybercrime.gov.in</a> or dial 1930 for the national financial cyber fraud helpline. Contact our Grievance Officer via details in our <Link to="/terms">Terms of Service</Link>.</li>
+        <li><strong>India:</strong> File a formal report at the National Cyber Crime Reporting Portal at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--link)' }}>cybercrime.gov.in</a> or dial 1930 for the national financial cyber fraud helpline. Contact our Grievance Officer via details in our <Link to="/terms">Terms of Service</Link>.</li>
         <li><strong>International:</strong> Contact your local police cyber division and provide your preserved screenshot records.</li>
       </ul>
 

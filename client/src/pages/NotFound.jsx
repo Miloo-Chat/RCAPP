@@ -6,6 +6,7 @@
 // - Watercolor sun wash in background
 // - "Go home" button
 
+import Icon from '../components/Icon'
 import { useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
@@ -92,15 +93,14 @@ export default function NotFound({ theme, onToggleTheme }) {
               opacity={0.85}
             />
 
-            {/* One bird flying away up and to the right */}
-            <g transform="translate(460, 65)">
+            {/* One perched sparrow tilted gently off the empty wire */}
+            <g transform="translate(460, 72) rotate(-14)">
               <Bird
-                id={999}
+                id={1}
                 x={0}
                 y={0}
                 scale={1.2}
                 color={inkColor}
-                isFlying={true}
               />
             </g>
 
@@ -118,12 +118,12 @@ export default function NotFound({ theme, onToggleTheme }) {
         {/* 404 Status Pill */}
         <span
           style={{
-            fontFamily: 'var(--font-serif)',
+            fontFamily: 'var(--font-sans)',
             fontSize: '14px',
             letterSpacing: '0.12em',
             textTransform: 'uppercase',
-            color: 'var(--accent)',
-            fontWeight: 600,
+            color: 'var(--ink)',
+            fontWeight: 500,
             marginBottom: '10px',
           }}
         >
@@ -133,7 +133,7 @@ export default function NotFound({ theme, onToggleTheme }) {
         {/* Main Heading */}
         <h1
           style={{
-            fontFamily: 'var(--font-serif)',
+            fontFamily: 'var(--font-sans)',
             fontSize: 'clamp(36px, 6vw, 56px)',
             fontWeight: 500,
             letterSpacing: '-0.02em',
@@ -148,7 +148,7 @@ export default function NotFound({ theme, onToggleTheme }) {
         {/* Description */}
         <p
           style={{
-            fontFamily: 'var(--font-serif)',
+            fontFamily: 'var(--font-sans)',
             fontSize: 'clamp(16px, 2.2vw, 19px)',
             color: subInk,
             lineHeight: 1.6,
@@ -170,7 +170,7 @@ export default function NotFound({ theme, onToggleTheme }) {
             padding: '14px 36px',
             borderRadius: '999px',
             fontSize: '16px',
-            fontWeight: 600,
+            fontWeight: 500,
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
@@ -187,7 +187,7 @@ export default function NotFound({ theme, onToggleTheme }) {
             e.currentTarget.style.transform = 'translateY(0)'
           }}
         >
-          <span aria-hidden="true">←</span>
+          <Icon name="arrow-left" size={16} />
           <span>Go home</span>
         </button>
       </main>

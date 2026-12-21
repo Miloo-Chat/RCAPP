@@ -28,7 +28,7 @@ export default function Privacy({ theme, onToggleTheme }) {
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--accent)',
+              color: 'var(--ink-2)',
               marginBottom: 12,
             }}
           >
@@ -60,7 +60,7 @@ export default function Privacy({ theme, onToggleTheme }) {
         <article className="content-prose">
           <h2>1. Introduction & Our Commitment to Privacy</h2>
           <p>
-            At Miloo (accessible via <a href="https://miloo.chat" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>https://miloo.chat</a>), privacy matters. We do not provide simulated chat partners, but cannot verify that every visitor is human. This policy describes the technical data we process for connections, safety, analytics, and privacy requests. Applicable privacy rights depend on your location.
+            At Miloo (accessible via <a href="https://miloo.chat" style={{ color: 'var(--link)', textDecoration: 'underline' }}>https://miloo.chat</a>), privacy matters. We do not provide simulated chat partners, but cannot verify that every visitor is human. This policy describes the technical data we process for connections, safety, analytics, and privacy requests. Applicable privacy rights depend on your location.
           </p>
 
           <h2>2. Information We Do NOT Collect</h2>
@@ -129,7 +129,7 @@ export default function Privacy({ theme, onToggleTheme }) {
           </p>
           <ul>
             <li>Third-party ad vendors (such as Google AdSense) may use cookies to serve ads based on visits to this and other websites.</li>
-            <li>Users can opt out of personalized ads via <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>Google Ads Settings</a>.</li>
+            <li>Users can opt out of personalized ads via <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--link)', textDecoration: 'underline' }}>Google Ads Settings</a>.</li>
             <li><strong>Placement restriction:</strong> Any future advertising must remain outside active text, voice, and video chat rooms.</li>
           </ul>
 
@@ -151,7 +151,7 @@ export default function Privacy({ theme, onToggleTheme }) {
             Because Miloo does not maintain persistent user accounts, chat logs, or video or voice recordings, there is generally no personally identifiable record to delete once a chat session terminates. Text messages exist only in browser memory and on the peer’s screen during the active socket session and are wiped immediately upon disconnecting or skipping.
           </p>
           <p>
-            If you submitted an abuse report or contacted our support team via email, your correspondence is maintained in our support records for safety verification and legal audit compliance. Abuse reports (including reported message snippets) are kept for up to 30 days and then permanently purged. You have the right to request deletion of any support tickets by emailing <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--accent)', textDecoration: 'underline' }}>{SUPPORT_EMAIL}</a>.
+            If you submitted an abuse report or contacted our support team via email, your correspondence is maintained in our support records for safety verification and legal audit compliance. Abuse reports (including reported message snippets) are kept for up to 30 days and then permanently purged. You have the right to request deletion of any support tickets by emailing <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--link)', textDecoration: 'underline' }}>{SUPPORT_EMAIL}</a>.
           </p>
 
           <h2>10. Your Rights Under GDPR, CCPA, and Global Laws</h2>
@@ -178,8 +178,8 @@ export default function Privacy({ theme, onToggleTheme }) {
             If you have questions, privacy concerns, or data requests, please contact our Data Protection representative at:
           </p>
           <p>
-            <strong>Miloo Privacy Desk:</strong> <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--accent)', textDecoration: 'underline' }}>{SUPPORT_EMAIL}</a><br />
-            <strong>Contact Desk:</strong> <Link to="/contact" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>https://miloo.chat/contact</Link>
+            <strong>Miloo Privacy Desk:</strong> <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--link)', textDecoration: 'underline' }}>{SUPPORT_EMAIL}</a><br />
+            <strong>Contact Desk:</strong> <Link to="/contact" style={{ color: 'var(--link)', textDecoration: 'underline' }}>https://miloo.chat/contact</Link>
           </p>
         </article>
       </main>

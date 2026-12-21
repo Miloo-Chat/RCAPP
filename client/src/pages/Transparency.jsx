@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Icon from '../components/Icon'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import SEOHead from '../components/SEOHead'
@@ -37,7 +38,7 @@ export default function Transparency({ theme, onToggleTheme }) {
         <nav aria-label="Breadcrumb" style={{ marginBottom: 20 }}>
           <ol style={{ display: 'flex', gap: 8, alignItems: 'center', listStyle: 'none', padding: 0, margin: 0, fontSize: 13, color: 'var(--text-3)' }}>
             <li>
-              <Link to="/" style={{ color: 'var(--accent)', textDecoration: 'none' }}>Home</Link>
+              <Link to="/" style={{ color: 'var(--link)', textDecoration: 'none' }}>Home</Link>
             </li>
             <li aria-hidden="true">/</li>
             <li aria-current="page" style={{ color: 'var(--text-1)' }}>Transparency</li>
@@ -52,7 +53,7 @@ export default function Transparency({ theme, onToggleTheme }) {
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--accent)',
+              color: 'var(--ink-2)',
               marginBottom: 12,
             }}
           >
@@ -209,7 +210,7 @@ export default function Transparency({ theme, onToggleTheme }) {
             If you believe your connection was restricted in error:
           </p>
           <ol>
-            <li>Email our appeals desk at <a href="mailto:support@miloo.chat" style={{ color: 'var(--accent)' }}>support@miloo.chat</a> with the subject line <code>Ban Appeal</code>.</li>
+            <li>Email our appeals desk at <a href="mailto:support@miloo.chat" style={{ color: 'var(--link)' }}>support@miloo.chat</a> with the subject line <code>Ban Appeal</code>.</li>
             <li>Include your approximate timestamp, connection mode (Text or Video), and general ISP/region.</li>
             <li>Appeals can be reviewed through the administrative process. We do not promise a fixed response time.</li>
           </ol>
@@ -220,11 +221,11 @@ export default function Transparency({ theme, onToggleTheme }) {
 
         {/* Back Link */}
         <div style={{ marginTop: 44, paddingTop: 24, borderTop: '1px solid var(--border-1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Link to="/" style={{ color: 'var(--accent)', textDecoration: 'none', fontSize: '14px', fontWeight: 600 }}>
-            ← Back to Homepage
+          <Link to="/" style={{ color: 'var(--link)', textDecoration: 'none', fontSize: '14px', fontWeight: 600 }}>
+            <Icon name="arrow-left" size={15} /> Back to Homepage
           </Link>
           <Link to="/about" style={{ color: 'var(--text-2)', textDecoration: 'none', fontSize: '14px' }}>
-            Learn about our team →
+            Learn about our team <Icon name="arrow-right" size={15} />
           </Link>
         </div>
       </main>

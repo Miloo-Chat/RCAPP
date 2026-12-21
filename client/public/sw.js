@@ -12,6 +12,7 @@ const STATIC_ASSET_EXTENSIONS = [
   '.jpg',
   '.jpeg',
   '.webp',
+  '.avif',
   '.woff',
   '.woff2',
   '.ttf',

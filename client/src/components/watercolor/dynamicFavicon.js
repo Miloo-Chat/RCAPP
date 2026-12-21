@@ -88,7 +88,7 @@ export function getFaviconThemeTokens(hour) {
       sunInner: '#EBF0F8',
       sunOuter: '#D6DCE8',
       sunRim: '#9EACC4',
-      paperColor: '#121726',
+      paperColor: '#0A0D20',
       wireColor: '#BAC6D9',
       birdColor: '#F0F3F8',
       hasStar: true,
