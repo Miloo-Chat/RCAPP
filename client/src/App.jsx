@@ -41,8 +41,13 @@ import { AtmosphereProvider, useAtmosphere } from './context/AtmosphereContext'
 import { VIDEO_CHAT_ENABLED, normalizeChatMode } from './config/features'
 
 // Lazy load real-time ChatRoom and AdminModeration to isolate socket.io and WebRTC from public bundle
-const ChatRoom = lazy(() => import('./pages/ChatRoom'))
-const AdminModeration = lazy(() => import('./pages/AdminModeration'))
+// On the server (prerender via renderToString) Suspense is not supported, so a lazy()
+// component would abort the whole route tree and leave the page body empty. These two
+// pages are private/noindex and are not prerendered, so render a plain placeholder there.
+const IS_SERVER = typeof window === 'undefined'
+const ServerPlaceholder = () => <div className="page" style={{ minHeight: '100dvh', background: 'var(--bg-0)' }} />
+const ChatRoom = IS_SERVER ? ServerPlaceholder : lazy(() => import('./pages/ChatRoom'))
+const AdminModeration = IS_SERVER ? ServerPlaceholder : lazy(() => import('./pages/AdminModeration'))
 
 // While video chat is disabled, video-only blog posts redirect to the blog index.
 const videoOnly = (el) => (VIDEO_CHAT_ENABLED ? el : <Navigate to="/blog" replace />)
