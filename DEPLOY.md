@@ -70,10 +70,10 @@ These variables are read at server runtime:
 | `OPENAI_API_KEY` | No | OpenAI API key for real-time text moderation | `sk-proj-...` |
 | `DETOXIFY_URL` | No | Endpoint of local Detoxify python service | `http://127.0.0.1:5001/moderate` |
 | `STUN_URLS` | No | Comma-separated public STUN servers | `stun:stun.l.google.com:19302` |
-| `TURN_URL` | No | URL of coturn / custom relay | `turn:turn.miloo.chat:3478` |
-| `TURN_USERNAME` | No | Username for TURN relay | `miloo-relay` |
-| `TURN_CREDENTIAL` | No | Password/token for TURN relay | `secret-turn-pw` |
-| `METERED_API_KEY` | No | API Key for hosted Metered TURN short-lived tokens | `...` |
+| `TURN_KEY_ID` | No (recommended) | Cloudflare Realtime TURN key ID (free tier). Makes voice connect on mobile data / strict networks | `2b9c5ee75e3a...` |
+| `TURN_KEY_API_TOKEN` | No (recommended) | Cloudflare TURN key secret (server only, never in the client) | `k1ASucXude...` |
+| `TURN_HOST` | No | Optional fallback: self-hosted coturn hostname (see `docs/turn`) | `turn.miloo.chat` |
+| `TURN_SECRET` | No | Optional fallback: coturn `static-auth-secret` | `<long random hex>` |
 
 ---
 

@@ -75,7 +75,7 @@ export default function Terms({ theme, onToggleTheme }) {
               Mandatory eligibility: you must be at least 18 years of age to use Miloo.
             </p>
             <p style={{ margin: '8px 0 0', fontSize: '14px', color: 'var(--text-2)' }}>
-              Miloo is an adult-only platform. Individuals under the age of 18 are strictly prohibited from entering chat rooms, accessing video features, or interacting with other users. By clicking "Start Chat" or confirming our age prompt, you represent and warrant under penalty of perjury that you are at least 18 years old.
+              Miloo is an adult-only platform. Individuals under the age of 18 are strictly prohibited from entering chat rooms, using voice features, or interacting with other users. By clicking "Start Chat" or confirming our age prompt, you represent and warrant under penalty of perjury that you are at least 18 years old.
             </p>
           </div>
 
@@ -90,7 +90,7 @@ export default function Terms({ theme, onToggleTheme }) {
           </p>
           <ul>
             <li><strong>Transmit or display child exploitation material:</strong> Such material is prohibited and may lead to restrictions and reports to appropriate authorities where required.</li>
-            <li><strong>Display nudity or sexual acts:</strong> Nudity, lewd gestures, sexual solicitation, non-consensual sexual exhibitionism, or webcam exposure are strictly prohibited.</li>
+            <li><strong>Display nudity or sexual acts:</strong> Nudity, lewd gestures, sexual solicitation, non-consensual sexual exhibitionism, or any other sexually explicit conduct are strictly prohibited.</li>
             <li><strong>Harass, intimidate, or threaten others:</strong> Hate speech, slurs, stalking, blackmail, death threats, or encouraging self-harm will not be tolerated.</li>
             <li><strong>Commit fraud or financial scams:</strong> You may not solicit money, cryptocurrency, gift cards, or impersonate other persons or organizations.</li>
             <li><strong>Deploy unauthorized automated scripts:</strong> You may not use automated bots, scrapers, crawlers (except compliant search engine crawlers), or socket flooders against our signaling infrastructure.</li>

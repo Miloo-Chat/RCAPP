@@ -210,7 +210,7 @@ export default function Contact({ theme, onToggleTheme }) {
                 DMCA & Copyright Infringement Notices
               </h3>
               <p style={{ margin: '0 0 12px', fontSize: '14px', lineHeight: 1.65, color: 'var(--text-2)' }}>
-                Miloo operates an ephemeral peer-to-peer real-time communication platform. Our servers do not host, store, index, or distribute user-uploaded static audio or video media files. All WebRTC live media packets travel encrypted directly between client peers.
+                Miloo operates an ephemeral peer-to-peer real-time communication platform. Our servers do not host, store, index, or distribute user-uploaded static media files. All WebRTC live media packets travel encrypted directly between client peers.
               </p>
               <p style={{ margin: '0 0 12px', fontSize: '14px', lineHeight: 1.65, color: 'var(--text-2)' }}>
                 To file a formal notice under 17 U.S.C. § 512(c)(3), please provide our designated DMCA agent with:
@@ -381,7 +381,7 @@ export default function Contact({ theme, onToggleTheme }) {
                       <option value="General Inquiry">General Platform Inquiry</option>
                       <option value="Ban or Suspension Appeal">Ban or Suspension Appeal</option>
                       <option value="Safety or Abuse Report">Safety or Abuse Report</option>
-                      <option value="Technical Bug / Camera Issue">Technical Bug / Camera Issue</option>
+                      <option value="Technical Bug / Microphone Issue">Technical Bug / Microphone Issue</option>
                       <option value="Press & Business Partnerships">Press & Business Partnerships</option>
                       <option value="DMCA & Copyright Notice">DMCA & Copyright Notice</option>
                     </select>

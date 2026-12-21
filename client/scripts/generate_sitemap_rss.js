@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { SHOW_SEO_POSTS } from '../src/config/site.js'
+import { VIDEO_CHAT_ENABLED, VIDEO_ONLY_BLOG_SLUGS } from '../src/config/features.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -211,7 +212,9 @@ const BLOG_POSTS = [
 ]
 
 export function generateSitemapAndRSS() {
-  const activeBlogPosts = BLOG_POSTS.filter((post) => SHOW_SEO_POSTS || !post.isRisky)
+  const activeBlogPosts = BLOG_POSTS.filter((post) => SHOW_SEO_POSTS || !post.isRisky).filter(
+    (post) => VIDEO_CHAT_ENABLED || !VIDEO_ONLY_BLOG_SLUGS.some((s) => post.url === `/blog/${s}`)
+  )
 
   // 1. Build sitemap.xml
   const sitemapUrls = [...CORE_PAGES, ...activeBlogPosts.map(p => ({

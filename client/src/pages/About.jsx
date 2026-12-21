@@ -89,16 +89,16 @@ export default function About({ theme, onToggleTheme }) {
             <li><strong>Frictionless:</strong> No registration forms, password resets, email verifications, or phone number demands. Anyone aged 18 or older can start chatting in seconds.</li>
             <li><strong>Privacy-Conscious:</strong> No personal profile creation, no contact lists, and zero interest in tracking who you are or what you do outside our platform.</li>
             <li><strong>Human Connection:</strong> Miloo does not create simulated chat partners. We use bot checks, but cannot verify that every visitor is human.</li>
-            <li><strong>WebRTC Media:</strong> Audio and video normally travel between browsers using WebRTC encryption; an encrypted relay may be used when direct connection fails.</li>
+            <li><strong>WebRTC Media:</strong> Audio normally travels between browsers using WebRTC encryption; an encrypted relay may be used when direct connection fails.</li>
             <li><strong>Aesthetically Thoughtful:</strong> Designed with clean, elegant typography, warm terracotta accents, and responsive layouts that look stunning on any screen.</li>
           </ul>
 
           <h2>3. The Spontaneous Web & Miloo's Role</h2>
           <p>
-            Miloo was created as an independent, free random video and text chat platform built for adults seeking genuine, spontaneous conversations with strangers from across the globe. Inspired by the open, unfiltered serendipity of early-web communication platforms like Omegle, Miloo reimagines stranger chat for the modern era with robust technical privacy, modern WebRTC peer-to-peer security, and a strict 18+ community environment.
+            Miloo was created as an independent, free random voice and text chat platform built for adults seeking genuine, spontaneous conversations with strangers from across the globe. Inspired by the open, unfiltered serendipity of early-web communication platforms like Omegle, Miloo reimagines stranger chat for the modern era with robust technical privacy, modern WebRTC peer-to-peer security, and a strict 18+ community environment.
           </p>
           <p>
-            Miloo does not require an account, app download, email address, or phone number to start a chat. The service processes technical identifiers for matching, abuse prevention, and reports as described in our Privacy Policy. After choosing Text Chat or Video Chat, you may wait until another available visitor is matched.
+            Miloo does not require an account, app download, email address, or phone number to start a chat. The service processes technical identifiers for matching, abuse prevention, and reports as described in our Privacy Policy. After choosing Text Chat or Voice Chat, you may wait until another available visitor is matched.
           </p>
           <p>
             Our mission is to sustain an open digital salon where curious adults can exchange global perspectives, practice foreign languages, debate philosophy, discuss cinema, or simply share a laugh late at night, without algorithmic feeds deciding who you are allowed to encounter. Learn more in our <Link to="/safety">Safety Center</Link> or review our <Link to="/faq">Frequently Asked Questions</Link>.
@@ -113,7 +113,7 @@ export default function About({ theme, onToggleTheme }) {
               <strong>Data Minimization:</strong> We do not require your name, phone number, or social handles to start a chat. We do process limited technical data for matching and safety.
             </li>
             <li>
-              <strong>Ephemeral Sessions:</strong> When a conversation ends, it is gone. We do not store chat logs, we do not record video feeds, and we do not maintain persistent chat histories.
+              <strong>Ephemeral Sessions:</strong> When a conversation ends, it is gone. We do not store chat logs, we do not record voice calls, and we do not maintain persistent chat histories.
             </li>
             <li>
               <strong>Proactive Abuse Protection:</strong> Anonymous does not mean unaccountable. We empower users with immediate Report and Block capabilities and use automated rate-limiting to prevent spam, script flooding, and harassment.
@@ -127,7 +127,7 @@ export default function About({ theme, onToggleTheme }) {
 
           <h2>6. How We Keep Miloo Free</h2>
           <p>
-            Miloo is free to use and currently shows no advertisements. If we ever introduce advertising, it will only appear on public editorial pages, never inside chat or video screens, and we will update our Privacy Policy and Cookie Policy first.
+            Miloo is free to use and currently shows no advertisements. If we ever introduce advertising, it will only appear on public editorial pages, never inside chat or voice screens, and we will update our Privacy Policy and Cookie Policy first.
           </p>
 
           {/* Section 7 with #team anchor */}
@@ -138,7 +138,7 @@ export default function About({ theme, onToggleTheme }) {
               Miloo is built and run by <strong>{ARTICLE_AUTHOR.name}</strong>, an independent developer based in India. He writes and edits the guides on this site.
             </p>
             <p>
-              The guides on the <Link to="/blog">Miloo Blog</Link> cover personal privacy, video chat safety, and how to handle harassment and scams, based on how Miloo itself is built and moderated.
+              The guides on the <Link to="/blog">Miloo Blog</Link> cover personal privacy, online safety, and how to handle harassment and scams, based on how Miloo itself is built and moderated.
             </p>
             <div
               className="content-card"

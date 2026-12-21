@@ -11,6 +11,16 @@ const path = require('path')
 const siteConfig = fs.readFileSync(path.resolve(__dirname, '../client/src/config/site.js'), 'utf8')
 const SHOW_SEO_POSTS = siteConfig.includes('export const SHOW_SEO_POSTS = true')
 
+// Video chat is behind a feature flag. While it is off, the video-only blog posts are
+// prerendered as hidden (noindex) pages, so they are not part of the public link graph.
+const featuresConfig = fs.readFileSync(path.resolve(__dirname, '../client/src/config/features.js'), 'utf8')
+const VIDEO_CHAT_ENABLED = featuresConfig.includes('export const VIDEO_CHAT_ENABLED = true')
+const videoSlugsBlock = featuresConfig.match(/VIDEO_ONLY_BLOG_SLUGS\s*=\s*\[([\s\S]*?)\]/)
+const VIDEO_ONLY_ROUTES = videoSlugsBlock
+  ? [...videoSlugsBlock[1].matchAll(/['"]([^'"]+)['"]/g)].map((m) => `/blog/${m[1]}`)
+  : []
+const HIDDEN_VIDEO_ROUTES = new Set(VIDEO_CHAT_ENABLED ? [] : VIDEO_ONLY_ROUTES)
+
 const DIST_DIR = path.resolve(__dirname, '../client/dist')
 
 if (!fs.existsSync(DIST_DIR)) {
@@ -75,13 +85,26 @@ for (const { fullPath, relPath } of allPages) {
   linkMap.set(route, { route, links, content })
   // Exclude private/error routes from standard crawl
   const isExcluded = ['/chat', '/call', '/admin', '/404', '/cookie'].includes(route) ||
-                     (!SHOW_SEO_POSTS && RISKY_ROUTES.includes(route))
+                     (!SHOW_SEO_POSTS && RISKY_ROUTES.includes(route)) ||
+                     HIDDEN_VIDEO_ROUTES.has(route)
   if (!isExcluded) {
     publicRoutes.add(route)
   }
 }
 
 let errors = 0
+
+console.log('\n--- VERIFYING HIDDEN VIDEO-ONLY PAGES ARE NOINDEX ---')
+for (const route of HIDDEN_VIDEO_ROUTES) {
+  const data = linkMap.get(route)
+  if (!data) continue // not prerendered at all, nothing to leak
+  if (!/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(data.content)) {
+    console.error(`❌ Hidden video page ${route} is prerendered but NOT noindex!`)
+    errors++
+  } else {
+    console.log(`✓ ${route} -> hidden (noindex) while video chat is disabled`)
+  }
+}
 
 console.log('\n--- VERIFYING INTERNAL LINK ARCHITECTURE ---')
 
@@ -117,6 +140,11 @@ for (const art of blogArticles) {
   const data = linkMap.get(art)
   if (!data) {
     console.warn(`⚠️ Article not prerendered: ${art}`)
+    continue
+  }
+
+  if (HIDDEN_VIDEO_ROUTES.has(art)) {
+    console.log(`- ${art} skipped (video-only post, hidden while video chat is disabled)`)
     continue
   }
 
