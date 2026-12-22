@@ -84,7 +84,7 @@ export default function SocialAnxietyAnonymousChat({ theme, onToggleTheme }) {
         If you want to use anonymous chat as a stepping stone, a small and structured approach tends to work better than long open-ended sessions.
       </p>
       <ul>
-        <li><strong>Start with text.</strong> Text gives you time to think, and you can move to video later, or never.</li>
+        <li><strong>Start with text.</strong> Text gives you time to think, and you can move to voice later, or never.</li>
         <li><strong>Set a tiny goal.</strong> For example: say hello, ask one question, and respond to the answer. Anything beyond that is a bonus.</li>
         <li><strong>Keep sessions short.</strong> Ten or fifteen minutes is plenty. Stop while it still feels manageable.</li>
         <li><strong>Prepare a few openers.</strong> Having two or three questions ready removes the blank-page feeling. Our <Link to="/blog/tips-for-starting-good-conversation-with-stranger">conversation starter tips</Link> can help.</li>

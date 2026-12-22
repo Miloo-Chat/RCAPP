@@ -63,10 +63,10 @@ export default function ReportBlockAbuse({ theme, onToggleTheme }) {
 
       <h2 id="instant-blocking">2. How Instant User Blocking Works</h2>
       <p>
-        During any active text or video conversation, clicking <strong>Block User</strong> performs two immediate actions:
+        During any active text or voice conversation, clicking <strong>Block User</strong> performs two immediate actions:
       </p>
       <ol>
-        <li><strong>Connection Severance:</strong> The active WebRTC peer connection is immediately torn down on your browser, instantly detaching audio, video, and text data streams.</li>
+        <li><strong>Connection Severance:</strong> The active WebRTC peer connection is immediately torn down on your browser, instantly detaching audio and text data streams.</li>
         <li><strong>No Re-matching:</strong> Your browser asks our server not to match you with that person’s browser again. Block lists are kept in server memory, so they reset when our service restarts, and they depend on each browser’s random client ID. Treat Block as a strong convenience, and use Report for anything serious.</li>
       </ol>
       <p>

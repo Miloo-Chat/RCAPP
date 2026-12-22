@@ -63,7 +63,7 @@ export default function StrangerChatIndia({ theme, onToggleTheme }) {
 
       <h2 id="relief-from-algorithms">2. Relief from Algorithmic Social Media</h2>
       <p>
-        Social algorithms are engineered to optimize outrage, anxiety, and screen addiction. By contrast, Miloo has no algorithm. When you click Text or Video, you are simply matched with the next available person in queue.
+        Social algorithms are engineered to optimize outrage, anxiety, and screen addiction. By contrast, Miloo has no algorithm. When you click Text or Voice, you are simply matched with the next available person in queue.
       </p>
       <p>
         There are no artificial boosts, viral leaderboards, or follower hierarchies. Every conversation begins on a completely equal footing. If the vibe isn't right, a single click on <strong>Skip</strong> resets the slate instantly.

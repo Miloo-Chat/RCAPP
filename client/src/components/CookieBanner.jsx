@@ -231,7 +231,7 @@ export default function CookieBanner() {
             </>
           ) : (
             <>
-              We use essential storage for site operation and Google AdSense on public editorial pages. We never inject trackers or advertisements into private chat sessions. Learn more in our{' '}
+              We use essential storage for site operation and Google AdSense on public editorial pages. Learn more in our{' '}
               <Link to="/cookie-policy" style={{ color: linkColor, textDecoration: 'underline', fontWeight: 500 }}>
                 Cookie Policy
               </Link>{' '}

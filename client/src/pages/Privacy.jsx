@@ -130,7 +130,6 @@ export default function Privacy({ theme, onToggleTheme }) {
           <ul>
             <li>Third-party ad vendors (such as Google AdSense) may use cookies to serve ads based on visits to this and other websites.</li>
             <li>Users can opt out of personalized ads via <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--link)', textDecoration: 'underline' }}>Google Ads Settings</a>.</li>
-            <li><strong>Placement restriction:</strong> Any future advertising must remain outside active text and voice chat rooms.</li>
           </ul>
 
           <h2>7. Bot Prevention & Cloudflare Turnstile</h2>

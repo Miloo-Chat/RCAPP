@@ -22,12 +22,6 @@ export default function ParentGuideTeensChat({ theme, onToggleTheme }) {
       blurb: 'The safety layers that run alongside every chat.',
       readTime: '6 min read',
     },
-    {
-      url: '/blog/protecting-privacy-in-video-chat',
-      title: 'Protecting Your Privacy in Video Chat',
-      blurb: 'A practical checklist for your webcam space and network.',
-      readTime: '5 min read',
-    },
   ]
 
   return (

@@ -104,7 +104,7 @@ export default function Terms({ theme, onToggleTheme }) {
 
           <h2>5. Third-Party Advertisements</h2>
           <p>
-            Miloo is currently operated entirely ad-free (third-party advertisements are not currently active). If third-party advertisements are integrated in the future on public informational pages, your interactions with advertisers will be solely between you and the respective third party. Advertisements are never placed inside private text or video chat rooms.
+            Miloo is currently operated entirely ad-free (third-party advertisements are not currently active). If third-party advertisements are integrated in the future on public informational pages, your interactions with advertisers will be solely between you and the respective third party.
           </p>
 
           <h2>6. Disclaimer of Warranties</h2>

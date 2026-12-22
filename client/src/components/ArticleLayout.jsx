@@ -1,4 +1,6 @@
+import { Children } from 'react'
 import { Link } from 'react-router-dom'
+import AdSlot from './AdSlot'
 import Icon from './Icon'
 import Navbar from './Navbar'
 import Footer from './Footer'
@@ -52,6 +54,17 @@ export default function ArticleLayout({
       '@id': url,
     },
   }
+
+  // Mid-article ad position: before the first <h2> at or after the midpoint,
+  // so an ad never splits a heading from its paragraph. AdSlot renders nothing
+  // unless ads are enabled, consented and the route is allowlisted.
+  const nodes = Children.toArray(children)
+  const mid = Math.floor(nodes.length / 2)
+  const adAt = nodes.length >= 12 ? nodes.findIndex((n, i) => i >= mid && n && n.type === 'h2') : -1
+  const bodyWithAd =
+    adAt > 0
+      ? [...nodes.slice(0, adAt), <AdSlot key="ad-mid" />, ...nodes.slice(adAt)]
+      : nodes
 
   return (
     <div className="page page-enter" style={{ background: 'var(--bg-0)' }}>
@@ -237,7 +250,9 @@ export default function ArticleLayout({
         )}
 
         {/* Prose Body */}
-        <article className="content-prose">{children}</article>
+        <article className="content-prose">{bodyWithAd}</article>
+
+        <AdSlot />
 
         {/* Visible Author Box */}
         <aside

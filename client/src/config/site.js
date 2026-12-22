@@ -37,7 +37,8 @@ export const UMAMI_WEBSITE_ID = SITE_CONFIG.umamiWebsiteId
 export const TURNSTILE_SITE_KEY = SITE_CONFIG.turnstileSiteKey
 
 // Ad serving remains disabled until consent, placement and policy review is complete.
-export const ADS_ENABLED = false
+export const ADS_ENABLED =
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_ADS_ENABLED === 'true') || false
 
 // Controls display of riskier regional/alternative blog articles
 // Keep the four unreviewed regional/alternative pages out of the index and sitemap.

@@ -24,12 +24,6 @@ export default function VoiceChatWithStrangers({ theme, onToggleTheme }) {
       blurb: 'Reviewing our report desk, immediate blocklists, and safety bans.',
       readTime: '6 min read',
     },
-    {
-      url: '/blog/protecting-privacy-in-video-chat',
-      title: 'Protecting Your Privacy in Video Chat: The Essential Checklist',
-      blurb: 'Setup, background checks, and audio privacy tips.',
-      readTime: '5 min read',
-    },
   ]
 
   return (

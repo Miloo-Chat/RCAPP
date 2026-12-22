@@ -1,38 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
-const HowItWorks = lazy(() => import('./pages/HowItWorks'))
-const Safety = lazy(() => import('./pages/Safety'))
-const FAQ = lazy(() => import('./pages/FAQ'))
-const About = lazy(() => import('./pages/About'))
-const Contact = lazy(() => import('./pages/Contact'))
-const Privacy = lazy(() => import('./pages/Privacy'))
-const Terms = lazy(() => import('./pages/Terms'))
-const CommunityGuidelines = lazy(() => import('./pages/CommunityGuidelines'))
-const CookiePolicy = lazy(() => import('./pages/CookiePolicy'))
-const Transparency = lazy(() => import('./pages/Transparency'))
-const BlogIndex = lazy(() => import('./pages/blog/BlogIndex'))
-const StaySafeOnline = lazy(() => import('./pages/blog/StaySafeOnline'))
-const SpotScams = lazy(() => import('./pages/blog/SpotScams'))
-const PrivacyVideoChat = lazy(() => import('./pages/blog/PrivacyVideoChat'))
-const ReportBlockAbuse = lazy(() => import('./pages/blog/ReportBlockAbuse'))
-const GoodConversations = lazy(() => import('./pages/blog/GoodConversations'))
-const OnlineHarassment = lazy(() => import('./pages/blog/OnlineHarassment'))
-const OmegleAlternative = lazy(() => import('./pages/blog/OmegleAlternative'))
-const RandomVideoChatIndia = lazy(() => import('./pages/blog/RandomVideoChatIndia'))
-const StrangerChatIndia = lazy(() => import('./pages/blog/StrangerChatIndia'))
-const VideoChatNoSignup = lazy(() => import('./pages/blog/VideoChatNoSignup'))
-const HowWebRTCWorks = lazy(() => import('./pages/blog/HowWebRTCWorks'))
-const HowMilooModerationWorks = lazy(() => import('./pages/blog/HowMilooModerationWorks'))
-const SocialAnxietyAnonymousChat = lazy(() => import('./pages/blog/SocialAnxietyAnonymousChat'))
-const LateNightChatLimits = lazy(() => import('./pages/blog/LateNightChatLimits'))
-const ParentGuideTeensChat = lazy(() => import('./pages/blog/ParentGuideTeensChat'))
-const PublicWifiVideoChat = lazy(() => import('./pages/blog/PublicWifiVideoChat'))
-const VideoCallEtiquette = lazy(() => import('./pages/blog/VideoCallEtiquette'))
-const WhyAnonymityMatters = lazy(() => import('./pages/blog/WhyAnonymityMatters'))
-const PracticeLanguageStrangers = lazy(() => import('./pages/blog/PracticeLanguageStrangers'))
-const VoiceChatWithStrangers = lazy(() => import('./pages/blog/VoiceChatWithStrangers'))
-const NotFound = lazy(() => import('./pages/NotFound'))
 import AdSenseScript from './components/AdSenseScript'
 import CookieBanner from './components/CookieBanner'
 import AgeGateModal from './components/AgeGateModal'
@@ -40,9 +8,60 @@ import { trackEvent, syncAnalyticsWithRoute, trackPageView, initWebVitals } from
 import { AtmosphereProvider, useAtmosphere } from './context/AtmosphereContext'
 import { VIDEO_CHAT_ENABLED, normalizeChatMode } from './config/features'
 
+// Public pages: code-split in the browser, but imported eagerly during prerender.
+// renderToString cannot render lazy() components, which left every inner page body empty.
+// import.meta.env.SSR is replaced at build time, so the browser bundle keeps lazy loading
+// and only the prerender (server) build imports the pages eagerly.
+const pageModules = import.meta.env.SSR
+  ? import.meta.glob(['./pages/**/*.jsx', '!./pages/ChatRoom.jsx', '!./pages/AdminModeration.jsx', '!./pages/admin/**'], { eager: true })
+  : import.meta.glob(['./pages/**/*.jsx', '!./pages/ChatRoom.jsx', '!./pages/AdminModeration.jsx', '!./pages/admin/**'])
+const pageOf = (path) => {
+  const entry = pageModules['./pages/' + path + '.jsx']
+  if (!entry) throw new Error('Page module not found: ' + path)
+  return import.meta.env.SSR ? entry.default : lazy(entry)
+}
+const HowItWorks = pageOf('HowItWorks')
+const Safety = pageOf('Safety')
+const FAQ = pageOf('FAQ')
+const About = pageOf('About')
+const Contact = pageOf('Contact')
+const Privacy = pageOf('Privacy')
+const Terms = pageOf('Terms')
+const CommunityGuidelines = pageOf('CommunityGuidelines')
+const CookiePolicy = pageOf('CookiePolicy')
+const Transparency = pageOf('Transparency')
+const BlogIndex = pageOf('blog/BlogIndex')
+const StaySafeOnline = pageOf('blog/StaySafeOnline')
+const SpotScams = pageOf('blog/SpotScams')
+const PrivacyVideoChat = pageOf('blog/PrivacyVideoChat')
+const ReportBlockAbuse = pageOf('blog/ReportBlockAbuse')
+const GoodConversations = pageOf('blog/GoodConversations')
+const OnlineHarassment = pageOf('blog/OnlineHarassment')
+const OmegleAlternative = pageOf('blog/OmegleAlternative')
+const RandomVideoChatIndia = pageOf('blog/RandomVideoChatIndia')
+const StrangerChatIndia = pageOf('blog/StrangerChatIndia')
+const VideoChatNoSignup = pageOf('blog/VideoChatNoSignup')
+const HowWebRTCWorks = pageOf('blog/HowWebRTCWorks')
+const HowMilooModerationWorks = pageOf('blog/HowMilooModerationWorks')
+const SocialAnxietyAnonymousChat = pageOf('blog/SocialAnxietyAnonymousChat')
+const LateNightChatLimits = pageOf('blog/LateNightChatLimits')
+const ParentGuideTeensChat = pageOf('blog/ParentGuideTeensChat')
+const PublicWifiVideoChat = pageOf('blog/PublicWifiVideoChat')
+const VideoCallEtiquette = pageOf('blog/VideoCallEtiquette')
+const WhyAnonymityMatters = pageOf('blog/WhyAnonymityMatters')
+const PracticeLanguageStrangers = pageOf('blog/PracticeLanguageStrangers')
+const VoiceChatWithStrangers = pageOf('blog/VoiceChatWithStrangers')
+const NotFound = pageOf('NotFound')
+
+
 // Lazy load real-time ChatRoom and AdminModeration to isolate socket.io and WebRTC from public bundle
-const ChatRoom = lazy(() => import('./pages/ChatRoom'))
-const AdminModeration = lazy(() => import('./pages/AdminModeration'))
+// On the server (prerender via renderToString) Suspense is not supported, so a lazy()
+// component would abort the whole route tree and leave the page body empty. These two
+// pages are private/noindex and are not prerendered, so render a plain placeholder there.
+const IS_SERVER = typeof window === 'undefined'
+const ServerPlaceholder = () => <div className="page" style={{ minHeight: '100dvh', background: 'var(--bg-0)' }} />
+const ChatRoom = IS_SERVER ? ServerPlaceholder : lazy(() => import('./pages/ChatRoom'))
+const AdminModeration = IS_SERVER ? ServerPlaceholder : lazy(() => import('./pages/AdminModeration'))
 
 // While video chat is disabled, video-only blog posts redirect to the blog index.
 const videoOnly = (el) => (VIDEO_CHAT_ENABLED ? el : <Navigate to="/blog" replace />)
