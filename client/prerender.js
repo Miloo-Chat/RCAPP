@@ -168,9 +168,12 @@ const HOME_SCHEMA = {
       '@id': 'https://miloo.chat/#organization',
       name: 'Miloo',
       url: 'https://miloo.chat',
-      logo: 'https://miloo.chat/og-image.png',
-      sameAs: ['https://twitter.com/miloochat'],
-      description: 'Free anonymous random voice and text chat platform for adults. Spontaneous human connection with zero login, no apps, and strict privacy protection.'
+      logo: 'https://miloo.chat/icon-512.png',
+      alternateName: ['Miloo Chat', 'miloo.chat'],
+      sameAs: ['https://x.com/miloochat'],
+      founder: { '@type': 'Person', '@id': 'https://miloo.chat/#founder', name: 'Akhil Sharma', url: 'https://miloo.chat/about#team' },
+      contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'support@miloo.chat' },
+      description: 'Miloo is a free, browser-based random text and voice chat for adults 18+, with no signup and no video.'
     },
     {
       '@type': 'WebSite',
@@ -190,6 +193,7 @@ const HOME_SCHEMA = {
       description: 'Free anonymous random voice and text chat platform. Connect instantly with strangers without signup or logins.',
       applicationCategory: 'SocialNetworkingApplication',
       operatingSystem: 'Any',
+      browserRequirements: 'Requires JavaScript. Voice chat needs a microphone.',
       offers: {
         '@type': 'Offer',
         price: '0',
