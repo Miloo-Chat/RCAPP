@@ -60,7 +60,6 @@ export default function GoodConversations({ theme, onToggleTheme }) {
         The most natural conversation starters are rooted in shared, present reality:
       </p>
       <ul>
-        <li><strong>On Video:</strong> Notice something subtle in their camera frame: <em>"That mug is massive—what are you drinking?"</em> or <em>"Is that an acoustic guitar on your wall or just very committed decor?"</em> (Always remember our <Link to="/blog/protecting-privacy-in-video-chat">video chat privacy advice</Link> regarding your own background).</li>
         <li><strong>On Text:</strong> Play with current context: <em>"What hour of the night is it where you are, and why aren't you sleeping?"</em></li>
         <li><strong>The Time-Zone Anchor:</strong> <em>"What's the weather doing outside your window right now? I'm watching rain pour down in London."</em></li>
       </ul>

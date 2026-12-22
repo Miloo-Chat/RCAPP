@@ -66,7 +66,7 @@ export default function SpotScams({ theme, onToggleTheme }) {
       <ul>
         <li><strong>How to test:</strong> Ask the person to perform a quick, specific physical action that cannot be pre-recorded: <em>"Touch your left ear,"</em> or <em>"Hold up three fingers."</em></li>
         <li><strong>Look for visual anomalies:</strong> Check if lighting changes match when you speak, or look for video repeat loops where the same 10-second gesture repeats.</li>
-        <li><strong>Audio mismatches:</strong> The video shows lips moving, but no audio comes through, or the audio sounds like ambient pre-recorded noise. Check our <Link to="/blog/protecting-privacy-in-video-chat">video chat privacy checklist</Link>.</li>
+        <li><strong>Audio mismatches:</strong> The video shows lips moving, but no audio comes through, or the audio sounds like ambient pre-recorded noise. See our <Link to="/safety">Safety Center</Link> for what to do if something feels wrong.</li>
       </ul>
 
       <h2 id="phishing-links">2. Is That "Age Verification" Link Real?</h2>
