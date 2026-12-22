@@ -83,6 +83,9 @@ export default function About({ theme, onToggleTheme }) {
 
           <h2>2. The Birth of Miloo</h2>
           <p>
+            I wanted a place where I could talk to a stranger by voice or text without making an account or a profile. When I looked, I couldn’t find an anonymous platform that offered both voice and text chat with a relaxed feel, so I built one. Miloo is free, runs in your browser, and needs no signup.
+          </p>
+          <p>
             Miloo was created to prove that stranger chat could be redesigned for the modern era. We set out to build a platform that is:
           </p>
           <ul>
