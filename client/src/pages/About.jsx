@@ -87,7 +87,7 @@ export default function About({ theme, onToggleTheme }) {
           </p>
           <ul>
             <li><strong>Frictionless:</strong> No registration forms, password resets, email verifications, or phone number demands. Anyone aged 18 or older can start chatting in seconds.</li>
-            <li><strong>Privacy-Conscious:</strong> No personal profile creation, no contact lists, and zero interest in tracking who you are or what you do outside our platform.</li>
+            <li><strong>Privacy-Conscious:</strong> No personal profile creation, no contact lists, and no tracking of what you do outside our platform.</li>
             <li><strong>Human Connection:</strong> Miloo does not create simulated chat partners. We use bot checks, but cannot verify that every visitor is human.</li>
             <li><strong>WebRTC Media:</strong> Audio normally travels between browsers using WebRTC encryption; an encrypted relay may be used when direct connection fails.</li>
             <li><strong>Aesthetically Thoughtful:</strong> Designed with clean, elegant typography, warm terracotta accents, and responsive layouts that look stunning on any screen.</li>
@@ -95,7 +95,7 @@ export default function About({ theme, onToggleTheme }) {
 
           <h2>3. The Spontaneous Web & Miloo's Role</h2>
           <p>
-            Miloo was created as an independent, free random voice and text chat platform built for adults seeking genuine, spontaneous conversations with strangers from across the globe. Inspired by the open, unfiltered serendipity of early-web communication platforms like Omegle, Miloo reimagines stranger chat for the modern era with robust technical privacy, modern WebRTC peer-to-peer security, and a strict 18+ community environment.
+            Miloo was created as an independent, free random voice and text chat platform built for adults seeking genuine, spontaneous conversations with strangers from across the globe. Inspired by the open, spontaneous spirit of early-web communication platforms like Omegle, Miloo reimagines stranger chat for the modern era with a privacy-conscious design, encrypted WebRTC audio, and a strict 18+ community environment.
           </p>
           <p>
             Miloo does not require an account, app download, email address, or phone number to start a chat. The service processes technical identifiers for matching, abuse prevention, and reports as described in our Privacy Policy. After choosing Text Chat or Voice Chat, you may wait until another available visitor is matched.
@@ -106,7 +106,7 @@ export default function About({ theme, onToggleTheme }) {
 
           <h2>4. Our Core Architectural Principles</h2>
           <p>
-            Every feature we design at Miloo is guided by four non-negotiable engineering principles:
+            Every feature we design at Miloo is guided by three non-negotiable engineering principles:
           </p>
           <ol>
             <li>
@@ -154,7 +154,7 @@ export default function About({ theme, onToggleTheme }) {
                 Editorial Review Standards
               </h4>
               <p style={{ margin: 0, fontSize: 14, color: 'var(--text-2)', lineHeight: 1.6 }}>
-                All guides are periodically audited and updated to reflect new browser security policies, WebRTC RFC updates, and changing digital risks. We do not accept sponsored content or guest posts from commercial VPN affiliates. Have questions or corrections? Contact our desk at <a href="mailto:support@miloo.chat" style={{ color: 'var(--link)' }}>support@miloo.chat</a> or visit our <Link to="/transparency">Transparency Center</Link>.
+                All guides are periodically audited and updated to reflect new browser security policies, WebRTC RFC updates, and changing digital risks. We do not accept sponsored content or guest posts from commercial VPN affiliates. Have questions or corrections? Write to <a href="mailto:support@miloo.chat" style={{ color: 'var(--link)' }}>support@miloo.chat</a> or visit our <Link to="/transparency">Transparency Center</Link>.
               </p>
             </div>
           </section>
