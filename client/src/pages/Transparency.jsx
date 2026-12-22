@@ -89,7 +89,7 @@ export default function Transparency({ theme, onToggleTheme }) {
             Miloo was created on a foundational commitment: spontaneous human connection must be safe, civil, and private. Anonymity should empower candid dialogue, not shelter exploitation or abuse.
           </p>
           <p>
-            To uphold this balance, our moderation architecture combines privacy-preserving client-side analysis, edge-level server screening, and user-initiated reports. We never sell user data, record calls, or maintain persistent chat histories. Review our <Link to="/safety">Safety Center</Link> and read our <Link to="/community-guidelines">Community Guidelines</Link> for everyday user guidelines.
+            To uphold this balance, our moderation combines server-side text screening, user-initiated reports, and review by the founder. We never sell user data, record calls, or maintain persistent chat histories. Review our <Link to="/safety">Safety Center</Link> and read our <Link to="/community-guidelines">Community Guidelines</Link> for everyday user guidelines.
           </p>
 
           <h2>2. How Content Screening Works</h2>
@@ -101,7 +101,7 @@ export default function Transparency({ theme, onToggleTheme }) {
               <strong>Server-Side Text Screening:</strong> Text messages are checked before delivery. Depending on server configuration, screening uses OpenAI Moderation, a local Detoxify service, or rule-based checks. The configured checks may miss harmful content. If all backends are unavailable, the server holds the message. Flagged messages are blocked and repeat violations can lead to restrictions. Miloo does not provide simulated chat partners, but cannot verify every visitor is human.
             </li>
             <li>
-              <strong>Report Review:</strong> User reports enter an administrative review queue. Response times and staffing are not guaranteed; for immediate safety, use Skip or Block.
+              <strong>Report Review:</strong> User reports enter a review queue and are reviewed by the founder. We aim to review each report within 24 hours, but this is not guaranteed; for immediate safety, use Skip or Block.
             </li>
           </ul>
 
@@ -193,10 +193,10 @@ export default function Transparency({ theme, onToggleTheme }) {
             To deter repeat offenses while accounting for shared networks (such as university dorms or mobile carrier NAT gateways), Miloo applies progressive enforcement:
           </p>
           <ul>
-            <li><strong>First Strike:</strong> Real-time message block and warning modal.</li>
-            <li><strong>Second Strike:</strong> 10-minute temporary suspension.</li>
-            <li><strong>Third Strike:</strong> 24-hour network ban.</li>
-            <li><strong>Severe or Repeated Abuse:</strong> 7-day to permanent restriction across both the hashed IP and the browser client ID.</li>
+            <li><strong>First flagged message in a session:</strong> The message is blocked and you see a warning.</li>
+            <li><strong>Second flagged message in the same session:</strong> A ban is applied. The first ban lasts 10 minutes.</li>
+            <li><strong>Repeat bans:</strong> The second ban lasts 24 hours and the third lasts 7 days.</li>
+            <li><strong>Fourth ban onward, or severe abuse:</strong> Permanent restriction across both the hashed IP and the browser client ID. Moderators can also apply these actions after reviewing a report.</li>
           </ul>
 
           <h2>6. How to Appeal a Suspension or Ban</h2>
