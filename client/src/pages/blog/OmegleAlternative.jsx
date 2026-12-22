@@ -77,7 +77,7 @@ export default function OmegleAlternative({ theme, onToggleTheme }) {
       </p>
       <ol>
         <li><strong>Data Harvesting:</strong> Does the site demand your phone number or Google account? (Miloo: Never).</li>
-        <li><strong>Mobile Optimization:</strong> Can you run directly in mobile Safari or Chrome without installing an invasive APK? (Miloo: 100% browser-based). See our <Link to="/blog/protecting-privacy-in-video-chat">guide on video chat privacy</Link>.</li>
+        <li><strong>Mobile Optimization:</strong> Can you run directly in mobile Safari or Chrome without installing an invasive APK? (Miloo: 100% browser-based). See our <Link to="/safety">Safety Center</Link> for more on how Miloo handles privacy.</li>
         <li><strong>Moderation Tools:</strong> Look for Skip, Block, and Report controls and understand their limitations. Miloo provides these controls in chat sessions.</li>
       </ol>
 
