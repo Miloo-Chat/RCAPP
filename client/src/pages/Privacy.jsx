@@ -150,7 +150,7 @@ export default function Privacy({ theme, onToggleTheme }) {
             Because Miloo does not maintain persistent user accounts, chat logs, or voice recordings, there is generally no personally identifiable record to delete once a chat session terminates. Text messages exist only in browser memory and on the peer’s screen during the active socket session and are wiped immediately upon disconnecting or skipping.
           </p>
           <p>
-            If you submitted an abuse report or contacted our support team via email, your correspondence is maintained in our support records for safety verification and legal audit compliance. Abuse reports (including reported message snippets) are kept for up to 30 days and then permanently purged. You have the right to request deletion of any support tickets by emailing <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--link)', textDecoration: 'underline' }}>{SUPPORT_EMAIL}</a>.
+            If you submitted an abuse report or contacted our support team via email, your correspondence is maintained in our support records for safety verification and legal audit compliance. Abuse reports (including up to the last 20 messages of the reported conversation, as sent by the reporter’s browser) are kept for up to 30 days and then permanently purged. You have the right to request deletion of any support tickets by emailing <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--link)', textDecoration: 'underline' }}>{SUPPORT_EMAIL}</a>.
           </p>
 
           <h2>10. Your Rights Under GDPR, CCPA, and Global Laws</h2>

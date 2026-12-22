@@ -113,7 +113,7 @@ export default function About({ theme, onToggleTheme }) {
               <strong>Data Minimization:</strong> We do not require your name, phone number, or social handles to start a chat. We do process limited technical data for matching and safety.
             </li>
             <li>
-              <strong>Ephemeral Sessions:</strong> When a conversation ends, it is gone. We do not store chat logs, we do not record voice calls, and we do not maintain persistent chat histories.
+              <strong>Ephemeral Sessions:</strong> When a conversation ends, it is gone. We do not store chat logs, we do not record voice calls, and we do not maintain persistent chat histories. The one exception is a report: if you report a conversation, up to the last 20 messages are saved with the report for review and deleted after 30 days.
             </li>
             <li>
               <strong>Proactive Abuse Protection:</strong> Anonymous does not mean unaccountable. We empower users with immediate Report and Block capabilities and use automated rate-limiting to prevent spam, script flooding, and harassment.
